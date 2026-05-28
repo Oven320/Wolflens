@@ -1,0 +1,19 @@
+Players: P1, P2, P3, P4, P5, P6
+Roles: werewolf=2, seer=1, witch=1, villager=2
+
+Day 1
+P1: 我是预言家，昨晚查杀 P4。
+P4: 我也跳预言家，P1 是狼。
+P2: P1 太急了，今天必须投 P1。
+P5: 两个预言家对跳，P2 为什么直接强推？
+P2 vote P1
+P3 vote P4
+P5 vote P4
+P6 vote P1
+death: P4
+
+Night 2
+death: P1
+
+Day 2
+P2: P1 死了也不能说明 P4 一定是狼，可能是狼队刀预言家做身份。

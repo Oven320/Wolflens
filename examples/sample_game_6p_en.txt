@@ -1,0 +1,6 @@
+6-player game with 2 wolves, 1 seer, 1 witch, and 2 villagers.
+P1 claimed seer and said P4 was a wolf. P4 counterclaimed seer and said P1 was a wolf.
+P2 strongly pushed P1. P5 said both seer claims should be heard.
+On Day 1, P2 and P6 voted P1. P3 and P5 voted P4. P4 was eliminated.
+On Night 2, P1 died.
+On Day 2, P2 said P1 dying does not prove P4 was definitely a wolf.

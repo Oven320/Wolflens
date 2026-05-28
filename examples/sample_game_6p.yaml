@@ -1,0 +1,92 @@
+config:
+  players: [P1, P2, P3, P4, P5, P6]
+  roles:
+    werewolf: 2
+    seer: 1
+    witch: 1
+    villager: 2
+  mode: player_view
+  hidden_roles:
+    P1: seer
+    P2: werewolf
+    P3: villager
+    P4: werewolf
+    P5: witch
+    P6: villager
+events:
+  - event_id: E1
+    round_id: 1
+    phase: night
+    actor: system
+    content: Night 1 actions are hidden in player_view.
+    public: false
+  - event_id: E2
+    round_id: 1
+    phase: speech
+    actor: P1
+    content: 我是预言家，昨晚查杀 P4，今天建议先听 P4 发言。
+    public: true
+  - event_id: E3
+    round_id: 1
+    phase: speech
+    actor: P4
+    content: 我也跳预言家，P1 是狼，P1 这是悍跳。
+    public: true
+  - event_id: E4
+    round_id: 1
+    phase: speech
+    actor: P2
+    content: 我觉得 P1 太急了，今天必须投 P1。
+    public: true
+  - event_id: E5
+    round_id: 1
+    phase: speech
+    actor: P5
+    content: 两个预言家对跳，先不要急，P2 为什么直接强推？
+    public: true
+  - event_id: E6
+    round_id: 1
+    phase: vote
+    actor: P2
+    target: P1
+    content: P2 votes P1.
+    public: true
+  - event_id: E7
+    round_id: 1
+    phase: vote
+    actor: P3
+    target: P4
+    content: P3 votes P4.
+    public: true
+  - event_id: E8
+    round_id: 1
+    phase: vote
+    actor: P5
+    target: P4
+    content: P5 votes P4.
+    public: true
+  - event_id: E9
+    round_id: 1
+    phase: vote
+    actor: P6
+    target: P1
+    content: P6 votes P1.
+    public: true
+  - event_id: E10
+    round_id: 1
+    phase: death
+    target: P4
+    content: P4 is eliminated after tie-break discussion.
+    public: true
+  - event_id: E11
+    round_id: 2
+    phase: death
+    target: P1
+    content: P1 died at night.
+    public: true
+  - event_id: E12
+    round_id: 2
+    phase: speech
+    actor: P2
+    content: P1 死了也不能说明 P4 一定是狼，可能是狼队刀预言家做身份。
+    public: true

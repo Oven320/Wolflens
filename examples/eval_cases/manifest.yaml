@@ -1,0 +1,157 @@
+cases:
+  - id: double_seer_counterclaim
+    file: double_seer_counterclaim.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_key_conflict_contains: [P1, P4]
+    reasonable_risk_players: [P1, P2, P4]
+    counterfactual_should_contain: P1
+    counterfactual_should_not_contain: "转向 P4"
+    expected_situation_type: night_death_seer
+    expected_selected_analyzers: [NightActionAnalyzer, ToMEvaluatorAgent]
+    expected_tom_flags: true
+    expected_strategy_keywords: [夜死]
+    expected_evidence_labels: [P1 跳预言家]
+  - id: single_seer_check
+    file: single_seer_check.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_key_conflict_contains: [P1, P3]
+    reasonable_risk_players: [P1, P3]
+    counterfactual_should_contain: 延后
+    expected_situation_type: checked_player_defense
+    expected_selected_analyzers: [DefenseQualityAnalyzer, ToMEvaluatorAgent]
+    expected_tom_flags: true
+    expected_strategy_keywords: [表水]
+  - id: tie_vote_elimination
+    file: tie_vote_elimination.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_key_conflict_contains: [P1, P4]
+    reasonable_risk_players: [P1, P4]
+    counterfactual_should_contain: P1
+    expected_situation_type: vote_pressure
+    expected_selected_analyzers: [VotePatternAnalyzer, ToMEvaluatorAgent]
+    expected_tom_flags: true
+    expected_strategy_keywords: [独立理由]
+  - id: night_dead_seer
+    file: night_dead_seer.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles, missing_witch_usage]
+    expected_key_conflict_contains: [P1, P4]
+    reasonable_risk_players: [P2, P4]
+    counterfactual_should_contain: 延后
+    expected_situation_type: night_death_seer
+    expected_selected_analyzers: [NightActionAnalyzer, ToMEvaluatorAgent]
+    expected_tom_flags: true
+    expected_strategy_keywords: [夜死]
+  - id: witch_unknown
+    file: witch_unknown.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles, missing_witch_usage]
+    expected_key_conflict_contains: [P1, P2]
+    reasonable_risk_players: [P1, P2, P3]
+    counterfactual_should_contain: 延长
+    expected_situation_type: witch_decision
+    expected_selected_analyzers: [NightActionAnalyzer, ToMEvaluatorAgent]
+    expected_tom_flags: true
+    expected_missing_info_flags: [missing_witch_usage]
+  - id: self_defense_focus
+    file: self_defense_focus.txt
+    focus_player: P4
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: self_defense
+    expected_selected_analyzers: [DefenseQualityAnalyzer, ToMEvaluatorAgent]
+    expected_strategy_keywords: [三段式表水]
+    reasonable_risk_players: [P2, P3, P4]
+  - id: wolf_perspective_slip
+    file: wolf_perspective_slip.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: speech_review
+    expected_selected_analyzers: [SpeechReviewAnalyzer, ToMEvaluatorAgent]
+    expected_strategy_keywords: [身份声明]
+    reasonable_risk_players: [P2]
+  - id: overcommit_standing
+    file: overcommit_standing.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: claim_conflict
+    expected_strategy_keywords: [不站死]
+    expected_evidence_labels: [P3 强推]
+  - id: voting_deadline_pressure
+    file: voting_deadline_pressure.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: vote_pressure
+    expected_strategy_keywords: [独立理由]
+    expected_selected_analyzers: [VotePatternAnalyzer]
+  - id: badge_flow_review
+    file: badge_flow_review.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: claim_conflict
+    expected_strategy_keywords: [警徽流]
+    expected_evidence_labels: [P1 跳预言家]
+  - id: user_good_overcommit
+    file: user_good_overcommit.txt
+    focus_player: P5
+    user_perspective:
+      self_player_id: P5
+      self_camp: good
+      self_role: villager
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: night_death_seer
+    expected_conflict_type: claim_conflict
+    expected_advice_keywords: [别说, 说死]
+    require_best_and_avoid: true
+    require_user_advice: true
+    avoid_conviction_language: true
+    avoid_reliability_contradiction: true
+  - id: user_wolf_overprotect
+    file: user_wolf_overprotect.txt
+    focus_player: P2
+    user_perspective:
+      self_player_id: P2
+      self_camp: werewolf
+      self_role: werewolf
+      known_allies:
+        - player_id: P4
+          role: werewolf
+          certainty: confirmed
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: checked_player_defense
+    expected_state_keywords: [强推]
+    expected_advice_keywords: [夜里, 队友]
+    require_user_advice: true
+    require_best_and_avoid: true
+  - id: follow_vote_no_reason
+    file: follow_vote_no_reason.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: speech_review
+    expected_state_keywords: [投票]
+    require_specific_questions: true
+    expected_advice_keywords: [第一理由]
+  - id: possible_bus_vote
+    file: possible_bus_vote.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: checked_player_defense
+    expected_strategy_keywords: [表水]
+    expected_state_keywords: [投票]
+    expected_advice_keywords: [回退空间]
+    avoid_conviction_language: true
+  - id: checked_defense_vs_incomplete_badge
+    file: checked_defense_vs_incomplete_badge.txt
+    expected_players: [P1, P2, P3, P4, P5, P6]
+    expected_missing_info: [missing_final_roles]
+    expected_situation_type: checked_player_defense
+    expected_conflict_type: other
+    expected_strategy_keywords: [表水]
+    expected_state_keywords: [跳预言家, 表水]
+    require_specific_questions: true
+    avoid_reliability_contradiction: true
