@@ -1,0 +1,458 @@
+{
+  "suite": "wolflens_eval_cases_v0_3_3",
+  "num_cases": 10,
+  "score": 108,
+  "total": 116,
+  "accuracy": 0.931,
+  "results": [
+    {
+      "id": "double_seer_counterclaim",
+      "score": 13,
+      "total": 13,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true,
+        "evidence_labels": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P4",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮出局的是 P1 而不是 P4",
+      "situation_type": "night_death_seer",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "NightActionAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 122
+    },
+    {
+      "id": "single_seer_check",
+      "score": 11,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮没有立即出局 P3，而是延后一天观察",
+      "situation_type": "checked_player_defense",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "DefenseQualityAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 127
+    },
+    {
+      "id": "tie_vote_elimination",
+      "score": 10,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": false,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P3",
+        "P5"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮出局的是 P1 而不是 P4",
+      "situation_type": "vote_pressure",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 124
+    },
+    {
+      "id": "night_dead_seer",
+      "score": 11,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P3",
+        "P5"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_full_votes",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮没有立即出局 P4，而是延后一天观察",
+      "situation_type": "night_death_seer",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "NightActionAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 124
+    },
+    {
+      "id": "witch_unknown",
+      "score": 11,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "missing_info_flags": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "witch_decision",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "NightActionAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 127
+    },
+    {
+      "id": "self_defense_focus",
+      "score": 11,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P3",
+        "P1"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "self_defense",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "DefenseQualityAnalyzer",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 127
+    },
+    {
+      "id": "wolf_perspective_slip",
+      "score": 11,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P1",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "speech_review",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "SpeechReviewAnalyzer",
+        "MissingInfoAgent",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 127
+    },
+    {
+      "id": "overcommit_standing",
+      "score": 10,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": false,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "strategy_keywords": true,
+        "evidence_labels": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P4",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_full_votes",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "claim_conflict",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 119
+    },
+    {
+      "id": "voting_deadline_pressure",
+      "score": 10,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": false,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "vote_pressure",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 127
+    },
+    {
+      "id": "badge_flow_review",
+      "score": 10,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": false,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "strategy_keywords": true,
+        "evidence_labels": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P4",
+        "P2"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_full_votes",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "claim_conflict",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "compact_chars": 119
+    }
+  ],
+  "notes": [
+    "This is a small local smoke-evaluation suite, not a substitute for Werewolf Among Us, Mafiascum, or AIWolf benchmarks.",
+    "It checks parser coverage, missing-info detection, compactness, raw-id hiding, situation routing, ToM flags, strategy keywords, and counterfactual direction."
+  ]
+}

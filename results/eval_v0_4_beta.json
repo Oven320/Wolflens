@@ -1,0 +1,1140 @@
+{
+  "suite": "wolflens_eval_cases_v0_4_beta",
+  "num_cases": 15,
+  "score": 176,
+  "total": 183,
+  "accuracy": 0.962,
+  "results": [
+    {
+      "id": "double_seer_counterclaim",
+      "score": 13,
+      "total": 13,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true,
+        "evidence_labels": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P4",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮出局的是 P1 而不是 P4",
+      "situation_type": "night_death_seer",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "NightActionAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "claim_conflict",
+        "side_a_label": "P1 线",
+        "side_b_label": "P4 线",
+        "side_a_players": [
+          "P2"
+        ],
+        "side_b_players": [
+          "P1",
+          "P3",
+          "P5"
+        ],
+        "neutral_players": [
+          "P6"
+        ],
+        "review_priority_players": [
+          "P2",
+          "P3",
+          "P5"
+        ],
+        "explanation": "当前主线是 P1 与 P4 的身份对跳。这里的“P1 线”指把票或压力打向 P1 的玩家，“P4 线”同理，不等于直接判定阵营。",
+        "confidence": 0.82,
+        "evidence_ids": [
+          "S-E1-claim",
+          "S-E1-seer_claim",
+          "S-E1-checked_wolf_claim",
+          "S-E2-claim"
+        ]
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P3，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P4，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P5，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 161
+    },
+    {
+      "id": "single_seer_check",
+      "score": 11,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮没有立即出局 P3，而是延后一天观察",
+      "situation_type": "checked_player_defense",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "DefenseQualityAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 166
+    },
+    {
+      "id": "tie_vote_elimination",
+      "score": 10,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": false,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P3",
+        "P5"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮出局的是 P1 而不是 P4",
+      "situation_type": "vote_pressure",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "vote_conflict",
+        "side_a_label": "P4 票线",
+        "side_b_label": "P1 票线",
+        "side_a_players": [
+          "P2",
+          "P3"
+        ],
+        "side_b_players": [
+          "P5",
+          "P6"
+        ],
+        "neutral_players": [
+          "P1",
+          "P4"
+        ],
+        "review_priority_players": [
+          "P2",
+          "P3",
+          "P5"
+        ],
+        "explanation": "当前更像是 P4 与 P1 的票型冲突，需要先问清楚每个投票者的第一理由。",
+        "confidence": 0.68,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P2，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P3，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P6，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？"
+      ],
+      "compact_chars": 163
+    },
+    {
+      "id": "night_dead_seer",
+      "score": 11,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P3",
+        "P5"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_full_votes",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮没有立即出局 P4，而是延后一天观察",
+      "situation_type": "night_death_seer",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "NightActionAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你推 P2 的第一理由是什么：身份收益、发言漏洞，还是票型？先说最关键的一条。",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 160
+    },
+    {
+      "id": "witch_unknown",
+      "score": 11,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": false,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "tom_flags": true,
+        "missing_info_flags": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "witch_decision",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "NightActionAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P2，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 166
+    },
+    {
+      "id": "self_defense_focus",
+      "score": 11,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P3",
+        "P1"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "self_defense",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "DefenseQualityAnalyzer",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P2，你推 P4 的第一理由是什么：身份收益、发言漏洞，还是票型？先说最关键的一条。",
+        "P3，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 166
+    },
+    {
+      "id": "wolf_perspective_slip",
+      "score": 11,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P2",
+        "P1",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "speech_review",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "SpeechReviewAnalyzer",
+        "MissingInfoAgent",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P2，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P3，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 166
+    },
+    {
+      "id": "overcommit_standing",
+      "score": 11,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "strategy_keywords": true,
+        "evidence_labels": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P4",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_full_votes",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "claim_conflict",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "claim_conflict",
+        "side_a_label": "P1 线",
+        "side_b_label": "P4 线",
+        "side_a_players": [],
+        "side_b_players": [
+          "P3"
+        ],
+        "neutral_players": [
+          "P2",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [
+          "P3"
+        ],
+        "explanation": "当前主线是 P1 与 P4 的身份对跳。这里的“P1 线”指把票或压力打向 P1 的玩家，“P4 线”同理，不等于直接判定阵营。",
+        "confidence": 0.82,
+        "evidence_ids": [
+          "S-E1-claim",
+          "S-E1-seer_claim",
+          "S-E2-claim",
+          "S-E2-seer_claim"
+        ]
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P3，你推 P3 的第一理由是什么：身份收益、发言漏洞，还是票型？先说最关键的一条。",
+        "P4，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 155
+    },
+    {
+      "id": "voting_deadline_pressure",
+      "score": 11,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "selected_analyzers": true,
+        "strategy_keywords": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "vote_pressure",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P2，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 166
+    },
+    {
+      "id": "badge_flow_review",
+      "score": 11,
+      "total": 11,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "strategy_keywords": true,
+        "evidence_labels": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P4",
+        "P2"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_full_votes",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果首日没有形成集中票型，而是延长发言轮次",
+      "situation_type": "claim_conflict",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "VotePatternAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "claim_conflict",
+        "side_a_label": "P1 线",
+        "side_b_label": "P4 线",
+        "side_a_players": [],
+        "side_b_players": [
+          "P1"
+        ],
+        "neutral_players": [
+          "P2",
+          "P3",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [
+          "P1"
+        ],
+        "explanation": "当前主线是 P1 与 P4 的身份对跳。这里的“P1 线”指把票或压力打向 P1 的玩家，“P4 线”同理，不等于直接判定阵营。",
+        "confidence": 0.82,
+        "evidence_ids": [
+          "S-E1-claim",
+          "S-E1-seer_claim",
+          "S-E1-checked_wolf_claim",
+          "S-E2-claim"
+        ]
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 155
+    },
+    {
+      "id": "user_good_overcommit",
+      "score": 15,
+      "total": 15,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "conflict_frame": true,
+        "advice_keywords": true,
+        "best_and_avoid": true,
+        "user_advice": true,
+        "avoid_conviction": true,
+        "reliability_consistency": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P4",
+        "P5"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮出局的是 P1 而不是 P4",
+      "situation_type": "night_death_seer",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "NightActionAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "claim_conflict",
+        "side_a_label": "P1 线",
+        "side_b_label": "P4 线",
+        "side_a_players": [
+          "P2"
+        ],
+        "side_b_players": [
+          "P1",
+          "P5",
+          "P6"
+        ],
+        "neutral_players": [
+          "P3"
+        ],
+        "review_priority_players": [
+          "P2",
+          "P5",
+          "P6"
+        ],
+        "explanation": "当前主线是 P1 与 P4 的身份对跳。这里的“P1 线”指把票或压力打向 P1 的玩家，“P4 线”同理，不等于直接判定阵营。",
+        "confidence": 0.82,
+        "evidence_ids": [
+          "S-E1-claim",
+          "S-E1-seer_claim",
+          "S-E1-checked_wolf_claim",
+          "S-E2-claim"
+        ]
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P3，你现在不是不站边，那你需要听到哪一句表水或警徽流才会把票落下去？",
+        "P4，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P5，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P6，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？"
+      ],
+      "compact_chars": 161
+    },
+    {
+      "id": "user_wolf_overprotect",
+      "score": 13,
+      "total": 13,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "player_public_state": true,
+        "advice_keywords": true,
+        "best_and_avoid": true,
+        "user_advice": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P3",
+        "P5"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮出局的是 P1 而不是 P4",
+      "situation_type": "checked_player_defense",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "DefenseQualityAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "vote_conflict",
+        "side_a_label": "P4 票线",
+        "side_b_label": "P1 票线",
+        "side_a_players": [
+          "P1",
+          "P3",
+          "P5"
+        ],
+        "side_b_players": [
+          "P2"
+        ],
+        "neutral_players": [
+          "P4",
+          "P6"
+        ],
+        "review_priority_players": [
+          "P3",
+          "P5",
+          "P2"
+        ],
+        "explanation": "当前更像是 P4 与 P1 的票型冲突，需要先问清楚每个投票者的第一理由。",
+        "confidence": 0.68,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你推 P1 的第一理由是什么：身份收益、发言漏洞，还是票型？先说最关键的一条。",
+        "P3，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 166
+    },
+    {
+      "id": "follow_vote_no_reason",
+      "score": 11,
+      "total": 12,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "player_public_state": true,
+        "specific_questions": true,
+        "advice_keywords": false
+      },
+      "top_risk_players": [
+        "P2",
+        "P4",
+        "P5"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮没有立即出局 P3，而是延后一天观察",
+      "situation_type": "speech_review",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "SpeechReviewAnalyzer",
+        "MissingInfoAgent",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P2，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 169
+    },
+    {
+      "id": "possible_bus_vote",
+      "score": 12,
+      "total": 13,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "strategy_keywords": true,
+        "player_public_state": false,
+        "advice_keywords": true,
+        "avoid_conviction": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_speech_order",
+        "missing_tie_rule",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮没有立即出局 P4，而是延后一天观察",
+      "situation_type": "checked_player_defense",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "DefenseQualityAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P2，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 166
+    },
+    {
+      "id": "checked_defense_vs_incomplete_badge",
+      "score": 14,
+      "total": 14,
+      "checks": {
+        "players": true,
+        "missing_info": true,
+        "key_conflict": true,
+        "risk_players": true,
+        "counterfactual_contains": true,
+        "counterfactual_not_forbidden": true,
+        "compactness": true,
+        "no_raw_ids": true,
+        "situation_type": true,
+        "strategy_keywords": true,
+        "conflict_frame": true,
+        "player_public_state": true,
+        "specific_questions": true,
+        "reliability_consistency": true
+      },
+      "top_risk_players": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "missing_codes": [
+        "missing_final_roles",
+        "missing_full_votes",
+        "missing_nicknames",
+        "missing_night_actions",
+        "missing_witch_usage",
+        "summarized_speeches"
+      ],
+      "counterfactual": "如果第一轮没有立即出局 P4，而是延后一天观察",
+      "situation_type": "checked_player_defense",
+      "selected_analyzers": [
+        "SpeechSignalAgent",
+        "EvidenceBuilder",
+        "BeliefTrackerAgent",
+        "RoleLogicAnalyzer",
+        "DefenseQualityAnalyzer",
+        "MissingInfoAgent",
+        "CounterfactualSimulator",
+        "ToMEvaluatorAgent"
+      ],
+      "conflict_frame": {
+        "conflict_type": "other",
+        "side_a_label": "主线未成型",
+        "side_b_label": "",
+        "side_a_players": [],
+        "side_b_players": [],
+        "neutral_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ],
+        "review_priority_players": [],
+        "explanation": "日志里还没有形成稳定对立线，先看谁在推动票型、谁只是在观望。",
+        "confidence": 0.5,
+        "evidence_ids": []
+      },
+      "questions": [
+        "P1，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？",
+        "P2，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P3，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P4，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P5，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。",
+        "P6，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
+      ],
+      "compact_chars": 160
+    }
+  ],
+  "notes": [
+    "This is a small local smoke-evaluation suite, not a substitute for Werewolf Among Us, Mafiascum, or AIWolf benchmarks.",
+    "It checks parser coverage, missing-info detection, compactness, raw-id hiding, situation routing, ToM flags, conflict frames, player states, advice specificity, and counterfactual direction."
+  ]
+}
