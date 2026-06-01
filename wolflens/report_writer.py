@@ -20,6 +20,7 @@ from .schema import (
     SpeechAnalysis,
     WerewolfStrategyAnalysis,
 )
+from .style_realizer import humanize_faction_advice
 
 
 class ReportWriterAgent:
@@ -377,19 +378,13 @@ class ReportWriterAgent:
                     "Downgrade any claim that lacks event evidence to a possibility.",
                 ],
             }
+        good = humanize_faction_advice(good_advice, wolf_analysis, "good", {"target": top_player})
+        wolf = humanize_faction_advice(good_advice, wolf_analysis, "wolf", {"target": top_player})
+        recap = humanize_faction_advice(good_advice, wolf_analysis, "reviewer", {"target": top_player})
         return {
-            "好人视角": [
-                f"先别急着把 {top_player} 打死，重点问他为什么推这边。",
-                "让推票的人说清楚第一理由：是认身份、看发言漏洞，还是跟着票型走。",
-            ],
-            "狼人视角": [
-                "狼队在游戏里可能会借夜晚信息缺口把水搅浑，别让讨论只围着谁死了转。",
-                "好人要反制，就让每个人把白天推票理由说清楚。",
-            ],
-            "中立复盘": [
-                "谨慎听对跳不等于狼面，关键看他最后怎么落票。",
-                "证据不够的地方先别说死，写成“偏像”比“定狼”更稳。",
-            ],
+            "好人视角": [good["natural_text"], good["copyable_script"]],
+            "狼人视角": [wolf["natural_text"], wolf["copyable_script"]],
+            "中立复盘": [recap["natural_text"], recap["copyable_script"]],
         }
 
     def _top_review_player(self, beliefs: BeliefState, state: GameState | None = None) -> str:
@@ -532,12 +527,8 @@ class ReportWriterAgent:
         return lines or ["No strong conflict was detected yet; the report relies more on votes, deaths, and explicit claims."]
 
     def _good_advice_zh(self, advice: GoodSideAdvice) -> list[str]:
-        lines = [
-            f"优先复查 {item.get('player')}：{item.get('reason')} 证据：{self._join(item.get('evidence_ids', []), 'zh') or '暂无'}。"
-            for item in advice.next_vote_suggestions[:3]
-        ]
-        lines.extend(item.get("action", "") for item in advice.information_gain_actions[:2])
-        return [line for line in lines if line]
+        natural = humanize_faction_advice(advice, perspective="good")
+        return [natural["natural_text"], natural["copyable_script"]]
 
     def _good_advice_en(self, advice: GoodSideAdvice) -> list[str]:
         lines = [
@@ -549,10 +540,8 @@ class ReportWriterAgent:
         return [line for line in lines if line]
 
     def _wolf_advice_zh(self, analysis: WerewolfStrategyAnalysis) -> list[str]:
-        return [
-            f"游戏内狼队可能选择：{item.get('option')} 风险：这类动作可能被好人侧通过票型和发言链复查。"
-            for item in analysis.wolf_strategy_options[:2]
-        ] + [f"好人侧反制：{item.get('countermeasure')}" for item in analysis.countermeasures_for_good_side[:2]]
+        natural = humanize_faction_advice(wolf_advice=analysis, perspective="wolf")
+        return [natural["natural_text"], natural["copyable_script"]]
 
     def _wolf_advice_en(self, analysis: WerewolfStrategyAnalysis) -> list[str]:
         return [

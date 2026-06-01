@@ -6,8 +6,11 @@ from typing import Any
 
 import yaml
 
+import csv
+import io
+
 from .llm_client import LLMClient
-from .schema import GameConfig, GameEvent, ParseResult
+from .schema import GameConfig, GameEvent, ParseResult, TimelineFrame
 
 
 class GameParser:
@@ -104,16 +107,277 @@ class GameParser:
         phase = "night" if "晚" in line or "夜" in line else "day"
         return round_id, phase
 
-    def parse(self, text: str, input_format: str = "yaml") -> tuple[GameConfig, list[GameEvent]]:
-        if input_format == "text":
-            return self.parse_text(text)
-        return self.parse_yaml(text)
-
     def parse_result(self, text: str, input_format: str = "yaml") -> ParseResult:
         if input_format == "text":
             return self.parse_text_result(text)
+        if input_format == "csv":
+            return self.parse_csv(text)
         config, events = self.parse_yaml(text)
         return ParseResult(config=config, events=events, parse_confidence=0.9, parser_used="yaml", uncertain_fields=[])
+
+    def parse_csv(self, text: str) -> ParseResult:
+        """Parse CSV formatted game log into structured game data.
+
+        Expected columns: round, phase, actor, action, target, content
+        """
+        reader = csv.DictReader(io.StringIO(text))
+        events: list[GameEvent] = []
+        players: set[str] = set()
+        event_idx = 0
+
+        for row in reader:
+            round_id = int(row.get("round", 0))
+            phase = row.get("phase", "system").strip().lower()
+            actor = row.get("actor", "").strip() or None
+            action = row.get("action", "").strip().lower()
+            target = row.get("target", "").strip() or None
+            content = row.get("content", "").strip()
+
+            action_phase_map = {
+                "speech": "speech",
+                "vote": "vote",
+                "death": "death",
+                "kill": "death",
+                "claim": "speech",
+                "reveal": "speech",
+            }
+            event_phase = action_phase_map.get(action, phase)
+            if event_phase == "system" and action:
+                event_phase = action
+
+            event_idx += 1
+            events.append(GameEvent(
+                event_id=f"E{event_idx}",
+                round_id=round_id,
+                phase=event_phase,
+                actor=actor,
+                target=target,
+                content=content,
+                public=True,
+                metadata={"csv_action": action} if action else {},
+            ))
+
+            if actor and actor.lower() not in {"system", "wolf", "wolves", "werewolf", "moderator", "gm", "host"}:
+                players.add(actor)
+            if target and target.lower() not in {"system", "wolf", "wolves", "werewolf", "moderator", "gm", "host"}:
+                players.add(target)
+
+        if not players:
+            players = {f"P{i}" for i in range(1, 7)}
+
+        sorted_players = sorted(players, key=lambda p: int(p[1:]) if p.startswith("P") and p[1:].isdigit() else 0)
+        roles = self._infer_roles_from_events(events, len(sorted_players))
+
+        return ParseResult(
+            config=GameConfig(players=sorted_players, roles=roles),
+            events=events,
+            parse_confidence=0.85,
+            parser_used="csv",
+            uncertain_fields=[],
+        )
+
+    def _infer_roles_from_events(self, events: list[GameEvent], player_count: int) -> dict[str, int]:
+        all_content = " ".join(e.content for e in events if e.content)
+        roles = self._infer_roles(all_content)
+        if not roles:
+            wolf_count = max(1, player_count // 3)
+            roles = {"werewolf": wolf_count, "seer": 1, "witch": 1, "villager": player_count - wolf_count - 2}
+        return roles
+
+    # ------------------------------------------------------------------
+    # Phase detection from input text
+    # ------------------------------------------------------------------
+
+    # Chinese numeral → integer mapping
+    _CN_NUM: dict[str, int] = {
+        "零": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
+        "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
+        "首": 1,
+    }
+
+    def _parse_phase_number(self, num_str: str) -> int:
+        """Parse a phase number from Chinese or Arabic numeral."""
+        num_str = num_str.strip()
+        if num_str.isdigit():
+            return int(num_str)
+        return self._CN_NUM.get(num_str, 0)
+
+    def detect_text_phases(self, text: str) -> list[dict]:
+        """Detect day/night phases mentioned in the input text.
+
+        Returns an ordered list of phase dicts:
+          {'round': int, 'phase': 'day'|'night', 'label': str}
+
+        Always starts with Night 0 (第0夜).  Generates the full sequence
+        from Night 0 through the last phase referenced in *text* (not events),
+        filling in intermediate phases so the nav looks complete.
+
+        Example:
+          Text ending at "第1夜" → Night 0, Day 1, Night 1
+          Text ending at "第2天" → Night 0, Day 1, Night 1, Day 2
+          Text ending at "第2夜" → Night 0, Day 1, Night 1, Day 2, Night 2
+        """
+        # ── 1. Scan text for round markers ──
+        max_round = 0
+        last_phase_at_max: str = "night"  # "day" or "night"
+
+        patterns: list[tuple[str, str]] = [
+            # Chinese: 第N天, 第N夜, 第N晚, 第N轮
+            (r"第\s*([0-9零一二三四五六七八九十首]+)\s*天", "day"),
+            (r"第\s*([0-9零一二三四五六七八九十首]+)\s*(?:夜|晚)", "night"),
+            (r"第\s*([0-9零一二三四五六七八九十首]+)\s*轮", "day"),  # "第N轮" usually means day round
+            # Chinese: 白天N, 夜晚N
+            (r"白天\s*(\d+)", "day"),
+            (r"夜晚\s*(\d+)", "night"),
+            # English: Day N, Night N
+            (r"[Dd]ay\s*(\d+)", "day"),
+            (r"[Nn]ight\s*(\d+)", "night"),
+            # Chinese: 第一天, 第一晚, 第二夜 etc. (without 第 prefix already handled above)
+            (r"([一二三四五六七八九])天", "day"),
+            (r"([一二三四五六七八九])(?:夜|晚)", "night"),
+            # Abbreviated: D1, N1
+            (r"[Dd]\s*(\d+)", "day"),
+            (r"[Nn]\s*(\d+)", "night"),
+        ]
+
+        for pattern, phase_type in patterns:
+            for match in re.finditer(pattern, text):
+                num_str = match.group(1)
+                r = self._parse_phase_number(num_str)
+                if r > max_round:
+                    max_round = r
+                    last_phase_at_max = phase_type
+                elif r == max_round and phase_type == "night":
+                    last_phase_at_max = "night"
+
+        # ── 2. Also scan events for max round (belt-and-suspenders) ──
+        # This is done elsewhere; text-based detection is the primary source.
+
+        # ── 3. If no phases detected at all, return default Night 0 ──
+        if max_round == 0:
+            return [{"round": 0, "phase": "night", "label": "第0夜"}]
+
+        # ── 4. Build the phase list ──
+        phases: list[dict] = [{"round": 0, "phase": "night", "label": "第0夜"}]
+        for r in range(1, max_round + 1):
+            phases.append({"round": r, "phase": "day", "label": f"第{r}天"})
+            # Include night for round r if it's before max_round, or if
+            # the last detected phase is a night phase at max_round.
+            if r < max_round or last_phase_at_max == "night":
+                phases.append({"round": r, "phase": "night", "label": f"第{r}夜"})
+
+        return phases
+
+    def detect_phases_from_events(self, events: list[GameEvent]) -> list[dict]:
+        """Fallback: detect phases purely from parsed events.
+
+        Used when text-based detection returns only Night 0 but events
+        indicate more phases exist.
+        """
+        max_round = 0
+        has_night_at_max = False
+        for ev in events:
+            if ev.round_id > max_round:
+                max_round = ev.round_id
+                has_night_at_max = False
+            if ev.round_id == max_round and ev.phase in ("night", "death"):
+                has_night_at_max = True
+
+        if max_round == 0 and not events:
+            return [{"round": 0, "phase": "night", "label": "第0夜"}]
+
+        # Merge with event info: for each round, check if night events exist
+        night_rounds: set[int] = set()
+        day_rounds: set[int] = set()
+        for ev in events:
+            if ev.phase in ("night", "death"):
+                night_rounds.add(ev.round_id)
+            else:
+                day_rounds.add(ev.round_id)
+
+        phases: list[dict] = [{"round": 0, "phase": "night", "label": "第0夜"}]
+        for r in range(1, max_round + 1):
+            phases.append({"round": r, "phase": "day", "label": f"第{r}天"})
+            if r < max_round or has_night_at_max or r in night_rounds:
+                phases.append({"round": r, "phase": "night", "label": f"第{r}夜"})
+            elif r in day_rounds:
+                pass  # day was the last for this round
+
+        return phases
+
+    def merge_phases(self, text_phases: list[dict], event_phases: list[dict]) -> list[dict]:
+        """Merge text-detected and event-detected phases, preferring the longer list."""
+        if len(event_phases) > len(text_phases):
+            return event_phases
+        return text_phases
+
+    def build_timeline_frames(self, events: list[GameEvent], players: list[str]) -> list[TimelineFrame]:
+        """Group events into Day/Night frames for step-by-step visualization."""
+        if not events:
+            return []
+
+        frames: list[TimelineFrame] = []
+        frame_id = 0
+        alive = list(players)
+        dead: list[str] = []
+
+        grouped: dict[tuple[int, str], list[GameEvent]] = {}
+        for event in events:
+            is_night = event.phase in ("night", "death")
+            bucket_phase = "night" if is_night else "day"
+            key = (event.round_id, bucket_phase)
+            grouped.setdefault(key, []).append(event)
+
+        for (round_id, phase), frame_events in sorted(grouped.items()):
+            frame_id += 1
+            label = f"Day {round_id}" if phase == "day" else f"Night {round_id}"
+
+            for ev in frame_events:
+                if ev.phase == "death":
+                    target = ev.target or ev.actor
+                    if target and target in alive:
+                        alive.remove(target)
+                        dead.append(target)
+
+            key_actions: list[str] = []
+            for ev in frame_events:
+                if ev.phase == "speech":
+                    actor = ev.actor or "?"
+                    preview = ev.content[:60] + ("..." if len(ev.content) > 60 else "")
+                    key_actions.append(f"{actor}: {preview}")
+                elif ev.phase == "vote":
+                    key_actions.append(f"{ev.actor} votes {ev.target}")
+                elif ev.phase == "death":
+                    key_actions.append(f"{ev.target or ev.actor} died")
+                elif ev.phase == "night":
+                    txt = ev.content[:60] if ev.content else "Night phase"
+                    key_actions.append(txt)
+
+            summary = "; ".join(key_actions[:3]) if key_actions else "No events"
+            if len(key_actions) > 3:
+                summary += f" (+{len(key_actions) - 3} more)"
+
+            frames.append(TimelineFrame(
+                frame_id=frame_id,
+                round_id=round_id,
+                phase=phase,
+                label=label,
+                events=frame_events,
+                summary=summary,
+                key_actions=key_actions,
+                alive_players=list(alive),
+                dead_players=list(dead),
+            ))
+
+        return frames
+
+    def parse(self, text: str, input_format: str = "yaml") -> tuple[GameConfig, list[GameEvent]]:
+        if input_format == "text":
+            return self.parse_text(text)
+        if input_format == "csv":
+            result = self.parse_csv(text)
+            return result.config, result.events
+        return self.parse_yaml(text)
 
     def _event_from_mapping(self, item: dict[str, Any], idx: int) -> GameEvent:
         data = dict(item)

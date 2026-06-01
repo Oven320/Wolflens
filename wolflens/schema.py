@@ -347,6 +347,20 @@ class DetailedReport(BaseModel):
     evidence_cards: list[EvidenceCard] = Field(default_factory=list)
 
 
+class TimelineFrame(BaseModel):
+    """A single Day or Night frame in the step-by-step timeline visualization."""
+
+    frame_id: int
+    round_id: int
+    phase: str  # "day" or "night"
+    label: str  # e.g. "Day 1", "Night 1"
+    events: list[GameEvent] = Field(default_factory=list)
+    summary: str = ""
+    key_actions: list[str] = Field(default_factory=list)
+    alive_players: list[str] = Field(default_factory=list)
+    dead_players: list[str] = Field(default_factory=list)
+
+
 class PipelineResult(BaseModel):
     normalized_input: NormalizedInput | None = None
     parse_result: ParseResult | None = None
@@ -377,3 +391,4 @@ class PipelineResult(BaseModel):
     player_advices: dict[str, PlayerAdvice] = Field(default_factory=dict)
     critic_notes: list[str] = Field(default_factory=list)
     llm_agent_usage: dict[str, bool] = Field(default_factory=dict)
+    styled_outputs: dict[str, Any] = Field(default_factory=dict)

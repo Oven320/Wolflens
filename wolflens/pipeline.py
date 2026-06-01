@@ -16,7 +16,7 @@ from .parser import GameParser
 from .report_writer import ReportWriterAgent
 from .reviewer import MetaReviewerAgent
 from .rule_agent import RuleAgent
-from .schema import CounterfactualScenario, Language, PipelineResult
+from .schema import CounterfactualScenario, GameConfig, GameEvent, Language, PipelineResult, TimelineFrame
 from .schema import UserPerspective
 from .simulator import CounterfactualSimulator
 from .situation_router import SituationRouter
@@ -24,6 +24,7 @@ from .speech_analyst import SpeechAnalystAgent
 from .state_tracker import StateTracker
 from .strategy_generator import CandidateStrategyGenerator
 from .strategist import GoodStrategistAgent, WerewolfStrategistAgent
+from .style_realizer import StyleRealizer
 from .tom_engine import ToMEngine
 
 
@@ -50,9 +51,168 @@ class WolfLensPipeline:
         self.tom_engine = ToMEngine()
         self.advice_writer = AdviceWriterAgent()
         self.consistency_critic = ConsistencyCriticAgent()
+        self.style_realizer = StyleRealizer()
         self.simulator = CounterfactualSimulator()
         self.report_writer = ReportWriterAgent()
         self.reviewer = MetaReviewerAgent()
+
+    def parse_only(
+        self,
+        text: str,
+        input_format: str = "text",
+        language: Language = "zh",
+    ) -> dict:
+        """Run only the parse + state-tracking phase.
+
+        Returns a dict with parse_result, config, events, state, and timeline_frames
+        suitable for the timeline visualization and correction UI.
+        """
+        normalized = self.input_normalizer.normalize(text, preferred_language=language)
+        parse_text = normalized.raw_text if input_format == "yaml" else normalized.normalized_text
+        parse_result = self.parser.parse_result(parse_text, input_format=input_format)
+        config, events = parse_result.config, parse_result.events
+        rule_check = self.rule_agent.validate(config, events)
+        state = self.state_tracker.track(config, events)
+        timeline_frames = self.parser.build_timeline_frames(events, config.players)
+        return {
+            "parse_result": parse_result,
+            "config": config,
+            "events": events,
+            "rule_check": rule_check,
+            "state": state,
+            "timeline_frames": timeline_frames,
+        }
+
+    def run_from_events(
+        self,
+        config: GameConfig,
+        events: list[GameEvent],
+        language: Language = "zh",
+        scenarios: list[CounterfactualScenario] | None = None,
+        focus_player: str | None = None,
+        tom_level_overrides: dict[str, int] | None = None,
+        user_perspective: UserPerspective | None = None,
+    ) -> PipelineResult:
+        """Run the full analysis pipeline starting from already-parsed config + events.
+
+        This skips the InputNormalizer and GameParser steps, using the provided
+        (possibly user-corrected) events directly.
+        """
+        missing_info = self.missing_info_agent.inspect_from_config_and_events(config, events)
+        assumptions = self.assumption_manager.build(missing_info, language=language)
+        rule_check = self.rule_agent.validate(config, events)
+        state = self.state_tracker.track(config, events)
+        speech = self.speech_analyst.analyze(events)
+        belief_state = self.belief_tracker.estimate(config, events, state, speech)
+        evidence_store = self.evidence_builder.build_store(events, state, speech, belief_state)
+        evidence_cards = list(evidence_store.values())
+        routing_decision = self.situation_router.route(events, state, speech, missing_info, focus_player=focus_player)
+        conflict_frame = self.conflict_frame_agent.frame(events, state, speech, config.players)
+        player_public_states = self.stance_interpreter.interpret(config.players, events, state, speech, belief_state, conflict_frame)
+        player_public_states = self.question_generator.improve(player_public_states, conflict_frame, events)
+        good_advice = self.good_strategist.advise(config, state, belief_state)
+        wolf_analysis = self.wolf_strategist.analyze(state, belief_state)
+        counterfactuals = self.simulator.simulate(events, state, scenarios=scenarios)
+        candidate_strategies = self.strategy_generator.generate(routing_decision, state, focus_player=focus_player)
+        mind_states = self.tom_engine.build_default_mind_states(config.players, level_overrides=tom_level_overrides, events=events)
+        mind_states = self.tom_engine.update_mind_states_from_events(mind_states, state, events)
+        tom_evaluations = [
+            self.tom_engine.evaluate_candidate_action(strategy, state, mind_states)
+            for strategy in candidate_strategies
+        ]
+        tom_evaluations = self.tom_engine.rank_evaluations(tom_evaluations)
+        player_advices = self.advice_writer.build_advices(config.players, player_public_states, candidate_strategies, mind_states, user_perspective)
+        styled_outputs = self.style_realizer.build_outputs(
+            player_advices,
+            good_advice,
+            wolf_analysis,
+            context=self._style_context(conflict_frame, routing_decision),
+            player_states=player_public_states,
+        )
+        report = self.reviewer.review(
+            config=config,
+            rule_check=rule_check,
+            state=state,
+            speech=speech,
+            beliefs=belief_state,
+            good_advice=good_advice,
+            wolf_analysis=wolf_analysis,
+            counterfactuals=counterfactuals,
+        )
+        human_report = self.report_writer.write(
+            language=language,
+            config=config,
+            events=events,
+            state=state,
+            missing=missing_info,
+            assumptions=assumptions,
+            speech=speech,
+            beliefs=belief_state,
+            good_advice=good_advice,
+            wolf_analysis=wolf_analysis,
+            counterfactuals=counterfactuals,
+            parse_confidence=0.9,
+        )
+        compact_report, detailed_report = self.report_writer.write_compact_and_detailed(
+            language=language,
+            config=config,
+            events=events,
+            state=state,
+            missing=missing_info,
+            assumptions=assumptions,
+            speech=speech,
+            beliefs=belief_state,
+            good_advice=good_advice,
+            wolf_analysis=wolf_analysis,
+            counterfactuals=counterfactuals,
+            evidence_cards=evidence_cards,
+            evidence_store=evidence_store,
+            parse_confidence=0.9,
+        )
+        human_report.reviewer_warnings = self.reviewer.audit_human_report(human_report, missing_info, language)
+        critic_notes = self.consistency_critic.audit(compact_report.key_takeaways, player_public_states, player_advices)
+        llm_agent_usage = {
+            "GameParserAgent": False,
+            "SpeechSignalAgent": speech.used_llm,
+            "ConflictFrameAgent": self.conflict_frame_agent.used_llm,
+            "StanceInterpreterAgent": self.stance_interpreter.used_llm,
+            "QuestionGeneratorAgent": self.question_generator.used_llm,
+            "ToMEvaluatorAgent": False,
+            "AdviceWriterAgent": self.advice_writer.used_llm,
+            "ConsistencyCriticAgent": self.consistency_critic.used_llm,
+        }
+        return PipelineResult(
+            normalized_input=None,
+            parse_result=None,
+            config=config,
+            events=events,
+            missing_info=missing_info,
+            assumptions=assumptions,
+            rule_check=rule_check,
+            state=state,
+            speech_analysis=speech,
+            belief_state=belief_state,
+            good_advice=good_advice,
+            wolf_analysis=wolf_analysis,
+            counterfactuals=counterfactuals,
+            report=report,
+            human_report=human_report,
+            compact_report=compact_report,
+            detailed_report=detailed_report,
+            evidence_cards=evidence_cards,
+            evidence_store=evidence_store,
+            routing_decision=routing_decision,
+            mind_states=mind_states,
+            candidate_strategies=candidate_strategies,
+            tom_evaluations=tom_evaluations,
+            user_perspective=user_perspective,
+            conflict_frame=conflict_frame,
+            player_public_states=player_public_states,
+            player_advices=player_advices,
+            critic_notes=critic_notes,
+            llm_agent_usage=llm_agent_usage,
+            styled_outputs=styled_outputs,
+        )
 
     def run(
         self,
@@ -92,6 +252,13 @@ class WolfLensPipeline:
         ]
         tom_evaluations = self.tom_engine.rank_evaluations(tom_evaluations)
         player_advices = self.advice_writer.build_advices(config.players, player_public_states, candidate_strategies, mind_states, user_perspective)
+        styled_outputs = self.style_realizer.build_outputs(
+            player_advices,
+            good_advice,
+            wolf_analysis,
+            context=self._style_context(conflict_frame, routing_decision),
+            player_states=player_public_states,
+        )
         report = self.reviewer.review(
             config=config,
             rule_check=rule_check,
@@ -174,4 +341,17 @@ class WolfLensPipeline:
             player_advices=player_advices,
             critic_notes=critic_notes,
             llm_agent_usage=llm_agent_usage,
+            styled_outputs=styled_outputs,
         )
+
+    def _style_context(self, conflict_frame, routing_decision) -> dict:
+        main_conflict = ""
+        if conflict_frame:
+            if conflict_frame.side_a_label and conflict_frame.side_b_label:
+                main_conflict = f"{conflict_frame.side_a_label} vs {conflict_frame.side_b_label}"
+            else:
+                main_conflict = conflict_frame.explanation
+        return {
+            "main_conflict": main_conflict or "白天票型",
+            "situation_type": routing_decision.situation_type if routing_decision else "generic_review",
+        }

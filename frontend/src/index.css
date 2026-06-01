@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+.bg-app {
+  background:
+    radial-gradient(circle at 6% 20%, rgba(255, 230, 154, 0.35), transparent 13%),
+    radial-gradient(circle at 92% 12%, rgba(194, 219, 255, 0.5), transparent 18%),
+    radial-gradient(circle at 88% 92%, rgba(212, 244, 224, 0.52), transparent 18%),
+    linear-gradient(180deg, #fbfdff 0%, #f6faff 46%, #fff9ec 100%);
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 4px solid rgba(90, 130, 255, 0.24);
+  outline-offset: 2px;
+}

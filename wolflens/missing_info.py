@@ -7,8 +7,9 @@ class MissingInfoAgent:
     """Detect missing information without blocking useful replay analysis."""
 
     def inspect(self, parse_result: ParseResult) -> MissingInfoReport:
-        config = parse_result.config
-        events = parse_result.events
+        return self.inspect_from_config_and_events(parse_result.config, parse_result.events)
+
+    def inspect_from_config_and_events(self, config: GameConfig, events: list[GameEvent]) -> MissingInfoReport:
         items: list[MissingInfoItem] = []
 
         if not config.players:
