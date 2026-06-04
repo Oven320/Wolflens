@@ -1,0 +1,28 @@
+{
+  "record_type": "ExampleInput",
+  "schema_version": "wolflens_data_v1",
+  "example_id": "example_game_003_12p_standard_counterclaim",
+  "game_id": "game_003_12p_standard_counterclaim",
+  "title": "12人标准局：查杀对跳与警徽流",
+  "board_config": "12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠边；有警长",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12"
+  ],
+  "selected_player": "P1",
+  "public_text": "第零夜平安夜。第一天上警时 P2 跳预言家，给 P9 金水，警徽流留 P6、P11。P5 对跳预言家并查杀 P2，警徽流留 P8、P12。P1 警下说先听完两边，不急着吃查杀。P3 认为 P5 查杀太直接，但没解释为什么首验 P2。P4 站 P5，认为查杀力度比金水更有压迫感。P6 认 P2，觉得 P2 的警徽流更像提前想好。P7 警下说 P5 打 P2 很猛，但 P5 狼坑报得少。P8 认 P5，认为 P2 拿警长后容易强行归票。P9 接金水后站 P2，并要求站 P5 的人解释 P5 狼坑。P10 连续追问 P5 为什么只打 P2，没有给外置位狼坑。P11 认为 P2 的发言链完整，暂时站 P2。P12 站 P5，但承认 P5 需要补下一验理由。P2 当选警长并归票 P5。投票时 P1、P2、P3、P6、P9、P10、P11 投 P5，P4、P5、P7、P8、P12 投 P2，P5 出局。P5 遗言坚持 P2 是狼，要求大家回头看 P8、P12。夜里 P7 死亡，P2 保留警徽。",
+  "source_type": "real_inspired_rewrite",
+  "source_usage_note": "参考完整复盘常见结构后原创改写；不复制原文。"
+}

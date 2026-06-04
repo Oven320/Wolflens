@@ -1,0 +1,27 @@
+{
+  "record_type": "ExampleInput",
+  "schema_version": "wolflens_example_full_v2",
+  "example_id": "example_v2_full_001_6p_standard_good_win",
+  "game_id": "v2_full_001_6p_standard_good_win",
+  "title": "6人标准局：真预后置对跳后好人胜",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长",
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "selected_player": "P1",
+  "public_text": "第零夜平安夜。\nP1：P1 跳预言家，给出自己的验人结果，并说明今天想先听 P4 的表水。\nP2：P2 只回应前面已经公开的发言，重点比较 P1 和 P4 的验人理由。\nP3：P3 只回应前面已经公开的发言，重点比较 P1 和 P4 的验人理由。\nP4：P4 对跳预言家，反打 P1 的视角不完整，要求大家比较两边验人心路。\nP5：P5 只回应前面已经公开的发言，重点比较 P1 和 P4 的验人理由。\nP6：P6 只回应前面已经公开的发言，重点比较 P1 和 P4 的验人理由。\n投票时 P1、P2、P3、P5、P6 投 P4；P4 投 P1。\nP4 被放逐出局。\nP4 遗言：P4 遗言坚持 P1 是狼，要求 P2 不要只接着 P1 的话走。\n夜里 P5 死亡。\nP6：P6 在第2天先给态度：前面几个人的打点里，P2 的回应最需要被追问。\nP1：P1 在第2天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。\nP2：P2 在第2天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。\nP3：P3 在第2天表水说自己上一轮没有躲讨论，今天会按发言质量来投。\n投票时 P1、P3、P6 投 P2；P2 投 P1。\nP2 被放逐出局。\nP2 遗言：P2 遗言说 P6 的跟随感也要被记录。\n游戏结束，好人阵营获胜，原因是两名狼人均被放逐。",
+  "source_type": "manual_test_case",
+  "source_url": "",
+  "source_title": "人工完整测试局",
+  "source_platform": "local_manual",
+  "source_completeness": "B_to_A1_seed",
+  "source_usage_note": "用于完整局流程、隐藏动作和发言因果校验；公共文本为原创整理，不复制来源长文。",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。"
+}

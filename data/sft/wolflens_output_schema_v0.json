@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WolfLens SFT Output Schema v0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "selected_player_advice",
+    "good_faction_advice",
+    "wolf_faction_advice",
+    "review_summary",
+    "quality_flags"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "wolflens_sft_v0"
+    },
+    "selected_player_advice": {
+      "$ref": "#/$defs/advice_block"
+    },
+    "good_faction_advice": {
+      "$ref": "#/$defs/advice_block"
+    },
+    "wolf_faction_advice": {
+      "$ref": "#/$defs/advice_block"
+    },
+    "review_summary": {
+      "$ref": "#/$defs/advice_block"
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "advice_block": {
+      "type": "object",
+      "required": [
+        "title",
+        "phenomenon",
+        "analysis",
+        "advice",
+        "evidence_refs"
+      ],
+      "properties": {
+        "player_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "phenomenon": {
+          "type": "string"
+        },
+        "analysis": {
+          "type": "string"
+        },
+        "advice": {
+          "type": "string"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "training_meta": {
+      "description": "SFT row meta extension. board_config remains human-readable; rules are also stored independently.",
+      "type": "object",
+      "required": [
+        "win_condition",
+        "has_sheriff",
+        "truth_completeness",
+        "verification_ready",
+        "dataset_use"
+      ],
+      "properties": {
+        "win_condition": {
+          "enum": [
+            "kill_side",
+            "kill_all"
+          ]
+        },
+        "has_sheriff": {
+          "type": "boolean"
+        },
+        "truth_completeness": {
+          "enum": [
+            "complete",
+            "partial",
+            "missing"
+          ]
+        },
+        "verification_ready": {
+          "type": "boolean"
+        },
+        "dataset_use": {
+          "enum": [
+            "reasoning_verification",
+            "style_alignment",
+            "reject"
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

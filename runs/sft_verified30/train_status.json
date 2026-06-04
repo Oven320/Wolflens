@@ -1,0 +1,29 @@
+{
+  "run_name": "sft_verified30",
+  "started_at": "2026-06-02T15:33:51.868697Z",
+  "requested_action": "train",
+  "config_path": "D:\\Github\\wolflens\\configs\\sft_verified30.json",
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\wolflens_sft_candidates_verified30.jsonl",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+  "dependencies": {
+    "torch": true,
+    "transformers": true,
+    "datasets": true,
+    "peft": true,
+    "accelerate": true,
+    "bitsandbytes": false
+  },
+  "validated_rows": 30,
+  "verification_ready_rows": 30,
+  "status": "completed",
+  "completed_at": "2026-06-02T15:39:13.795920Z",
+  "train_metrics": {
+    "train_runtime": 13.8488,
+    "train_samples_per_second": 2.166,
+    "train_steps_per_second": 0.289,
+    "total_flos": 50083967139840.0,
+    "train_loss": 3.2440704703330994,
+    "epoch": 1.0
+  }
+}

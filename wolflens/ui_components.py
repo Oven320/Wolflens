@@ -10,6 +10,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from .i18n import t
+from .player_state import compute_player_state_by_phase, death_display_phase, get_death_records
+from .player_registry import get_authoritative_players
 from .schema import GameConfig
 
 
@@ -44,8 +46,11 @@ def inject_light_theme() -> None:
                 linear-gradient(180deg, #fbfdff 0%, #f7fbff 45%, #fffaf2 100%);
         }
         .block-container {
-            max-width: 1120px;
+            width: 96vw;
+            max-width: 1680px;
             padding-top: 1rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
         }
         h1 {
             font-size: 1.62rem;
@@ -760,7 +765,7 @@ def render_coach_overview(result, lang: str) -> None:
                     else:
                         st.caption(empty)
     reliability, reason = _reliability_note(result, missing)
-    st.markdown(f"**当前分析可靠性：{reliability}。** 原因：{reason}")
+    st.markdown(f"**当前分析可靠性：{reliability}。** 分析：{reason}")
 
 
 def render_player_public_states(result, lang: str) -> None:
@@ -845,6 +850,9 @@ def render_diagnostics(result, structured: dict, language: str, llm_status: dict
         if llm_status:
             st.write(f"LLM：{'启用' if llm_status.get('available') else '未配置，使用本地 fallback'}")
             st.write(f"Model：{llm_status.get('model') or '-'}")
+            st.write(f"Mode：{llm_status.get('model_mode') or 'base'}")
+            if llm_status.get("fallback_reason"):
+                st.caption(f"Fallback：{llm_status['fallback_reason']}")
         st.write("LLM Agent：")
         st.json(result.llm_agent_usage, expanded=False)
     with st.expander(labels["route"], expanded=False):
@@ -1148,8 +1156,8 @@ def generate_werewolf_circle_svg(
     dead: list[str],
     frame_events: list,
     phase: str = "day",
-    width: int = 660,
-    height: int = 560,
+    width: int = 900,
+    height: int = 760,
     toggles: dict | None = None,
 ) -> str:
     """Generate a phase table: speech capsules, vote dots, and public status.
@@ -1196,7 +1204,9 @@ def generate_werewolf_circle_svg(
     center_fill = "#ffffff"
 
     parts = [
-        f'<svg viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">',
+        f'<svg viewBox="0 0 {width} {height}" width="100%" height="100%" '
+        f'preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" '
+        f'style="display:block;max-width:{width}px;max-height:{height}px;">',
         # Background with soft rounded corners
         f'<rect width="{width}" height="{height}" fill="{bg}" rx="28"/>',
         f'<circle cx="{cx - 205:.0f}" cy="{cy - 165:.0f}" r="78" fill="#f2f7ff" opacity=".78"/>',
@@ -1225,15 +1235,16 @@ def generate_werewolf_circle_svg(
         )
 
     votes_by_target: dict[str, list] = {}
-    current_deaths: dict[str, object] = {}
+    current_deaths: dict[str, tuple[object, dict]] = {}
     for event in frame_events:
         arrow_type = _get_arrow_type(event)
         if phase == "day" and toggles.get("vote", True) and arrow_type == "vote" and event.target in players:
             votes_by_target.setdefault(event.target, []).append(event)
         elif arrow_type == "death":
-            dead_player = event.target or event.actor
-            if dead_player in players:
-                current_deaths[dead_player] = event
+            for record in get_death_records(event):
+                dead_player = record["player"]
+                if dead_player in players:
+                    current_deaths[dead_player] = (event, record)
     highest_vote_count = max((len(votes) for votes in votes_by_target.values()), default=0)
 
     involved: set[str] = set()
@@ -1438,8 +1449,9 @@ def generate_werewolf_circle_svg(
             )
 
         if is_dead:
-            death_event = current_deaths.get(player)
-            death_label = "夜死" if phase == "night" else "死亡"
+            current_death = current_deaths.get(player)
+            death_event = current_death[0] if current_death else None
+            death_label = current_death[1]["label"] if current_death else "出局"
             safe_event = html.escape(death_event.event_id if death_event else "")
             parts.append(
                 f'<g data-kind="death-state" data-event-id="{safe_event}">'
@@ -1479,8 +1491,8 @@ def render_circle_and_legend(
     )
     if svg:
         components.html(
-            f'<div style="width:100%;display:flex;justify-content:center;">{svg}</div>',
-            height=590,
+            f'<div style="width:100%;height:760px;display:flex;justify-content:center;overflow:hidden;">{svg}</div>',
+            height=790,
             scrolling=False,
         )
 
@@ -1726,37 +1738,15 @@ def build_board_players(
     configured_players: list[str] | None = None,
     player_count: int | None = None,
 ) -> tuple[list[str], str | None]:
-    """Build the player list for the ring chart based on board preset + parsed events.
+    """Build a bounded ring-chart player list from one authoritative source.
 
     Returns:
-        (players_list, warning_message_or_None)
+        (players_list, None)
     """
     target_count = player_count or get_board_player_count(board_preset)
-    event_players = _all_players(events)
-    identified_players = list(dict.fromkeys([*(configured_players or []), *event_players]))
-
-    if len(identified_players) > target_count:
-        # Too many players for the board — warn but show all identified
-        warning = (
-            f"识别到的玩家数（{len(identified_players)}）超过当前板子（{target_count}人），"
-            f"请检查板子设置或切换到更大板子。"
-        )
-        return identified_players, warning
-
-    if len(identified_players) < target_count:
-        # Pad with placeholder players P1, P2, ...
-        existing = set(identified_players)
-        padded = list(identified_players)
-        for i in range(1, target_count + 1):
-            candidate = f"P{i}"
-            if candidate not in existing:
-                padded.append(candidate)
-                existing.add(candidate)
-                if len(padded) >= target_count:
-                    break
-        return padded[:target_count], None
-
-    return identified_players, None
+    config = GameConfig(players=list(dict.fromkeys(configured_players or [])), roles={})
+    result = get_authoritative_players(config, events, player_count=target_count)
+    return result["players"], "; ".join(result["warnings"]) or None
 
 
 def rename_player_references(
@@ -1928,9 +1918,8 @@ def _get_phase_events(phase: dict, all_events: list) -> list:
     matched: list = []
     for ev in all_events:
         ev_phase = ev.phase
-        # Normalize: "death" events during day rounds → day phase
         if ev_phase == "death":
-            ev_phase = "night"  # deaths usually happen at night or end of day
+            ev_phase = death_display_phase(ev)
 
         if ev.round_id == ph_round:
             if ph_type == "night" and ev_phase in ("night", "death", "system"):
@@ -1964,19 +1953,18 @@ def get_correction_phase_events(phase: dict, all_events: list) -> list:
     ]
 
 
-def _compute_alive_dead_for_phase(phase_idx: int, phases: list[dict], events: list) -> set[str]:
+def _compute_alive_dead_for_phase(
+    phase_idx: int,
+    phases: list[dict],
+    events: list,
+    players: list[str] | None = None,
+) -> set[str]:
     """Compute public deaths visible through the selected phase."""
-    dead: set[str] = set()
+    visible_events: list = []
     for i in range(phase_idx + 1):
-        ph = phases[i]
-        ph_events = get_correction_phase_events(ph, events)
-        for ev in ph_events:
-            if ev.phase in ("death",):
-                target = ev.target or ev.actor
-                if target:
-                    dead.add(target)
-
-    return dead
+        visible_events.extend(get_correction_phase_events(phases[i], events))
+    state = compute_player_state_by_phase(visible_events, players or _all_players(events), phase_id=str(phase_idx))
+    return set(state["dead_players"])
 
 
 # ---------------------------------------------------------------------------
@@ -2104,9 +2092,10 @@ def summarize_public_phase_results(phase: dict, events: list, language: str = "z
     deaths = []
     for event in events:
         if event.phase == "death":
-            player = event.target or event.actor
-            if player and player not in deaths:
-                deaths.append(player)
+            for record in get_death_records(event):
+                player = record["player"]
+                if player and player not in deaths:
+                    deaths.append(player)
     if phase.get("phase") == "night":
         result = "、".join(deaths) + " 死亡" if deaths else "平安夜"
         return f"{phase_label}公开结果：{result}" if zh else f"{phase_label} public result: {result}"
@@ -2137,7 +2126,7 @@ def render_public_phase_summary(phase: dict, events: list, language: str = "zh")
 # ═════════════════════════════════════════════════════════════════════════════
 
 def render_logic_chain_personal(result, player: str, language: str = "zh") -> None:
-    """Render personal advice as a logic chain: Now → Why → Suggest."""
+    """Render personal advice as a logic chain: Now → Analysis → Suggest."""
     zh = language == "zh"
     advice = result.player_advices.get(player)
     if not advice and player.upper() in result.player_advices:
@@ -2146,6 +2135,9 @@ def render_logic_chain_personal(result, player: str, language: str = "zh") -> No
     ps_map = {ps.player_id: ps for ps in result.player_public_states}
     ps = ps_map.get(player)
     belief = result.belief_state.beliefs.get(player) if result.belief_state else None
+    styled_players = result.styled_outputs.get("players", {}) if result.styled_outputs else {}
+    styled = styled_players.get(player) or styled_players.get(player.upper()) or {}
+    styled_chain = styled.get("short_chain", [])
 
     suspicion = belief.suspicion_score if belief else 0.5
     risk_label = "高风险" if suspicion > 0.65 else ("可疑" if suspicion > 0.35 else "安全")
@@ -2166,7 +2158,7 @@ def render_logic_chain_personal(result, player: str, language: str = "zh") -> No
     )
 
     # Logic chain sections
-    now_text = advice.current_position if advice else (
+    now_text = styled_chain[0] if len(styled_chain) >= 3 else advice.current_position if advice else (
         ps.attention_reason if ps else "信息不足，等待更多发言。"
     )
 
@@ -2179,11 +2171,13 @@ def render_logic_chain_personal(result, player: str, language: str = "zh") -> No
             reason_parts.append(f"倾向于信任 {', '.join(trusted[:2])}")
         if suspected:
             reason_parts.append(f"对 {', '.join(suspected[:2])} 持有怀疑")
-    reason_text = "；".join(reason_parts) if reason_parts else "线索分散，需要更多信息确认方向。"
+    reason_text = styled_chain[1] if len(styled_chain) >= 3 else "；".join(reason_parts) if reason_parts else "线索分散，需要更多信息确认方向。"
 
     # Derive suggestion
     suggest_text = ""
-    if advice and advice.best_next_sentence:
+    if len(styled_chain) >= 3:
+        suggest_text = styled_chain[2]
+    elif advice and advice.best_next_sentence:
         suggest_text = advice.best_next_sentence[:120]
     elif advice and advice.strategies:
         suggest_text = advice.strategies[0].action if advice.strategies[0].action else "先听发言，观察票型再决定。"
@@ -2233,50 +2227,13 @@ def render_logic_chain_personal(result, player: str, language: str = "zh") -> No
 
 
 def render_logic_chain_faction(result, language: str = "zh") -> None:
-    """Render faction advice as a logic chain."""
+    """Render wolf-faction advice as a logic chain."""
     zh = language == "zh"
-    good = result.good_advice
     wolf = result.wolf_analysis
 
-    # Good side
-    st.markdown(
-        f'<div style="font-size:0.9rem;font-weight:700;color:#3d7a4f;margin:10px 0 6px;">'
-        f'{"好人阵营" if zh else "Good Side"}</div>',
-        unsafe_allow_html=True,
-    )
-
-    good_votes = good.next_vote_suggestions[:2] if good and good.next_vote_suggestions else []
-    good_info = good.information_gain_actions[:2] if good and good.information_gain_actions else []
-    good_risks = good.risks[:2] if good and good.risks else []
-
-    _render_logic_section(
-        t(language, "logic_good_strength"),
-        "已有可信线索，可以开始收束嫌疑范围。" if zh else "Credible clues exist — narrow the suspect pool.",
-        "#e8f6ec", "#3d7a4f",
-    )
-    vote_text = "；".join(
-        v.get("action", v if isinstance(v, str) else "")[:80]
-        for v in good_votes
-    ) or "先验明关键身份，再归票。"
-    _render_logic_section(
-        t(language, "logic_good_play"),
-        vote_text if zh else vote_text,
-        "#fef6e8", "#b88030",
-    )
-    risk_text = "；".join(
-        r.get("risk", r if isinstance(r, str) else "")[:80]
-        for r in good_risks
-    ) or "小心倒钩和冲票，不要过早锁定结论。"
-    _render_logic_section(
-        t(language, "logic_good_goal"),
-        risk_text if zh else risk_text,
-        "#f0ecf8", "#6b4dbf",
-    )
-
-    # Wolf side
     st.markdown(
         f'<div style="font-size:0.9rem;font-weight:700;color:#c44;margin:16px 0 6px;">'
-        f'{"狼人阵营" if zh else "Wolf Side"}</div>',
+        f'{"狼人阵营建议" if zh else "Wolf Faction Advice"}</div>',
         unsafe_allow_html=True,
     )
 
@@ -2309,11 +2266,6 @@ def render_logic_chain_faction(result, language: str = "zh") -> None:
 
     # Expandable details
     with st.expander(t(language, "expand_detail"), expanded=False):
-        if good and good.information_gain_actions:
-            st.markdown("**查验/信息获取建议**" if zh else "**Information gain suggestions**")
-            for ga in good.information_gain_actions[:3]:
-                a = ga if isinstance(ga, str) else ga.get("action", str(ga))
-                st.caption(f"· {a}")
         if wolf and wolf.wolf_strategy_options:
             st.markdown("**狼人策略选项**" if zh else "**Wolf strategy options**")
             for ws in wolf.wolf_strategy_options[:3]:

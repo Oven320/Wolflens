@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "base": {
+    "out": "D:\\Github\\wolflens\\runs\\wolflens_bootstrap_v2_sft\\inference_base_samples.jsonl",
+    "rows": 3,
+    "passed": 0
+  },
+  "adapter": {
+    "out": "D:\\Github\\wolflens\\runs\\wolflens_bootstrap_v2_sft\\inference_adapter_samples.jsonl",
+    "rows": 3,
+    "passed": 0
+  }
+}

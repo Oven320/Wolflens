@@ -1,0 +1,10 @@
+{
+  "record_type": "SFTExport",
+  "schema_version": "wolflens_data_v1",
+  "export_id": "legacy_sft_experiment_verified30_v3",
+  "source_game_records": [],
+  "source_analysis_records": [],
+  "output_path": "data/sft/wolflens_sft_candidates_verified30_v3.jsonl",
+  "dataset_use": "legacy_sft_experiment",
+  "notes": "verified30_v3 is preserved as a historical SFT experiment. It is no longer a default UI example source, and training is paused by default."
+}

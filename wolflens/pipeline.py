@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from .assumption_manager import AssumptionManager
 from .belief_tracker import BeliefTrackerAgent
 from .coaching_agents import (
@@ -13,6 +15,7 @@ from .evidence_builder import EvidenceBuilder
 from .input_normalizer import InputNormalizer
 from .missing_info import MissingInfoAgent
 from .parser import GameParser
+from .player_registry import get_authoritative_players
 from .report_writer import ReportWriterAgent
 from .reviewer import MetaReviewerAgent
 from .rule_agent import RuleAgent
@@ -104,16 +107,16 @@ class WolfLensPipeline:
         state = self.state_tracker.track(config, events)
         speech = self.speech_analyst.analyze(events)
         belief_state = self.belief_tracker.estimate(config, events, state, speech)
-        evidence_store = self.evidence_builder.build_store(events, state, speech, belief_state)
+        evidence_store = self.evidence_builder.build_store(events, state, speech, belief_state, config=config)
         evidence_cards = list(evidence_store.values())
         routing_decision = self.situation_router.route(events, state, speech, missing_info, focus_player=focus_player)
         conflict_frame = self.conflict_frame_agent.frame(events, state, speech, config.players)
-        player_public_states = self.stance_interpreter.interpret(config.players, events, state, speech, belief_state, conflict_frame)
-        player_public_states = self.question_generator.improve(player_public_states, conflict_frame, events)
+        player_public_states = self.stance_interpreter.interpret(config.players, events, state, speech, belief_state, conflict_frame, config=config)
+        player_public_states = self.question_generator.improve(player_public_states, conflict_frame, events, config=config)
         good_advice = self.good_strategist.advise(config, state, belief_state)
-        wolf_analysis = self.wolf_strategist.analyze(state, belief_state)
+        wolf_analysis = self.wolf_strategist.analyze(config, state, belief_state)
         counterfactuals = self.simulator.simulate(events, state, scenarios=scenarios)
-        candidate_strategies = self.strategy_generator.generate(routing_decision, state, focus_player=focus_player)
+        candidate_strategies = self.strategy_generator.generate(routing_decision, state, focus_player=focus_player, config=config)
         mind_states = self.tom_engine.build_default_mind_states(config.players, level_overrides=tom_level_overrides, events=events)
         mind_states = self.tom_engine.update_mind_states_from_events(mind_states, state, events)
         tom_evaluations = [
@@ -121,13 +124,16 @@ class WolfLensPipeline:
             for strategy in candidate_strategies
         ]
         tom_evaluations = self.tom_engine.rank_evaluations(tom_evaluations)
-        player_advices = self.advice_writer.build_advices(config.players, player_public_states, candidate_strategies, mind_states, user_perspective)
+        player_advices = self.advice_writer.build_advices(config.players, player_public_states, candidate_strategies, mind_states, user_perspective, config=config)
         styled_outputs = self.style_realizer.build_outputs(
             player_advices,
             good_advice,
             wolf_analysis,
-            context=self._style_context(conflict_frame, routing_decision),
+            context=self._style_context(conflict_frame, routing_decision, config),
             player_states=player_public_states,
+            events=events,
+            evidence_store=evidence_store,
+            conflict_frame=conflict_frame,
         )
         report = self.reviewer.review(
             config=config,
@@ -228,22 +234,26 @@ class WolfLensPipeline:
         parse_text = normalized.raw_text if input_format == "yaml" else normalized.normalized_text
         parse_result = self.parser.parse_result(parse_text, input_format=input_format)
         config, events = parse_result.config, parse_result.events
+        authoritative = get_authoritative_players(config, events, player_count=len(config.players) or None)
+        if authoritative["players"] != config.players:
+            config = config.model_copy(update={"players": authoritative["players"]})
+            parse_result.config = config
         missing_info = self.missing_info_agent.inspect(parse_result)
         assumptions = self.assumption_manager.build(missing_info, language=language)
         rule_check = self.rule_agent.validate(config, events)
         state = self.state_tracker.track(config, events)
         speech = self.speech_analyst.analyze(events)
         belief_state = self.belief_tracker.estimate(config, events, state, speech)
-        evidence_store = self.evidence_builder.build_store(events, state, speech, belief_state)
+        evidence_store = self.evidence_builder.build_store(events, state, speech, belief_state, config=config)
         evidence_cards = list(evidence_store.values())
         routing_decision = self.situation_router.route(events, state, speech, missing_info, focus_player=focus_player)
         conflict_frame = self.conflict_frame_agent.frame(events, state, speech, config.players)
-        player_public_states = self.stance_interpreter.interpret(config.players, events, state, speech, belief_state, conflict_frame)
-        player_public_states = self.question_generator.improve(player_public_states, conflict_frame, events)
+        player_public_states = self.stance_interpreter.interpret(config.players, events, state, speech, belief_state, conflict_frame, config=config)
+        player_public_states = self.question_generator.improve(player_public_states, conflict_frame, events, config=config)
         good_advice = self.good_strategist.advise(config, state, belief_state)
-        wolf_analysis = self.wolf_strategist.analyze(state, belief_state)
+        wolf_analysis = self.wolf_strategist.analyze(config, state, belief_state)
         counterfactuals = self.simulator.simulate(events, state, scenarios=scenarios)
-        candidate_strategies = self.strategy_generator.generate(routing_decision, state, focus_player=focus_player)
+        candidate_strategies = self.strategy_generator.generate(routing_decision, state, focus_player=focus_player, config=config)
         mind_states = self.tom_engine.build_default_mind_states(config.players, level_overrides=tom_level_overrides, events=events)
         mind_states = self.tom_engine.update_mind_states_from_events(mind_states, state, events)
         tom_evaluations = [
@@ -251,13 +261,16 @@ class WolfLensPipeline:
             for strategy in candidate_strategies
         ]
         tom_evaluations = self.tom_engine.rank_evaluations(tom_evaluations)
-        player_advices = self.advice_writer.build_advices(config.players, player_public_states, candidate_strategies, mind_states, user_perspective)
+        player_advices = self.advice_writer.build_advices(config.players, player_public_states, candidate_strategies, mind_states, user_perspective, config=config)
         styled_outputs = self.style_realizer.build_outputs(
             player_advices,
             good_advice,
             wolf_analysis,
-            context=self._style_context(conflict_frame, routing_decision),
+            context=self._style_context(conflict_frame, routing_decision, config),
             player_states=player_public_states,
+            events=events,
+            evidence_store=evidence_store,
+            conflict_frame=conflict_frame,
         )
         report = self.reviewer.review(
             config=config,
@@ -344,14 +357,25 @@ class WolfLensPipeline:
             styled_outputs=styled_outputs,
         )
 
-    def _style_context(self, conflict_frame, routing_decision) -> dict:
+    def _style_context(self, conflict_frame, routing_decision, config: GameConfig) -> dict:
         main_conflict = ""
         if conflict_frame:
             if conflict_frame.side_a_label and conflict_frame.side_b_label:
-                main_conflict = f"{conflict_frame.side_a_label} vs {conflict_frame.side_b_label}"
+                side_a = self._natural_conflict_label(conflict_frame.side_a_label)
+                side_b = self._natural_conflict_label(conflict_frame.side_b_label)
+                main_conflict = f"{side_a} vs {side_b}"
             else:
                 main_conflict = conflict_frame.explanation
         return {
             "main_conflict": main_conflict or "白天票型",
             "situation_type": routing_decision.situation_type if routing_decision else "generic_review",
+            "win_condition": config.win_condition,
+            "has_sheriff": config.has_sheriff,
         }
+
+    @staticmethod
+    def _natural_conflict_label(label: str) -> str:
+        match = re.fullmatch(r"\s*(P\d+)\s*(票)?线\s*", label)
+        if not match:
+            return label
+        return f"投 {match.group(1)} 的人" if match.group(2) else f"认 {match.group(1)} 的人"

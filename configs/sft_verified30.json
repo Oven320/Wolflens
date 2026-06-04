@@ -1,0 +1,34 @@
+{
+  "run_name": "sft_verified30",
+  "training_enabled": false,
+  "dataset_status": "legacy_sft_experiment",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "train_file": "data/sft/wolflens_sft_candidates_verified30.jsonl",
+  "output_dir": "models/wolflens_sft_verified30_lora",
+  "run_dir": "runs/sft_verified30",
+  "seed": 20260602,
+  "num_train_epochs": 1,
+  "learning_rate": 0.0001,
+  "per_device_train_batch_size": 1,
+  "gradient_accumulation_steps": 8,
+  "max_length": 768,
+  "logging_steps": 1,
+  "save_strategy": "epoch",
+  "gradient_checkpointing": true,
+  "fp16": true,
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "notes": "verified30 已降级为 legacy_sft_experiment。训练入口保留用于手动复现历史试跑，但默认 training_enabled=false；暂停继续微调，直到 GameRecord + AnalysisRecord 架构审核完成。"
+}

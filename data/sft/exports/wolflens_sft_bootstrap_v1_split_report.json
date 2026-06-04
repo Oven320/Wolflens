@@ -1,0 +1,110 @@
+{
+  "total_rows": 30,
+  "train_rows": 24,
+  "eval_rows": 6,
+  "split_policy": "group_by_game_id; hold out one good-win game and one wolf-win game when available",
+  "game_split": {
+    "boot_v1_001_6p_standard_good_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "good",
+      "selected_players": [
+        "P1",
+        "P2",
+        "P5"
+      ]
+    },
+    "boot_v1_002_6p_standard_wolf_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "wolf",
+      "selected_players": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "boot_v1_003_9p_standard_good_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "good",
+      "selected_players": [
+        "P1",
+        "P2",
+        "P5"
+      ]
+    },
+    "boot_v1_004_9p_standard_wolf_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "wolf",
+      "selected_players": [
+        "P1",
+        "P2",
+        "P5"
+      ]
+    },
+    "boot_v1_005_12p_standard_good_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "good",
+      "selected_players": [
+        "P2",
+        "P4",
+        "P3"
+      ]
+    },
+    "boot_v1_006_12p_standard_wolf_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "wolf",
+      "selected_players": [
+        "P2",
+        "P4",
+        "P3"
+      ]
+    },
+    "boot_v1_007_12p_white_wolf_king_good_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "good",
+      "selected_players": [
+        "P3",
+        "P6",
+        "P7"
+      ]
+    },
+    "boot_v1_008_12p_white_wolf_king_wolf_win": {
+      "split": "train",
+      "rows": 3,
+      "winner": "wolf",
+      "selected_players": [
+        "P3",
+        "P6",
+        "P7"
+      ]
+    },
+    "boot_v1_009_8p_kill_all_good_win": {
+      "split": "eval",
+      "rows": 3,
+      "winner": "good",
+      "selected_players": [
+        "P2",
+        "P1",
+        "P5"
+      ]
+    },
+    "boot_v1_010_10p_kill_all_wolf_win": {
+      "split": "eval",
+      "rows": 3,
+      "winner": "wolf",
+      "selected_players": [
+        "P1",
+        "P2",
+        "P4"
+      ]
+    }
+  },
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_bootstrap_v1_train.jsonl",
+  "eval_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_bootstrap_v1_eval.jsonl"
+}

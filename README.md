@@ -86,6 +86,17 @@ cp .env.example .env
 
 没有 API key 也可以使用中文自然语言样例跑出报告。
 
+本地 verified30 LoRA 历史试跑（已暂停训练）：
+
+```powershell
+python tools/train_wolflens_sft.py
+$env:WOLFLENS_MODEL_MODE="sft_verified30"
+$env:WOLFLENS_MODEL_ADAPTER_PATH="models/wolflens_sft_verified30_lora"
+streamlit run app.py
+```
+
+`verified30` 已降级为 `legacy_sft_experiment`。训练脚本默认只做校验，`--train` 不会自动启动微调，除非配置显式开启并额外传入 `--force-train`。`base` 模式继续使用现有 OpenAI-compatible 配置。`sft_verified30` 模式只保留为历史 adapter 预览；adapter 缺失或输出 schema 不完整时不会覆盖稳定 pipeline 报告。
+
 ## 输入示例：自然语言文本
 
 ```text
@@ -102,6 +113,7 @@ P2强推P1，P5觉得两个预言家都要听。
 - `examples/sample_game_6p_cn.txt`
 - `examples/sample_game_6p_en.txt`
 - `examples/sample_game_6p.yaml`
+- `data/examples/*.json`：Streamlit“输入样例”的默认来源，只包含用户可见公共对局文本。
 
 ## 输出示例：复盘报告摘要
 

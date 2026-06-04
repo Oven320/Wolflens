@@ -1,0 +1,422 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_bootstrap_game_v2",
+  "game_id": "boot_v2_009_8p_kill_all_good_win",
+  "title": "8人屠城娱乐局：S0规则模拟v2 连续找出狼位好人胜",
+  "source_type": "rule_simulated_full_game",
+  "source_url": "",
+  "source_title": "bootstrap_v2 规则模拟完整对局",
+  "source_platform": "local_manual",
+  "source_completeness": "A1_manual_or_real_inspired_rewrite",
+  "source_usage_note": "S0 rule-simulated full GameRecord for annotation preparation only; not a real human full-game transcript and not final gold data.",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。",
+  "board_config": "8人屠城娱乐局：预言家、女巫、猎人、2狼人、3平民；屠城；无警长",
+  "board_rule_notes": {
+    "win_condition_note": "屠城：所有好人出局则狼人胜；狼人全出局则好人胜。",
+    "sheriff_note": "无警长。"
+  },
+  "win_condition": "kill_all",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "狼人",
+      "P2": "预言家",
+      "P3": "平民",
+      "P4": "平民",
+      "P5": "女巫",
+      "P6": "猎人",
+      "P7": "狼人",
+      "P8": "平民"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N0",
+        "wolf_kill": null,
+        "seer_check": {
+          "seer": "P2",
+          "target": "P6",
+          "result": "wolf"
+        },
+        "guard_protect": null,
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "平安夜"
+      },
+      {
+        "phase_id": "N1",
+        "wolf_kill": "P2",
+        "seer_check": {
+          "seer": "P2",
+          "target": "P6",
+          "result": "wolf"
+        },
+        "guard_protect": null,
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P2 死亡"
+      }
+    ],
+    "hunter_state": {
+      "P6": {
+        "can_shoot": true,
+        "shot": null
+      }
+    },
+    "full_result": {
+      "winner": "good",
+      "winner_label": "好人阵营",
+      "win_reason": "wolves_exiled",
+      "win_reason_label": "狼人全部出局",
+      "final_alive_players": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "final_dead_players": [
+        "P1",
+        "P2",
+        "P7"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "no_sheriff_peace_random_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P1",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P1",
+          "speech_summary": "P1 被点到后表水：自己不是没有态度，只是前置位信息少；现在愿意先给出两个怀疑顺序并接受后置位追问。（第1天第1位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 说今天要多问 P1，因为这个位置被点到后一直没有把怀疑顺序排出来。（第1天第2位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 认为 P2 的提醒有用，但不能只听态度，还要看每个人有没有补出具体理由。（第1天第3位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 要求后置位别只重复前面观点，至少说明自己保谁、怀疑谁、为什么。（第1天第4位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 先把自己的听感放低一点：昨晚公开结果不复杂，今天重点听谁能把怀疑顺序讲清楚。（第1天第5位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 提醒大家先分清两件事：谁在给理由，谁只是在顺着场上声音接话。（第1天第6位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 说今天要多问 P1，因为这个位置被点到后一直没有把怀疑顺序排出来。（第1天第7位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 末置位收束：今天别散票，先处理 P1 这个最难把话说圆的位置。（第1天第8位，这轮先把自己的理由留清楚。）"
+        }
+      ],
+      "votes": {
+        "P1": "P2",
+        "P2": "P1",
+        "P3": "P1",
+        "P4": "P1",
+        "P5": "P1",
+        "P6": "P1",
+        "P7": "P1",
+        "P8": "P1"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P1",
+        "death_type": "day_exile",
+        "phase_id": "D1"
+      },
+      "last_words": [
+        {
+          "player": "P1",
+          "content": "P1 遗言说屠城局更要算轮次，不要只听谁声音大。"
+        }
+      ],
+      "alive_players_after": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P2",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P2 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "no_sheriff_after_death_next_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P3",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P3",
+          "speech_summary": "P3 说 前置位 这段话有一点成立，但还缺对 P7 的直接追问，不能让焦点散掉。（第2天第1位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 说自己不怕被反打，但反打的人要拿出具体句子，不能只说“感觉不好”。（第2天第2位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 最后收束：今天先压住最难自洽的位置，剩下的人明天按上一轮互动继续排。（第2天第3位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 说昨晚公开死亡让场上少了一个能拉票型的人，今天更要把每个人上一轮的理由摊开。（第2天第4位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 回应上一轮压力：自己当时选择不够果断，但不是为了躲票，今天会把怀疑顺序和理由补完整。（第2天第5位，这轮先把自己的理由留清楚。）"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 最后补一句：我会先压 P7，明天重点回看谁在这个压力点上突然变顺。（第2天第6位，这轮先把自己的理由留清楚。）"
+        }
+      ],
+      "votes": {
+        "P3": "P7",
+        "P4": "P7",
+        "P5": "P7",
+        "P6": "P7",
+        "P7": "P3",
+        "P8": "P7"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P7",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P7",
+          "content": "P7 遗言说屠城局更要算轮次，不要只听谁声音大。"
+        }
+      ],
+      "alive_players_after": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "game_result": {
+        "winner": "good",
+        "winner_label": "好人阵营",
+        "win_reason": "wolves_exiled",
+        "win_reason_label": "狼人全部出局",
+        "final_alive_players": [
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P8"
+        ],
+        "final_dead_players": [
+          "P1",
+          "P2",
+          "P7"
+        ],
+        "source_truth_level": "rule_simulated_full_game"
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。\nP1：P1 被点到后表水：自己不是没有态度，只是前置位信息少；现在愿意先给出两个怀疑顺序并接受后置位追问。（第1天第1位，这轮先把自己的理由留清楚。）\nP2：P2 说今天要多问 P1，因为这个位置被点到后一直没有把怀疑顺序排出来。（第1天第2位，这轮先把自己的理由留清楚。）\nP3：P3 认为 P2 的提醒有用，但不能只听态度，还要看每个人有没有补出具体理由。（第1天第3位，这轮先把自己的理由留清楚。）\nP4：P4 要求后置位别只重复前面观点，至少说明自己保谁、怀疑谁、为什么。（第1天第4位，这轮先把自己的理由留清楚。）\nP5：P5 先把自己的听感放低一点：昨晚公开结果不复杂，今天重点听谁能把怀疑顺序讲清楚。（第1天第5位，这轮先把自己的理由留清楚。）\nP6：P6 提醒大家先分清两件事：谁在给理由，谁只是在顺着场上声音接话。（第1天第6位，这轮先把自己的理由留清楚。）\nP7：P7 说今天要多问 P1，因为这个位置被点到后一直没有把怀疑顺序排出来。（第1天第7位，这轮先把自己的理由留清楚。）\nP8：P8 末置位收束：今天别散票，先处理 P1 这个最难把话说圆的位置。（第1天第8位，这轮先把自己的理由留清楚。）\n投票时 P1 投 P2；P2、P3、P4、P5、P6、P7、P8 投 P1。\nP1 被放逐出局。\nP1 遗言：P1 遗言说屠城局更要算轮次，不要只听谁声音大。\n夜里 P2 死亡。\nP3：P3 说 前置位 这段话有一点成立，但还缺对 P7 的直接追问，不能让焦点散掉。（第2天第1位，这轮先把自己的理由留清楚。）\nP4：P4 说自己不怕被反打，但反打的人要拿出具体句子，不能只说“感觉不好”。（第2天第2位，这轮先把自己的理由留清楚。）\nP5：P5 最后收束：今天先压住最难自洽的位置，剩下的人明天按上一轮互动继续排。（第2天第3位，这轮先把自己的理由留清楚。）\nP6：P6 说昨晚公开死亡让场上少了一个能拉票型的人，今天更要把每个人上一轮的理由摊开。（第2天第4位，这轮先把自己的理由留清楚。）\nP7：P7 回应上一轮压力：自己当时选择不够果断，但不是为了躲票，今天会把怀疑顺序和理由补完整。（第2天第5位，这轮先把自己的理由留清楚。）\nP8：P8 最后补一句：我会先压 P7，明天重点回看谁在这个压力点上突然变顺。（第2天第6位，这轮先把自己的理由留清楚。）\n投票时 P3、P4、P5、P6、P8 投 P7；P7 投 P3。\nP7 被放逐出局。\nP7 遗言：P7 遗言说屠城局更要算轮次，不要只听谁声音大。\n游戏结束，好人阵营获胜，原因是狼人全部出局。",
+  "game_result": {
+    "winner": "good",
+    "winner_label": "好人阵营",
+    "win_reason": "wolves_exiled",
+    "win_reason_label": "狼人全部出局",
+    "final_alive_players": [
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P8"
+    ],
+    "final_dead_players": [
+      "P1",
+      "P2",
+      "P7"
+    ]
+  },
+  "simulated_completion_fields": [],
+  "source_truth_level": "rule_simulated_full_game",
+  "is_real_game": false,
+  "is_rule_simulated": true,
+  "simulation_policy": "规则约束模拟：身份、夜间动作、死亡、发言顺序、投票和胜负由结构化规则构造；发言只作为人工标注上下文，不声称来自真实玩家逐字记录。",
+  "human_realism_reviewed": false,
+  "usable_for_training": false,
+  "usable_for_eval": false,
+  "speech_style_sources": [
+    "trusted_werewolf_among_us_hf",
+    "trusted_pandakill_douban_spoiler",
+    "trusted_pandakill_zhihu_dao_gou"
+  ],
+  "usable_for_annotation": true
+}

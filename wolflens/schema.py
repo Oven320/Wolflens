@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 
 GameMode = Literal["player_view", "omniscient_replay"]
 Language = Literal["zh", "en"]
+WinCondition = Literal["kill_side", "kill_all"]
 
 
 class GameConfig(BaseModel):
@@ -15,6 +16,8 @@ class GameConfig(BaseModel):
     mode: GameMode = "player_view"
     hidden_roles: dict[str, str] = Field(default_factory=dict)
     ruleset: str = "werewolf-lite"
+    win_condition: WinCondition = "kill_side"
+    has_sheriff: bool = False
 
     @field_validator("players")
     @classmethod

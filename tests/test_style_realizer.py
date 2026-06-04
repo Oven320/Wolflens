@@ -10,12 +10,22 @@ from wolflens.style_realizer import (
 def test_seer_counterclaim_generates_table_talk() -> None:
     result = humanize_player_advice(
         PlayerAdvice(player_id="P2", current_position="P2 在双预言家对跳里强推 P1"),
-        {"action_tags": ["跳预言家", "反跳", "查杀"], "stance": "偏 P4"},
+        {"action_tags": ["跳预言家", "反跳", "查杀"], "stance": "偏 P4", "has_sheriff": True},
     )
     assert result["short_chain"]
     assert len(result["detail_steps"]) == 3
     assert "预言家对跳" in result["natural_text"]
     assert "警徽流" in result["copyable_script"]
+
+
+def test_seer_counterclaim_avoids_sheriff_terms_when_disabled() -> None:
+    result = humanize_player_advice(
+        PlayerAdvice(player_id="P2", current_position="P2 在双预言家对跳里强推 P1"),
+        {"action_tags": ["跳预言家", "反跳", "查杀"], "stance": "偏 P4", "has_sheriff": False},
+    )
+    joined = result["natural_text"] + result["copyable_script"]
+    assert "警徽流" not in joined
+    assert "验人顺序" in joined
 
 
 def test_fast_vote_pressure_keeps_uncertainty_and_next_action() -> None:
@@ -65,7 +75,7 @@ def test_faction_advice_supports_good_and_wolf_views() -> None:
 def test_recap_uses_three_step_structure_and_avoids_report_tone() -> None:
     recap = humanize_recap("P1 跳预言家，P4 反跳。P2 强推归票。", {"target": "P2"})
     assert recap["short_chain"]
-    assert [step["label"] for step in recap["detail_steps"]] == ["现象", "原因", "建议"]
+    assert [step["label"] for step in recap["detail_steps"]] == ["现象", "分析", "建议"]
     assert "先盘白天谁在带票" in recap["natural_text"]
     assert "风险较高" not in recap["natural_text"]
     assert recap["copyable_script"]

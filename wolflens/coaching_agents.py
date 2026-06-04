@@ -9,6 +9,7 @@ from .schema import (
     BeliefState,
     CandidateStrategy,
     ConflictFrame,
+    GameConfig,
     GameEvent,
     GameState,
     PlayerAdvice,
@@ -169,13 +170,14 @@ class StanceInterpreterAgent:
         speech: SpeechAnalysis,
         beliefs: BeliefState,
         conflict: ConflictFrame,
+        config: GameConfig | None = None,
     ) -> list[PlayerPublicState]:
         llm_states = self._try_llm(players, events, state, conflict)
         if llm_states:
             self.used_llm = True
             return llm_states
         self.used_llm = False
-        return [self._fallback_player(player, events, state, speech, beliefs, conflict) for player in players]
+        return [self._fallback_player(player, events, state, speech, beliefs, conflict, config) for player in players]
 
     def _try_llm(self, players: list[str], events: list[GameEvent], state: GameState, conflict: ConflictFrame) -> list[PlayerPublicState] | None:
         if not self.llm.available:
@@ -202,6 +204,7 @@ class StanceInterpreterAgent:
         speech: SpeechAnalysis,
         beliefs: BeliefState,
         conflict: ConflictFrame,
+        config: GameConfig | None = None,
     ) -> PlayerPublicState:
         player_events = [event for event in events if event.actor == player]
         signals = [signal for signal in speech.signals if signal.player_id == player]
@@ -209,8 +212,8 @@ class StanceInterpreterAgent:
         stance = self._stance(player, conflict, tags)
         evidence_ids = [signal.evidence_id for signal in signals[:2]]
         score = beliefs.beliefs.get(player).suspicion_score if player in beliefs.beliefs else 0.5
-        reason = self._attention_reason(player, tags, stance, score, player_events, conflict)
-        question = QuestionGeneratorAgent().fallback_question(player, tags, stance, player_events, conflict)
+        reason = self._attention_reason(player, tags, stance, score, player_events, conflict, config)
+        question = QuestionGeneratorAgent().fallback_question(player, tags, stance, player_events, conflict, config)
         status = "alive" if player in state.alive_players else ("eliminated" if player in state.dead_players else "unknown")
         return PlayerPublicState(
             player_id=player,
@@ -275,11 +278,13 @@ class StanceInterpreterAgent:
         score: float,
         events: list[GameEvent],
         conflict: ConflictFrame,
+        config: GameConfig | None = None,
     ) -> str:
         if "强推" in tags:
             return f"{player} 在 {conflict.side_a_label or conflict.side_b_label or '当前票线'} 上有明显推动，但还要看他说不说得出第一理由。"
         if "跳预言家" in tags or "反跳" in tags:
-            return f"{player} 进入了身份主线，重点看验人链、警徽流和出局后解释是否能闭合。"
+            detail = "验人链、警徽流" if config and config.has_sheriff else "验人链、后续验人顺序"
+            return f"{player} 进入了身份主线，重点看{detail}和出局后解释是否能闭合。"
         if "观望" in tags:
             return f"{player} 的表达更像保留回退空间，暂时不宜只因为没站死边就打成狼面。"
         if "投票" in tags:
@@ -296,12 +301,21 @@ class QuestionGeneratorAgent:
         self.llm = llm_client or LLMClient()
         self.used_llm = False
 
-    def improve(self, states: list[PlayerPublicState], conflict: ConflictFrame, events: list[GameEvent]) -> list[PlayerPublicState]:
+    def improve(
+        self,
+        states: list[PlayerPublicState],
+        conflict: ConflictFrame,
+        events: list[GameEvent],
+        config: GameConfig | None = None,
+    ) -> list[PlayerPublicState]:
         llm_states = self._try_llm(states, conflict, events)
         if llm_states:
             self.used_llm = True
             return llm_states
         self.used_llm = False
+        if config and not config.has_sheriff:
+            for state in states:
+                state.suggested_question = state.suggested_question.replace("警徽流", "后续验人顺序")
         return states
 
     def _try_llm(self, states: list[PlayerPublicState], conflict: ConflictFrame, events: list[GameEvent]) -> list[PlayerPublicState] | None:
@@ -327,16 +341,19 @@ class QuestionGeneratorAgent:
         stance: str,
         events: list[GameEvent],
         conflict: ConflictFrame,
+        config: GameConfig | None = None,
     ) -> str:
         target = self._first_target(events)
         if "强推" in tags:
             return f"{player}，你推 {target or '这张牌'} 的第一理由是什么：身份收益、发言漏洞，还是票型？先说最关键的一条。"
         if "跳预言家" in tags:
-            return f"{player}，你的验人顺序和警徽流怎么排？如果你倒牌，场上应该先复查谁？"
+            detail = "验人顺序和警徽流" if config and config.has_sheriff else "验人顺序"
+            return f"{player}，你的{detail}怎么排？如果你倒牌，场上应该先回头看谁？"
         if "反跳" in tags:
             return f"{player}，你反跳的核心理由是什么？你认为对跳方最不像真预言家的点是哪一个？"
         if "观望" in tags:
-            return f"{player}，你现在不是不站边，那你需要听到哪一句表水或警徽流才会把票落下去？"
+            detail = "表水或警徽流" if config and config.has_sheriff else "表水或验人计划"
+            return f"{player}，你现在不是不站边，那你需要听到哪一句{detail}才会把票落下去？"
         if "投票" in tags:
             return f"{player}，你这票是认这条逻辑，还是跟着场上压力走？如果要改票，触发条件是什么？"
         return f"{player}，你先给一个最像狼的位置和一个暂时认好的位置，别只说感觉。"
@@ -365,8 +382,9 @@ class AdviceWriterAgent:
         strategies: list[CandidateStrategy],
         minds: dict[str, PlayerMindState],
         user_perspective: UserPerspective | None,
+        config: GameConfig | None = None,
     ) -> dict[str, PlayerAdvice]:
-        base = self._fallback(players, public_states, strategies, minds, user_perspective)
+        base = self._fallback(players, public_states, strategies, minds, user_perspective, config)
         llm_advices = self._try_llm(base)
         if llm_advices:
             self.used_llm = True
@@ -396,6 +414,7 @@ class AdviceWriterAgent:
         strategies: list[CandidateStrategy],
         minds: dict[str, PlayerMindState],
         user_perspective: UserPerspective | None,
+        config: GameConfig | None = None,
     ) -> dict[str, PlayerAdvice]:
         state_by_player = {state.player_id: state for state in public_states}
         advices: dict[str, PlayerAdvice] = {}
@@ -406,7 +425,7 @@ class AdviceWriterAgent:
             advices[player] = PlayerAdvice(
                 player_id=player,
                 current_position=self._position(player, public, user_perspective),
-                best_next_sentence=self._best_sentence(player, public, user_perspective),
+                best_next_sentence=self._best_sentence(player, public, user_perspective, config),
                 avoid_sentence=self._avoid_sentence(player, public),
                 strategies=player_strategies,
                 tom_effects=mind_notes,
@@ -441,13 +460,20 @@ class AdviceWriterAgent:
             suffix = " 这是你的视角，注意不要把自己知道的隐藏信息说漏。"
         return f"{player} 现在看起来是“{public.stance}”，动作是：{'、'.join(public.action_tags) or '信息不足'}。{suffix}".strip()
 
-    def _best_sentence(self, player: str, public: PlayerPublicState, user_perspective: UserPerspective | None) -> str:
+    def _best_sentence(
+        self,
+        player: str,
+        public: PlayerPublicState,
+        user_perspective: UserPerspective | None,
+        config: GameConfig | None = None,
+    ) -> str:
         if "强推" in public.action_tags:
             return f"我不是单纯要出这张牌，我认这边的第一理由是发言/票型里有一个点没闭合；如果他能解释清楚，我会重新评估。"
         if "观望" in public.action_tags:
             return "我不是划水，我现在保留空间是因为两边还有一个关键点没回答；回答完我会给明确票。"
         if "跳预言家" in public.action_tags or "反跳" in public.action_tags:
-            return "我先把验人链、警徽流和我倒牌后的复查顺序讲清楚，你们可以按这个标准验我。"
+            detail = "验人链、警徽流" if config and config.has_sheriff else "验人链、后续验人顺序"
+            return f"我先把{detail}和我倒牌后的回头看顺序讲清楚，你们可以按这个标准验我。"
         if user_perspective and user_perspective.self_player_id == player and user_perspective.self_camp == "werewolf":
             return "我先只基于公开信息说理由，不拿夜里信息说话，避免视角太重。"
         return "我先给一个能被别人检查的标准：我认谁、怀疑谁，以及什么信息会让我改票。"

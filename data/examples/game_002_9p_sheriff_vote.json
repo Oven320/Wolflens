@@ -1,0 +1,25 @@
+{
+  "record_type": "ExampleInput",
+  "schema_version": "wolflens_data_v1",
+  "example_id": "example_game_002_9p_sheriff_vote",
+  "game_id": "game_002_9p_sheriff_vote",
+  "title": "9人标准局：警长归票与跟票位",
+  "board_config": "9人标准局：预言家、女巫、猎人、3狼人、3平民；屠边；有警长",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "selected_player": "P1",
+  "public_text": "第零夜平安夜。第一天上警时 P1 跳预言家，给 P6 金水，警徽流留 P4、P8。P2 警下说暂时认 P1，但要看 P7 怎么表水。P3 认为 P7 像跟票位，要求他给独立站边理由。P4 上警追问 P1 为什么先验 P6，退水后保留意见。P5 退水，认为 P1 的警徽流能听，但还要看票型。P6 接金水后站 P1，并提醒不要把警长票当最终身份。P7 表水很短，只说自己先跟警长，没有解释为什么不站 P3。P8 要 P3 给第二狼坑，不接受只打 P7 一个点。P9 认为 P4 的追问有用，想回头看警上顺序。P1 当选警长并归票 P7。投票时 P1、P2、P3、P5、P6 投 P7，P4、P7、P8、P9 投 P3，P7 出局。P7 遗言说自己只是跟警长，认为 P3 打点太急。夜里 P1 死亡，警徽移交 P6。",
+  "source_type": "real_inspired_rewrite",
+  "source_usage_note": "参考公开复盘常见结构后原创改写；不复制原文。"
+}

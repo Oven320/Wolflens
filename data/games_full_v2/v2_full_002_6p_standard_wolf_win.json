@@ -1,0 +1,353 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_full_game_v2",
+  "game_id": "v2_full_002_6p_standard_wolf_win",
+  "title": "6人标准局：好人连续抗推出错后狼人胜",
+  "source_type": "manual_test_case",
+  "source_url": "",
+  "source_title": "人工完整测试局",
+  "source_platform": "local_manual",
+  "source_completeness": "B_to_A1_seed",
+  "source_usage_note": "用于完整局流程、隐藏动作和发言因果校验；公共文本为原创整理，不复制来源长文。",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长",
+  "board_rule_notes": {
+    "win_condition_note": "屠边：神职或平民一边被清空则狼人胜；狼人全出局则好人胜。",
+    "sheriff_note": "无警长。"
+  },
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "预言家",
+      "P2": "狼人",
+      "P3": "守卫",
+      "P4": "平民",
+      "P5": "狼人",
+      "P6": "平民"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N0",
+        "wolf_kill": null,
+        "seer_check": {
+          "seer": "P1",
+          "target": "P5",
+          "result": "wolf"
+        },
+        "guard_protect": "P1",
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "平安夜"
+      },
+      {
+        "phase_id": "N1",
+        "wolf_kill": "P1",
+        "seer_check": {
+          "seer": "P1",
+          "target": "P2",
+          "result": "wolf"
+        },
+        "guard_protect": "P3",
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P1 死亡"
+      }
+    ],
+    "hunter_state": {},
+    "full_result": {
+      "winner": "wolf",
+      "winner_label": "狼人阵营",
+      "win_reason": "kill_side_gods",
+      "win_reason_label": "神职边被清空",
+      "final_alive_players": [
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "final_dead_players": [
+        "P1",
+        "P3",
+        "P4"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "no_sheriff_peace_random_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P2",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P2",
+          "speech_summary": "P2 在第1天先给态度：前面几个人的打点里，P4 的回应最需要被追问。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 在第1天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 在第1天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 在第1天表水说自己上一轮没有躲讨论，今天会按发言质量来投。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 在第1天认为 P4 的表水如果只说自己是好人还不够，要给出反打对象。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 在第1天追问前面提到的点，要求 P4 不要只用情绪回应。"
+        }
+      ],
+      "votes": {
+        "P1": "P2",
+        "P2": "P4",
+        "P3": "P4",
+        "P4": "P2",
+        "P5": "P4",
+        "P6": "P4"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P4",
+        "death_type": "day_exile",
+        "phase_id": "D1"
+      },
+      "last_words": [
+        {
+          "player": "P4",
+          "content": "P4 遗言说 P2、P5 推自己太顺。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P1",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P1 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P2",
+        "P3",
+        "P5",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P2",
+        "P3",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "no_sheriff_after_death_next_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P2",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P2",
+          "speech_summary": "P2 在第2天先给态度：前面几个人的打点里，P3 的回应最需要被追问。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 在第2天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 在第2天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P3。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 在第2天表水说自己上一轮没有躲讨论，今天会按发言质量来投。"
+        }
+      ],
+      "votes": {
+        "P2": "P3",
+        "P3": "P2",
+        "P5": "P3",
+        "P6": "P3"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P3",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P3",
+          "content": "P3 遗言说 P5 一直在借 P2 的话收票。"
+        }
+      ],
+      "alive_players_after": [
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "game_result": {
+        "winner": "wolf",
+        "winner_label": "狼人阵营",
+        "win_reason": "kill_side_gods",
+        "win_reason_label": "神职边被清空",
+        "final_alive_players": [
+          "P2",
+          "P5",
+          "P6"
+        ],
+        "final_dead_players": [
+          "P1",
+          "P3",
+          "P4"
+        ]
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。\nP2：P2 在第1天先给态度：前面几个人的打点里，P4 的回应最需要被追问。\nP3：P3 在第1天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。\nP4：P4 在第1天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。\nP5：P5 在第1天表水说自己上一轮没有躲讨论，今天会按发言质量来投。\nP6：P6 在第1天认为 P4 的表水如果只说自己是好人还不够，要给出反打对象。\nP1：P1 在第1天追问前面提到的点，要求 P4 不要只用情绪回应。\n投票时 P1、P4 投 P2；P2、P3、P5、P6 投 P4。\nP4 被放逐出局。\nP4 遗言：P4 遗言说 P2、P5 推自己太顺。\n夜里 P1 死亡。\nP2：P2 在第2天先给态度：前面几个人的打点里，P3 的回应最需要被追问。\nP3：P3 在第2天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。\nP5：P5 在第2天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P3。\nP6：P6 在第2天表水说自己上一轮没有躲讨论，今天会按发言质量来投。\n投票时 P2、P5、P6 投 P3；P3 投 P2。\nP3 被放逐出局。\nP3 遗言：P3 遗言说 P5 一直在借 P2 的话收票。\n游戏结束，狼人阵营获胜，原因是神职边被清空。",
+  "game_result": {
+    "winner": "wolf",
+    "winner_label": "狼人阵营",
+    "win_reason": "kill_side_gods",
+    "win_reason_label": "神职边被清空",
+    "final_alive_players": [
+      "P2",
+      "P5",
+      "P6"
+    ],
+    "final_dead_players": [
+      "P1",
+      "P3",
+      "P4"
+    ]
+  },
+  "simulated_completion_fields": []
+}

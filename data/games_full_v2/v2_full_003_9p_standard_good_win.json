@@ -1,0 +1,557 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_full_game_v2",
+  "game_id": "v2_full_003_9p_standard_good_win",
+  "title": "9人预女猎：警长视角追票型好人胜",
+  "source_type": "real_inspired_rewrite",
+  "source_url": "https://movie.douban.com/tag/%E7%8B%BC%E4%BA%BA%E6%9D%80/",
+  "source_title": "公开狼人杀节目/战报结构启发，不复制正文",
+  "source_platform": "public_index",
+  "source_completeness": "A1",
+  "source_usage_note": "用于完整局流程、隐藏动作和发言因果校验；公共文本为原创整理，不复制来源长文。",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。",
+  "board_config": "9人预女猎：预言家、女巫、猎人、3狼人、3平民；屠边；有警长",
+  "board_rule_notes": {
+    "win_condition_note": "屠边：神职或平民一边被清空则狼人胜；狼人全出局则好人胜。",
+    "sheriff_note": "有警长，警长决定发言方向且最后发言。"
+  },
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "预言家",
+      "P2": "狼人",
+      "P3": "平民",
+      "P4": "平民",
+      "P5": "女巫",
+      "P6": "平民",
+      "P7": "狼人",
+      "P8": "狼人",
+      "P9": "猎人"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N0",
+        "wolf_kill": null,
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": null,
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "平安夜"
+      },
+      {
+        "phase_id": "N1",
+        "wolf_kill": "P1",
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": null,
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P1 死亡",
+        "sheriff_badge_transfer": {
+          "from": "P1",
+          "to": "P6"
+        }
+      },
+      {
+        "phase_id": "N2",
+        "wolf_kill": "P4",
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": null,
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P4 死亡"
+      }
+    ],
+    "hunter_state": {
+      "P9": {
+        "can_shoot": true,
+        "shot": null
+      }
+    },
+    "full_result": {
+      "winner": "good",
+      "winner_label": "好人阵营",
+      "win_reason": "wolves_exiled",
+      "win_reason_label": "狼人全部出局",
+      "final_alive_players": [
+        "P3",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "final_dead_players": [
+        "P1",
+        "P2",
+        "P4",
+        "P7",
+        "P8"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P1",
+      "speech_start_player": "P2",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P2",
+          "speech_summary": "P2 在第1天先给态度：前面几个人的打点里，P7 的回应最需要被追问。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 在第1天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 在第1天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P7。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 在第1天表水说自己上一轮没有躲讨论，今天会按发言质量来投。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 在第1天认为 P7 的表水如果只说自己是好人还不够，要给出反打对象。"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 在第1天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 在第1天说自己会回头看昨天的票型，但当前先听 P7 的具体解释。"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 在第1天末置位收束说，今天先处理 P7 这个最难解释的位置。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 在第1天作为警长最后发言，归票 P7，理由是 P7 对关键追问没有给出可验证的回答。"
+        }
+      ],
+      "votes": {
+        "P1": "P7",
+        "P2": "P1",
+        "P3": "P7",
+        "P4": "P7",
+        "P5": "P7",
+        "P6": "P7",
+        "P7": "P1",
+        "P8": "P7",
+        "P9": "P7"
+      },
+      "public_events": [
+        {
+          "type": "sheriff_election",
+          "content": "警上 P1 跳预言家给 P6 金水，警徽流留 P4、P8；P5 对跳预言家查杀 P1；随后 P1 当选警长。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": {
+        "player": "P7",
+        "death_type": "day_exile",
+        "phase_id": "D1"
+      },
+      "last_words": [
+        {
+          "player": "P7",
+          "content": "P7 遗言说警长归票太快，要求后面看跟票最顺的人。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8",
+        "P9"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8",
+        "P9"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P1",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P1 死亡，警徽移交 P6。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8",
+        "P9"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8",
+        "P9"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P6",
+      "speech_start_player": "P2",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P2",
+          "speech_summary": "P2 在第2天先给态度：前面几个人的打点里，P8 的回应最需要被追问。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 在第2天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 在第2天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P8。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 在第2天表水说自己上一轮没有躲讨论，今天会按发言质量来投。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 在第2天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 在第2天追问前面提到的点，要求 P8 不要只用情绪回应。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 在第2天作为警长最后发言，归票 P8，理由是 P8 对关键追问没有给出可验证的回答。"
+        }
+      ],
+      "votes": {
+        "P2": "P6",
+        "P3": "P8",
+        "P4": "P8",
+        "P5": "P8",
+        "P6": "P8",
+        "P8": "P6",
+        "P9": "P8"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P8",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P8",
+          "content": "P8 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。"
+        }
+      ],
+      "alive_players_after": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N2",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P4",
+          "death_type": "night_kill",
+          "phase_id": "N2",
+          "content": "夜里 P4 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P2",
+        "P3",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D3",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P2",
+        "P3",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P6",
+      "speech_start_player": "P2",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P2",
+          "speech_summary": "P2 在第3天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 在第3天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 在第3天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P2。"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 在第3天表水说自己上一轮没有躲讨论，今天会按发言质量来投。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 在第3天作为警长最后发言，归票 P2，理由是 P2 对关键追问没有给出可验证的回答。"
+        }
+      ],
+      "votes": {
+        "P2": "P6",
+        "P3": "P2",
+        "P5": "P2",
+        "P6": "P2",
+        "P9": "P2"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P2",
+        "death_type": "day_exile",
+        "phase_id": "D3"
+      },
+      "last_words": [
+        {
+          "player": "P2",
+          "content": "P2 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。"
+        }
+      ],
+      "alive_players_after": [
+        "P3",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P3",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P3",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "game_result": {
+        "winner": "good",
+        "winner_label": "好人阵营",
+        "win_reason": "wolves_exiled",
+        "win_reason_label": "狼人全部出局",
+        "final_alive_players": [
+          "P3",
+          "P5",
+          "P6",
+          "P9"
+        ],
+        "final_dead_players": [
+          "P1",
+          "P2",
+          "P4",
+          "P7",
+          "P8"
+        ]
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。\n警上 P1 跳预言家给 P6 金水，警徽流留 P4、P8；P5 对跳预言家查杀 P1；随后 P1 当选警长。\nP2：P2 在第1天先给态度：前面几个人的打点里，P7 的回应最需要被追问。\nP3：P3 在第1天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。\nP4：P4 在第1天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P7。\nP5：P5 在第1天表水说自己上一轮没有躲讨论，今天会按发言质量来投。\nP6：P6 在第1天认为 P7 的表水如果只说自己是好人还不够，要给出反打对象。\nP7：P7 在第1天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。\nP8：P8 在第1天说自己会回头看昨天的票型，但当前先听 P7 的具体解释。\nP9：P9 在第1天末置位收束说，今天先处理 P7 这个最难解释的位置。\nP1：P1 在第1天作为警长最后发言，归票 P7，理由是 P7 对关键追问没有给出可验证的回答。\n投票时 P1、P3、P4、P5、P6、P8、P9 投 P7；P2、P7 投 P1。\nP7 被放逐出局。\nP7 遗言：P7 遗言说警长归票太快，要求后面看跟票最顺的人。\n夜里 P1 死亡，警徽移交 P6。\nP2：P2 在第2天先给态度：前面几个人的打点里，P8 的回应最需要被追问。\nP3：P3 在第2天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。\nP4：P4 在第2天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P8。\nP5：P5 在第2天表水说自己上一轮没有躲讨论，今天会按发言质量来投。\nP8：P8 在第2天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。\nP9：P9 在第2天追问前面提到的点，要求 P8 不要只用情绪回应。\nP6：P6 在第2天作为警长最后发言，归票 P8，理由是 P8 对关键追问没有给出可验证的回答。\n投票时 P2、P8 投 P6；P3、P4、P5、P6、P9 投 P8。\nP8 被放逐出局。\nP8 遗言：P8 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。\n夜里 P4 死亡。\nP2：P2 在第3天表水说自己上一轮的判断有偏差，但不是在替狼队找抗推；他反打前面最用力推自己的人。\nP3：P3 在第3天提醒大家别急着裸推，要把发言、跟票和被打后的反应连起来看。\nP5：P5 在第3天说自己更关注谁在顺着场上压力走，暂时把问题抛给 P2。\nP9：P9 在第3天表水说自己上一轮没有躲讨论，今天会按发言质量来投。\nP6：P6 在第3天作为警长最后发言，归票 P2，理由是 P2 对关键追问没有给出可验证的回答。\n投票时 P2 投 P6；P3、P5、P6、P9 投 P2。\nP2 被放逐出局。\nP2 遗言：P2 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。\n游戏结束，好人阵营获胜，原因是狼人全部出局。",
+  "game_result": {
+    "winner": "good",
+    "winner_label": "好人阵营",
+    "win_reason": "wolves_exiled",
+    "win_reason_label": "狼人全部出局",
+    "final_alive_players": [
+      "P3",
+      "P5",
+      "P6",
+      "P9"
+    ],
+    "final_dead_players": [
+      "P1",
+      "P2",
+      "P4",
+      "P7",
+      "P8"
+    ]
+  },
+  "simulated_completion_fields": []
+}

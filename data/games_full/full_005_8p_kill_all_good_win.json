@@ -1,0 +1,464 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_full_game_v1",
+  "game_id": "full_005_8p_kill_all_good_win",
+  "title": "8人屠城无警长完整局：抗推节奏后好人胜利",
+  "source_type": "manual_test_case",
+  "source_url": "",
+  "source_title": "人工完整测试局",
+  "source_platform": "local_manual",
+  "source_completeness": "A1",
+  "source_usage_note": "完整局种子数据；公共文本为原创整理，不复制网页或节目正文。",
+  "copyright_note": "仅保留公开来源索引与短备注；训练或展示文本为原创整理。",
+  "board_config": "8人自定义局：预言家、女巫、猎人、2狼人、3平民；屠城；无警长",
+  "win_condition": "kill_all",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "狼人",
+      "P2": "预言家",
+      "P3": "平民",
+      "P4": "平民",
+      "P5": "女巫",
+      "P6": "猎人",
+      "P7": "狼人",
+      "P8": "平民"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N1",
+        "wolves_kill": "P2"
+      },
+      {
+        "phase_id": "N2",
+        "wolves_kill": "P5"
+      }
+    ],
+    "full_result": {
+      "winner": "good",
+      "winner_label": "好人阵营",
+      "win_reason": "wolves_exiled",
+      "win_reason_label": "两名狼人均被放逐",
+      "final_alive_players": [
+        "P4",
+        "P6",
+        "P8"
+      ],
+      "final_dead_players": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P7"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "no_sheriff_peace_random_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P1",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P1",
+          "speech_summary": "P1 轻踩 P6，认为 P6 只在重复别人观点。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 说屠城局不能随便推出信息少的人。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 打 P4 一直旁观，要求 P4 给怀疑位。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 回应自己在等票型，更怀疑 P3 抢节奏。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 认为 P1 的打点不足以直接出 P6。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 表水说自己不是跟票，只是觉得 P3、P4 互打更有信息。"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 认为 P2 的提醒有价值，但 P2 也要给狼坑。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 说 P3 把 P4 做成焦点太早。"
+        }
+      ],
+      "votes": {
+        "P1": "P6",
+        "P2": "P3",
+        "P3": "P4",
+        "P4": "P3",
+        "P5": "P6",
+        "P6": "P3",
+        "P7": "P3",
+        "P8": "P3"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P3",
+        "death_type": "day_exile",
+        "phase_id": "D1"
+      },
+      "last_words": [
+        {
+          "player": "P3",
+          "content": "P3 遗言说 P4 的旁观没有解释清楚，P8 像顺势打自己。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P2",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P2 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "no_sheriff_after_death_next_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P4",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P4",
+          "speech_summary": "P4 说 P2 死后要回看 P1、P7 谁在推动 P3。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 认为 P1 第一天轻踩 P6 像找抗推。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 说 P1 打自己但最后没投 P3，行为割裂。"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 表水说自己只是认可 P2 的提醒。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 认为 P7 借 P2 的话藏票。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 反打 P6 一直把压力推回自己。"
+        }
+      ],
+      "votes": {
+        "P1": "P6",
+        "P4": "P1",
+        "P5": "P1",
+        "P6": "P1",
+        "P7": "P6",
+        "P8": "P1"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P1",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P1",
+          "content": "P1 遗言说 P7 才是跟着 P2 藏身份的人。"
+        }
+      ],
+      "alive_players_after": [
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N2",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P5",
+          "death_type": "night_kill",
+          "phase_id": "N2",
+          "content": "夜里 P5 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P4",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D3",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P4",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "no_sheriff_after_death_next_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P6",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P6",
+          "speech_summary": "P6 认为 P7 两天都在借别人观点站边。"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 表水说自己一直在看抗推节奏，不是狼。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 说 P7 从 P2 到 P1 都在接别人话。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 认为 P7 的站边最像顺势藏身。"
+        }
+      ],
+      "votes": {
+        "P4": "P7",
+        "P6": "P7",
+        "P7": "P6",
+        "P8": "P7"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P7",
+        "death_type": "day_exile",
+        "phase_id": "D3"
+      },
+      "last_words": [
+        {
+          "player": "P7",
+          "content": "P7 遗言说自己被票型带走。"
+        }
+      ],
+      "alive_players_after": [
+        "P4",
+        "P6",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P4",
+        "P6",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P4",
+        "P6",
+        "P8"
+      ],
+      "game_result": {
+        "winner": "good",
+        "winner_label": "好人阵营",
+        "win_reason": "wolves_exiled",
+        "win_reason_label": "两名狼人均被放逐",
+        "final_alive_players": [
+          "P4",
+          "P6",
+          "P8"
+        ],
+        "final_dead_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P5",
+          "P7"
+        ]
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。P1：P1 轻踩 P6，认为 P6 只在重复别人观点。P2：P2 说屠城局不能随便推出信息少的人。P3：P3 打 P4 一直旁观，要求 P4 给怀疑位。P4：P4 回应自己在等票型，更怀疑 P3 抢节奏。P5：P5 认为 P1 的打点不足以直接出 P6。P6：P6 表水说自己不是跟票，只是觉得 P3、P4 互打更有信息。P7：P7 认为 P2 的提醒有价值，但 P2 也要给狼坑。P8：P8 说 P3 把 P4 做成焦点太早。投票时 P1、P5 投 P6；P2、P4、P6、P7、P8 投 P3；P3 投 P4。P3 出局。P3 遗言：P3 遗言说 P4 的旁观没有解释清楚，P8 像顺势打自己。夜里 P2 死亡。P4：P4 说 P2 死后要回看 P1、P7 谁在推动 P3。P5：P5 认为 P1 第一天轻踩 P6 像找抗推。P6：P6 说 P1 打自己但最后没投 P3，行为割裂。P7：P7 表水说自己只是认可 P2 的提醒。P8：P8 认为 P7 借 P2 的话藏票。P1：P1 反打 P6 一直把压力推回自己。投票时 P1、P7 投 P6；P4、P5、P6、P8 投 P1。P1 出局。P1 遗言：P1 遗言说 P7 才是跟着 P2 藏身份的人。夜里 P5 死亡。P6：P6 认为 P7 两天都在借别人观点站边。P7：P7 表水说自己一直在看抗推节奏，不是狼。P8：P8 说 P7 从 P2 到 P1 都在接别人话。P4：P4 认为 P7 的站边最像顺势藏身。投票时 P4、P6、P8 投 P7；P7 投 P6。P7 出局。P7 遗言：P7 遗言说自己被票型带走。游戏结束，好人阵营获胜，原因是两名狼人均被放逐。",
+  "game_result": {
+    "winner": "good",
+    "winner_label": "好人阵营",
+    "win_reason": "wolves_exiled",
+    "win_reason_label": "两名狼人均被放逐",
+    "final_alive_players": [
+      "P4",
+      "P6",
+      "P8"
+    ],
+    "final_dead_players": [
+      "P1",
+      "P2",
+      "P3",
+      "P5",
+      "P7"
+    ]
+  },
+  "simulated_completion_fields": []
+}

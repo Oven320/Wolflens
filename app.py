@@ -12,6 +12,10 @@ from wolflens.llm_client import LLMClient
 from wolflens.memory_store import list_player_memories, load_game_records
 from wolflens.pipeline import WolfLensPipeline
 from wolflens.schema import GameConfig, GameEvent, Language, UserPerspective
+from wolflens.example_inputs import get_next_example_index, load_example_cursor, load_example_inputs, save_example_cursor
+from wolflens.phase_normalizer import sort_phase_key
+from wolflens.player_registry import get_authoritative_players
+from wolflens.sft_review_adapter import generate_review_preview
 from wolflens.ui_components import (
     inject_light_theme,
     render_brand_header,
@@ -85,6 +89,8 @@ def init_state() -> None:
         "board_preset_selector": "6",
         "board_role_config": "",
         "board_custom_player_count": 6,
+        "win_condition": "kill_side",
+        "has_sheriff": False,
         "view_perspective": "player",  # "player" or "reviewer"
         "show_add_form": False,
         "current_phase_idx": 0,
@@ -93,6 +99,14 @@ def init_state() -> None:
         "app_view": "workflow",
         "selected_memory_game_id": None,
         "selected_memory_player_name": None,
+        "example_cursor": load_example_cursor(),
+        "loaded_example_label": "",
+        "loaded_example_source": "",
+        "example_board_config": "",
+        "example_players": [],
+        "authoritative_players": [],
+        "authoritative_player_count": 6,
+        "sft_review_preview": None,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -115,8 +129,11 @@ def reset_to_step(step: int) -> None:
         st.session_state.selected_player = None
         st.session_state.selected_element = None
         st.session_state.show_add_form = False
+        st.session_state.authoritative_players = []
+        st.session_state.authoritative_player_count = _selected_board_player_count()
     if step <= 2:
         st.session_state.analysis_result = None
+        st.session_state.sft_review_preview = None
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -152,6 +169,16 @@ _ROLE_ALIASES = {
     "witch": "witch",
     "猎人": "hunter",
     "hunter": "hunter",
+    "守卫": "guard",
+    "guard": "guard",
+    "白狼王": "white_wolf_king",
+    "普通狼人": "werewolf",
+    "狼美人": "wolf_beauty",
+    "骑士": "knight",
+    "石像鬼": "gargoyle",
+    "守墓人": "gravekeeper",
+    "熊": "bear",
+    "野孩子": "wild_child",
     "村民": "villager",
     "平民": "villager",
     "villager": "villager",
@@ -164,6 +191,14 @@ def _format_role_config(roles: dict[str, int]) -> str:
         "seer": "预言家",
         "witch": "女巫",
         "hunter": "猎人",
+        "guard": "守卫",
+        "white_wolf_king": "白狼王",
+        "wolf_beauty": "狼美人",
+        "knight": "骑士",
+        "gargoyle": "石像鬼",
+        "gravekeeper": "守墓人",
+        "bear": "熊",
+        "wild_child": "野孩子",
         "villager": "村民",
     }
     return "\n".join(f"{labels.get(role, role)}: {count}" for role, count in roles.items())
@@ -186,11 +221,23 @@ def _parse_role_config(text: str) -> dict[str, int]:
                 roles[role] = value
     if roles:
         return roles
-    for count, label in re.findall(r"(\d+)\s*(狼人|狼|预言家|女巫|猎人|村民|平民|werewolf|seer|witch|hunter|villager)", raw, flags=re.I):
+    role_pattern = (
+        r"(?:(\d+)\s*)?"
+        r"(普通狼人|白狼王|狼美人|石像鬼|守墓人|野孩子|狼人|预言家|女巫|猎人|守卫|骑士|熊|村民|平民|"
+        r"werewolf|seer|witch|hunter|guard|villager)"
+    )
+    for count, label in re.findall(role_pattern, raw, flags=re.I):
         role = _ROLE_ALIASES.get(label.lower(), _ROLE_ALIASES.get(label))
         if role:
-            roles[role] = roles.get(role, 0) + int(count)
+            roles[role] = roles.get(role, 0) + int(count or 1)
     return roles
+
+
+def _is_standard_role_config_text(text: str) -> bool:
+    return text in {
+        _format_role_config(get_board_default_roles(key))
+        for key in ("6", "9", "12")
+    }
 
 
 def _sync_board_settings() -> None:
@@ -207,6 +254,9 @@ def _sync_board_settings() -> None:
         roles = get_board_default_roles(preset)
         st.session_state.board_role_config = _format_role_config(roles)
         st.session_state.board_custom_player_count = get_board_player_count(preset)
+    else:
+        if _is_standard_role_config_text(st.session_state.get("board_role_config", "")):
+            st.session_state.board_role_config = ""
 
 
 def _selected_board_roles() -> dict[str, int]:
@@ -220,23 +270,117 @@ def _selected_board_player_count() -> int:
     preset = st.session_state.get("board_preset", "6")
     if preset != "custom":
         return get_board_player_count(preset)
-    roles = _selected_board_roles()
-    return sum(roles.values()) or int(st.session_state.get("board_custom_player_count", 6))
+    return int(st.session_state.get("board_custom_player_count", 6))
+
+
+def _apply_dataset_example(example: dict, index: int, total: int, source: str) -> None:
+    players = [str(player) for player in example.get("players", [])]
+    count = len(players) or len(_parse_players_from_text(str(example.get("game_text", ""))))
+    board_config = str(example.get("board_config", ""))
+    if count in {6, 9, 12} and f"{count}人标准" in board_config:
+        preset = str(count)
+        roles_text = _format_role_config(get_board_default_roles(preset))
+    else:
+        preset = "custom"
+        roles_text = board_config
+    st.session_state.game_text = str(example.get("game_text", ""))
+    st.session_state.input_format = "text"
+    st.session_state.board_preset_selector = preset
+    st.session_state.board_preset = preset
+    st.session_state.board_custom_player_count = count or 6
+    st.session_state.board_role_config = roles_text
+    st.session_state.win_condition = str(example.get("win_condition", "kill_side"))
+    st.session_state.has_sheriff = bool(example.get("has_sheriff", False))
+    st.session_state.selected_player = str(example.get("selected_player", "")) or None
+    st.session_state.focus_player = st.session_state.selected_player
+    st.session_state.example_board_config = board_config
+    st.session_state.example_players = players
+    st.session_state.authoritative_players = players or [f"P{i}" for i in range(1, count + 1)]
+    st.session_state.authoritative_player_count = count or 6
+    st.session_state.loaded_example_source = source
+    st.session_state.loaded_example_label = (
+        f"样例 {index + 1} / {total} · {board_config or '板子未标注'}"
+    )
+    st.session_state.parse_data = None
+    st.session_state.corrected_events = None
+    st.session_state.corrected_config = None
+    st.session_state.analysis_result = None
+
+
+def _load_next_dataset_example() -> None:
+    examples, source = load_example_inputs()
+    if not examples:
+        st.session_state.game_text = SAMPLE_CN.read_text(encoding="utf-8")
+        st.session_state.input_format = "text"
+        st.session_state.loaded_example_label = "内置样例 · data/examples 暂不可用"
+        st.session_state.loaded_example_source = str(SAMPLE_CN)
+        return
+    index, next_index = get_next_example_index(len(examples), st.session_state.get("example_cursor"))
+    _apply_dataset_example(examples[index], index, len(examples), source)
+    st.session_state.example_cursor = next_index
+    save_example_cursor(next_index)
+
+
+def _phase_identity(phase: dict) -> tuple[int, str]:
+    return int(phase.get("round", 0) or 0), str(phase.get("phase", ""))
+
+
+def build_full_timeline_phases(
+    game_text: str,
+    events: list[GameEvent],
+    previous: list[dict] | None = None,
+) -> list[dict]:
+    """Return the stable correction-page phase source of truth.
+
+    The correction canvas may filter visible events by phase, but the phase
+    navigation itself should not be rebuilt from that filtered slice. Existing
+    phases are preserved and newly introduced phases are appended in timeline
+    order, so clicking a phase cannot shrink the tab list.
+    """
+    pipeline = WolfLensPipeline()
+    text_phases = pipeline.parser.detect_text_phases(game_text)
+    event_phases = pipeline.parser.detect_phases_from_events(events)
+    detected = pipeline.parser.merge_phases(text_phases, event_phases)
+
+    merged: dict[tuple[int, str], dict] = {}
+    for phase in previous or []:
+        merged[_phase_identity(phase)] = dict(phase)
+    for phase in detected:
+        key = _phase_identity(phase)
+        if key in merged:
+            merged[key].update({k: v for k, v in phase.items() if k != "event_count"})
+        else:
+            merged[key] = dict(phase)
+    return sorted(merged.values(), key=sort_phase_key)
+
+
+def get_full_timeline_phases(parse_data: dict, game_text: str, events: list[GameEvent]) -> list[dict]:
+    phases = build_full_timeline_phases(
+        game_text,
+        events,
+        previous=parse_data.get("full_timeline_phases") or [],
+    )
+    parse_data["full_timeline_phases"] = phases
+    return [dict(phase) for phase in phases]
 
 
 def _rebuild_frames() -> None:
     """Rebuild timeline frames from corrected events after user edits."""
     events = st.session_state.corrected_events
     corrected_config = st.session_state.get("corrected_config")
-    players: set[str] = set(corrected_config.players if corrected_config else [])
-    for ev in events:
-        if ev.actor and ev.actor.lower() not in ("system", "wolf", "wolves", "werewolf", "moderator", "gm"):
-            players.add(ev.actor)
-        if ev.target and ev.target.lower() not in ("system", "wolf", "wolves", "werewolf", "moderator", "gm"):
-            players.add(ev.target)
-    players_list = sorted(players, key=lambda p: int(p[1:]) if p.startswith("P") and p[1:].isdigit() else 0)
+    players_list, _ = build_board_players(
+        events,
+        st.session_state.get("board_preset", "6"),
+        configured_players=corrected_config.players if corrected_config else None,
+        player_count=_selected_board_player_count(),
+    )
     pipeline = WolfLensPipeline()
     st.session_state.parse_data["timeline_frames"] = pipeline.parser.build_timeline_frames(events, players_list)
+    st.session_state.parse_data["full_timeline_phases"] = build_full_timeline_phases(
+        st.session_state.get("game_text", ""),
+        events,
+        previous=st.session_state.parse_data.get("full_timeline_phases") or [],
+    )
     st.session_state.analysis_result = None
 
 
@@ -295,7 +439,13 @@ def main() -> None:
     st.markdown(
         """
         <style>
-        .block-container { max-width: 1120px; padding-top: 0.8rem; }
+        .block-container {
+            width: 96vw;
+            max-width: 1680px;
+            padding-top: 0.8rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
         section[data-testid="stSidebar"] { display: none; }
         </style>
         """,
@@ -563,9 +713,8 @@ def _render_step_input(lang: Language) -> None:
         with c2:
             st.button("☁️ 上传文件", use_container_width=True, key="btn_upload_hint")
         with c3:
-            if st.button("📦 示例数据" if zh else "📦 Sample", use_container_width=True, key="btn_sample"):
-                st.session_state.game_text = SAMPLE_CN.read_text(encoding="utf-8")
-                st.session_state.input_format = "text"
+            if st.button("📦 换一个输入样例" if zh else "📦 Next sample", use_container_width=True, key="btn_sample"):
+                _load_next_dataset_example()
                 st.rerun()
 
         with st.expander("上传文件（可选）", expanded=False):
@@ -600,6 +749,8 @@ def _render_step_input(lang: Language) -> None:
             height=200,
             label_visibility="collapsed",
         )
+        if st.session_state.get("loaded_example_label"):
+            st.caption(st.session_state.loaded_example_label)
 
         st.markdown(f"### {'板子设置' if zh else 'Board Config'}")
         preset_labels = {
@@ -617,6 +768,8 @@ def _render_step_input(lang: Language) -> None:
         )
         st.session_state.board_preset = st.session_state.board_preset_selector
         custom_board = st.session_state.board_preset == "custom"
+        if custom_board and _is_standard_role_config_text(st.session_state.get("board_role_config", "")):
+            st.session_state.board_role_config = ""
         if custom_board:
             st.number_input(
                 "玩家数量" if zh else "Player count",
@@ -636,13 +789,36 @@ def _render_step_input(lang: Language) -> None:
                 "Standard presets fill role counts automatically. Choose Custom to edit."
             ),
         )
-        role_count = sum(_parse_role_config(roles_text).values())
+        parsed_roles = _parse_role_config(roles_text)
+        role_count = sum(parsed_roles.values())
         board_count = _selected_board_player_count()
+        if custom_board and not role_count:
+            role_status = "角色配置待识别/未完整识别" if zh else "role config not fully recognized"
+        else:
+            role_status = str(role_count)
         st.caption(
-            f"当前板子人数：{board_count}。角色配置合计：{role_count or '尚未识别'}。"
+            f"当前板子人数：{board_count}。角色配置合计：{role_status}。"
             if zh else
-            f"Board players: {board_count}. Roles configured: {role_count or 'not parsed yet'}."
+            f"Board players: {board_count}. Roles configured: {role_status}."
         )
+        st.markdown(f"### {'前置规则' if zh else 'Game Rules'}")
+        rule_left, rule_right = st.columns(2)
+        with rule_left:
+            st.radio(
+                "胜利规则" if zh else "Win condition",
+                ["kill_side", "kill_all"],
+                format_func=lambda value: {"kill_side": "屠边", "kill_all": "屠城"}[value],
+                horizontal=True,
+                key="win_condition",
+            )
+        with rule_right:
+            st.radio(
+                "警长环节" if zh else "Sheriff phase",
+                [True, False],
+                format_func=lambda value: ("有警长" if value else "无警长") if zh else ("Sheriff" if value else "No sheriff"),
+                horizontal=True,
+                key="has_sheriff",
+            )
 
         # ── Parse preview ──
         if st.session_state.game_text.strip():
@@ -664,9 +840,8 @@ def _render_step_input(lang: Language) -> None:
             st.session_state.step = 2
             st.rerun()
     with bc[1]:
-        if st.button("使用示例", use_container_width=True, key="btn_use_sample"):
-            st.session_state.game_text = SAMPLE_CN.read_text(encoding="utf-8")
-            st.session_state.input_format = "text"
+        if st.button("下一条样例" if zh else "Next sample", use_container_width=True, key="btn_use_sample"):
+            _load_next_dataset_example()
             st.rerun()
 
 
@@ -754,9 +929,20 @@ def _render_step_correction(lang: Language) -> None:
                     player_count=configured_count,
                 )
                 configured_config = parse_data["config"].model_copy(
-                    update={"players": configured_players, "roles": configured_roles},
+                    update={
+                        "players": configured_players,
+                        "roles": configured_roles,
+                        "win_condition": st.session_state.win_condition,
+                        "has_sheriff": st.session_state.has_sheriff,
+                    },
                 )
                 parse_data["config"] = configured_config
+                st.session_state.authoritative_players = configured_players
+                st.session_state.authoritative_player_count = configured_count
+                parse_data["full_timeline_phases"] = build_full_timeline_phases(
+                    st.session_state.game_text,
+                    parse_data["events"],
+                )
                 st.session_state.parse_data = parse_data
                 st.session_state.corrected_events = [
                     ev.model_copy() for ev in parse_data["events"]
@@ -774,27 +960,25 @@ def _render_step_correction(lang: Language) -> None:
             st.rerun()
         return
 
-    pipeline = WolfLensPipeline()
-    text_phases = pipeline.parser.detect_text_phases(st.session_state.game_text)
-    event_phases = pipeline.parser.detect_phases_from_events(st.session_state.corrected_events)
-    phases = pipeline.parser.merge_phases(text_phases, event_phases)
-
-    for ph in phases:
-        ph["event_count"] = len(get_correction_phase_events(ph, st.session_state.corrected_events))
-
     board_preset = st.session_state.get("board_preset", "6")
     corrected_config = st.session_state.corrected_config or parse_data["config"]
-    display_players, board_warning = build_board_players(
-        st.session_state.corrected_events,
-        board_preset,
-        configured_players=corrected_config.players,
-        player_count=_selected_board_player_count(),
-    )
+    if st.session_state.get("authoritative_players"):
+        display_players = list(st.session_state.authoritative_players)
+    else:
+        display_players, _ = build_board_players(
+            st.session_state.corrected_events,
+            board_preset,
+            configured_players=corrected_config.players,
+            player_count=_selected_board_player_count(),
+        )
+    phases = get_full_timeline_phases(parse_data, st.session_state.game_text, st.session_state.corrected_events)
+    for ph in phases:
+        ph["event_count"] = len(get_correction_phase_events(ph, st.session_state.corrected_events))
 
     total_phases = len(phases)
     phase_idx = max(0, min(st.session_state.current_phase_idx, total_phases - 1))
     current_phase = phases[phase_idx]
-    dead_set = _compute_alive_dead_for_phase(phase_idx, phases, st.session_state.corrected_events)
+    dead_set = _compute_alive_dead_for_phase(phase_idx, phases, st.session_state.corrected_events, display_players)
     phase_alive = [p for p in display_players if p not in dead_set]
     phase_dead = [p for p in display_players if p in dead_set]
     phase_events = get_correction_phase_events(current_phase, st.session_state.corrected_events)
@@ -805,9 +989,6 @@ def _render_step_correction(lang: Language) -> None:
         if zh else
         "Review parsed events by phase. The ring only shows public events in the selected phase. Click a player or event to edit."
     )
-    if board_warning:
-        st.warning(board_warning)
-
     new_pi = render_phase_tabs(phases, phase_idx, lang, key_prefix="corr_phase")
     if new_pi is not None:
         st.session_state.current_phase_idx = new_pi
@@ -815,7 +996,7 @@ def _render_step_correction(lang: Language) -> None:
         st.session_state.editing_player_name = None
         st.rerun()
 
-    left, center, right = st.columns([1, 2.35, 1.15])
+    left, center, right = st.columns([1.05, 2.8, 1.05])
     with left:
         render_left_info_panel_phase(
             phases, phase_idx, current_phase, display_players,
@@ -834,8 +1015,8 @@ def _render_step_correction(lang: Language) -> None:
         )
         if svg:
             components.html(
-                f"""<div style="width:100%;display:flex;justify-content:center;">{svg}</div>""",
-                height=590,
+                f"""<div style="width:100%;height:760px;display:flex;justify-content:center;overflow:hidden;">{svg}</div>""",
+                height=790,
                 scrolling=False,
             )
         render_public_phase_summary(current_phase, phase_events, lang)
@@ -1039,16 +1220,15 @@ def _render_step_correction(lang: Language) -> None:
             st.session_state.editing_player_name = None
             st.session_state.selected_player = None
             st.session_state.show_add_form = False
-            players = list(st.session_state.corrected_config.players)
-            for ev in st.session_state.corrected_events:
-                if ev.actor and ev.actor.lower() not in ("system", "wolf", "wolves", "werewolf", "moderator", "gm"):
-                    if ev.actor not in players:
-                        players.append(ev.actor)
-                if ev.target and ev.target.lower() not in ("system", "wolf", "wolves", "werewolf", "moderator", "gm"):
-                    if ev.target not in players:
-                        players.append(ev.target)
+            authoritative = get_authoritative_players(
+                st.session_state.corrected_config,
+                st.session_state.corrected_events,
+                player_count=_selected_board_player_count(),
+            )
+            st.session_state.authoritative_players = authoritative["players"]
+            st.session_state.authoritative_player_count = authoritative["player_count"]
             st.session_state.corrected_config = st.session_state.corrected_config.model_copy(
-                update={"players": players},
+                update={"players": authoritative["players"]},
             )
             st.session_state.step = 3
             st.rerun()
@@ -1126,6 +1306,7 @@ def _render_step_output(lang: Language) -> None:
             players,
             key="output_player_selector",
         )
+        st.session_state.selected_player = selected
         main_col, detail_col = st.columns([2.15, 1])
         with main_col:
             _render_module_personal(result, selected, lang)
@@ -1190,7 +1371,7 @@ def _render_output_detail_panel(result, player: str, lang: Language, mode: str) 
     steps = styled.get("detail_steps", [])
     fallback = [
         {"label": "现象", "text": "场上信息还没收束。"},
-        {"label": "原因", "text": "白天票型、身份声明和刀口需要分开看。"},
+        {"label": "分析", "text": "白天票型、身份声明和刀口需要分开看。"},
         {"label": "建议", "text": "先问第一理由，别急着把话说死。"},
     ]
     steps = (steps or fallback)[:3]
@@ -1233,6 +1414,24 @@ def _render_flat_diagnostics(result, structured: dict, lang: Language, llm_statu
         if llm_status:
             st.write(f"LLM：{'启用' if llm_status.get('available') else '未配置，使用本地 fallback'}")
             st.write(f"Model：{llm_status.get('model') or '-'}")
+            st.write(f"Mode：{llm_status.get('model_mode') or 'base'}")
+            if llm_status.get("fallback_reason"):
+                st.caption(f"Fallback：{llm_status['fallback_reason']}")
+            if llm_status.get("model_mode") in {"sft_verified30", "bootstrap_v1_sft"}:
+                st.caption("SFT adapter 仅用于整份复盘预览；主报告仍走现有 pipeline，schema 不合格时不会覆盖稳定输出。")
+                if st.button("运行微调 adapter 预览", key="btn_sft_adapter_preview"):
+                    selected = st.session_state.get("selected_player") or result.config.players[0]
+                    st.session_state.sft_review_preview = generate_review_preview(result.config, result.events, selected)
+                preview = st.session_state.get("sft_review_preview")
+                if preview:
+                    if preview.get("status") == "completed":
+                        st.success("adapter 预览通过 schema 检查。")
+                    else:
+                        st.warning(f"adapter 预览未覆盖主报告：{preview.get('status')}")
+                    if preview.get("issues"):
+                        st.write({"issues": preview["issues"]})
+                    if preview.get("output"):
+                        st.json(preview["output"], expanded=False)
         st.json(result.llm_agent_usage, expanded=False)
 
         st.markdown("**分析路径说明**" if zh else "**Analysis route**")
@@ -1271,7 +1470,7 @@ def _render_module_personal(result, player: str, lang: Language) -> None:
         _logic_chain_card_html(
             "个人建议" if zh else "Personal Advice",
             avatar,
-            [("现象" if zh else "Now", chain[0]), ("原因" if zh else "Why", chain[1]), ("建议" if zh else "Suggest", chain[2])],
+            [("现象" if zh else "Now", chain[0]), ("分析" if zh else "Analysis", chain[1]), ("建议" if zh else "Suggest", chain[2])],
             "#8f6bff",
             "#f4f0ff",
             "点击逻辑链查看详细依据" if zh else "Click the chain to view details",
@@ -1292,14 +1491,30 @@ def _render_module_personal(result, player: str, lang: Language) -> None:
 def _render_module_faction(result, lang: Language) -> None:
     """Faction advice module."""
     zh = lang == "zh"
-    good = result.good_advice
-    styled = result.styled_outputs.get("factions", {}).get("good", {})
-    chain = styled.get("short_chain", ["场上有对跳压力", "只听谁声音大容易被带节奏", "先验真，再归票"])
+    choice = st.radio(
+        "阵营建议" if zh else "Faction advice",
+        ["good", "wolf"],
+        format_func=lambda value: {"good": "好人阵营", "wolf": "狼人阵营"}[value] if zh else {"good": "Good side", "wolf": "Wolf side"}[value],
+        horizontal=True,
+        key="faction_advice_choice",
+    )
+    styled = _faction_card_payload(result, choice)
+    if not styled:
+        st.info("暂无该阵营建议" if zh else "No advice for this faction yet.")
+        return
+    fallback = {
+        "good": ["场上存在公开分歧", "好人需要先拆发言和票型", "先追问焦点位的第一理由"],
+        "wolf": ["场上存在公开分歧", "狼人可以利用错位但要避免动作过齐", "顺着公开信息拆散票型"],
+    }[choice]
+    chain = styled.get("short_chain", fallback)
+    title = "好人阵营建议" if choice == "good" and zh else (
+        "狼人阵营建议" if zh else ("Good Faction Advice" if choice == "good" else "Werewolf Faction Advice")
+    )
     st.markdown(
         _logic_chain_card_html(
-            "阵营建议" if zh else "Faction Advice",
+            title,
             get_chibi_for_faction(),
-            [("现象" if zh else "Now", chain[0]), ("原因" if zh else "Why", chain[1]), ("建议" if zh else "Suggest", chain[2])],
+            [("现象" if zh else "Now", chain[0]), ("分析" if zh else "Analysis", chain[1]), ("建议" if zh else "Suggest", chain[2])],
             "#44bd75",
             "#eefcf3",
             "点击逻辑链查看详细依据" if zh else "Click the chain to view details",
@@ -1309,12 +1524,13 @@ def _render_module_faction(result, lang: Language) -> None:
     with st.expander("点击逻辑链查看详细依据" if zh else "Click to view details", expanded=False):
         st.write(styled.get("natural_text", ""))
         st.code(styled.get("copyable_script", ""), language=None)
-        if result.good_advice:
-            for item in result.good_advice.information_gain_actions[:4]:
-                st.caption("· " + (item.get("action", str(item)) if isinstance(item, dict) else str(item)))
-        if result.wolf_analysis:
-            st.markdown("**狼队可能利用的点**" if zh else "**Possible wolf pressure points**")
+        if choice == "wolf" and result.wolf_analysis:
+            st.markdown("**狼人阵营可利用的局势**" if zh else "**Situations the wolf side can exploit**")
             for item in result.wolf_analysis.wolf_strategy_options[:3]:
+                st.caption("· " + (item.get("action", str(item)) if isinstance(item, dict) else str(item)))
+        elif choice == "good" and result.good_advice:
+            st.markdown("**好人阵营下一步**" if zh else "**Good-side next steps**")
+            for item in result.good_advice.information_gain_actions[:3]:
                 st.caption("· " + (item.get("action", str(item)) if isinstance(item, dict) else str(item)))
 
 
@@ -1328,7 +1544,7 @@ def _render_module_review(result, lang: Language) -> None:
         _logic_chain_card_html(
             "复盘总结" if zh else "Review Summary",
             get_wolf_mascot_svg(110),
-            [("现象" if zh else "Now", chain[0]), ("原因" if zh else "Why", chain[1]), ("建议" if zh else "Next", chain[2])],
+            [("现象" if zh else "Now", chain[0]), ("分析" if zh else "Analysis", chain[1]), ("建议" if zh else "Next", chain[2])],
             "#4a82ff",
             "#f2f7ff",
             "点击逻辑链查看详细依据" if zh else "Click the chain to view details",
@@ -1350,6 +1566,11 @@ def get_chibi_for_faction() -> str:
 def _styled_player(result, player: str) -> dict:
     players = result.styled_outputs.get("players", {}) if result.styled_outputs else {}
     return players.get(player) or players.get(player.upper()) or players.get("我自己") or {}
+
+
+def _faction_card_payload(result, faction: str) -> dict:
+    factions = result.styled_outputs.get("factions", {}) if result.styled_outputs else {}
+    return factions.get(faction) or {}
 
 
 def _logic_chain_card_html(title: str, avatar_html: str, nodes: list[tuple[str, str]], accent: str, bg: str, detail_label: str) -> str:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .player_state import get_death_records
 from .schema import GameConfig, GameEvent, RuleCheckResult
 
 
@@ -54,13 +55,15 @@ class RuleAgent:
                 if event.target in dead:
                     result.warnings.append(f"{event.event_id}: 投票目标 {event.target} 已死亡。")
             if event.phase == "death":
-                target = event.target or event.actor
-                if not target:
+                records = get_death_records(event)
+                if not records:
                     result.warnings.append(f"{event.event_id}: 死亡事件缺少 target。")
-                elif target in dead:
-                    result.warnings.append(f"{event.event_id}: {target} 重复死亡。")
-                else:
-                    dead.add(target)
+                for record in records:
+                    target = record["player"]
+                    if target in dead:
+                        result.warnings.append(f"{event.event_id}: {target} 重复死亡。")
+                    else:
+                        dead.add(target)
 
         if not events:
             result.warnings.append("未提供事件日志，报告只会基于配置生成空状态。")

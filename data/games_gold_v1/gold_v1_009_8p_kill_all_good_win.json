@@ -1,0 +1,408 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_gold_game_v1",
+  "game_id": "gold_v1_009_8p_kill_all_good_win",
+  "title": "8人屠城娱乐局：gold版 连续找出狼位好人胜",
+  "source_type": "manual_test_case",
+  "source_url": "",
+  "source_title": "人工完整测试局",
+  "source_platform": "local_manual",
+  "source_completeness": "A1_manual_or_real_inspired_rewrite",
+  "source_usage_note": "gold_v1 GameRecord 候选：完整事实、隐藏动作和公开文本分离；仍需人工复核后才能生成 AnalysisRecord。",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。",
+  "board_config": "8人屠城娱乐局：预言家、女巫、猎人、2狼人、3平民；屠城；无警长",
+  "board_rule_notes": {
+    "win_condition_note": "屠城：所有好人出局则狼人胜；狼人全出局则好人胜。",
+    "sheriff_note": "无警长。"
+  },
+  "win_condition": "kill_all",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "狼人",
+      "P2": "预言家",
+      "P3": "平民",
+      "P4": "平民",
+      "P5": "女巫",
+      "P6": "猎人",
+      "P7": "狼人",
+      "P8": "平民"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N0",
+        "wolf_kill": null,
+        "seer_check": {
+          "seer": "P2",
+          "target": "P6",
+          "result": "wolf"
+        },
+        "guard_protect": null,
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "平安夜"
+      },
+      {
+        "phase_id": "N1",
+        "wolf_kill": "P2",
+        "seer_check": {
+          "seer": "P2",
+          "target": "P6",
+          "result": "wolf"
+        },
+        "guard_protect": null,
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P2 死亡"
+      }
+    ],
+    "hunter_state": {
+      "P6": {
+        "can_shoot": true,
+        "shot": null
+      }
+    },
+    "full_result": {
+      "winner": "good",
+      "winner_label": "好人阵营",
+      "win_reason": "wolves_exiled",
+      "win_reason_label": "狼人全部出局",
+      "final_alive_players": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "final_dead_players": [
+        "P1",
+        "P2",
+        "P7"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "no_sheriff_peace_random_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P1",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P1",
+          "speech_summary": "P1 在第1天直接表水：自己上一轮不是躲在人群里，怀疑位会给到刚才最急着把自己推出去的人。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 在第1天补充：说自己现在更看重回应速度，谁被追问后转移话题，谁就该先进焦点。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 在第1天补充：追问 P1：如果你是好人，下一轮准备打谁，凭什么不先回头看自己投过的人。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 在第1天补充：最后收束说，今天不需要绝对定身份，先把 P1 这个解释最卡的位置处理掉。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 在第1天补充：认为现在场上有两种节奏，一种是在找关系，另一种只是在找容易推出去的人。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 在第1天补充：反打刚才推自己的人，说对方只截了半句话，没有回应自己上一轮的真实投票。"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 在第1天补充：说自己先不抢结论，刚才公开信息里最值得盯的是谁主动补狼坑、谁只接话。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 在第1天补充：认为上一轮被推的人留下的信息还没被消化，今天要把跟票理由逐个摊开。"
+        }
+      ],
+      "votes": {
+        "P1": "P2",
+        "P2": "P1",
+        "P3": "P1",
+        "P4": "P1",
+        "P5": "P1",
+        "P6": "P1",
+        "P7": "P1",
+        "P8": "P1"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P1",
+        "death_type": "day_exile",
+        "phase_id": "D1"
+      },
+      "last_words": [
+        {
+          "player": "P1",
+          "content": "P1 遗言说屠城局更要算轮次，不要只听谁声音大。"
+        }
+      ],
+      "alive_players_after": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P2",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P2 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ],
+      "speech_order_rule": "no_sheriff_after_death_next_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P3",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P3",
+          "speech_summary": "P3 在第2天补充：说自己现在更看重回应速度，谁被追问后转移话题，谁就该先进焦点。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 在第2天补充：追问 P7：如果你是好人，下一轮准备打谁，凭什么不先回头看自己投过的人。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 在第2天补充：最后收束说，今天不需要绝对定身份，先把 P7 这个解释最卡的位置处理掉。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 在第2天补充：认为现在场上有两种节奏，一种是在找关系，另一种只是在找容易推出去的人。"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 在第2天直接表水：自己上一轮不是躲在人群里，怀疑位会给到刚才最急着把自己推出去的人。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 在第2天补充：说自己先不抢结论，刚才公开信息里最值得盯的是谁主动补狼坑、谁只接话。"
+        }
+      ],
+      "votes": {
+        "P3": "P7",
+        "P4": "P7",
+        "P5": "P7",
+        "P6": "P7",
+        "P7": "P3",
+        "P8": "P7"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P7",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P7",
+          "content": "P7 遗言说屠城局更要算轮次，不要只听谁声音大。"
+        }
+      ],
+      "alive_players_after": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "game_result": {
+        "winner": "good",
+        "winner_label": "好人阵营",
+        "win_reason": "wolves_exiled",
+        "win_reason_label": "狼人全部出局",
+        "final_alive_players": [
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P8"
+        ],
+        "final_dead_players": [
+          "P1",
+          "P2",
+          "P7"
+        ]
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。\nP1：P1 在第1天直接表水：自己上一轮不是躲在人群里，怀疑位会给到刚才最急着把自己推出去的人。\nP2：P2 在第1天补充：说自己现在更看重回应速度，谁被追问后转移话题，谁就该先进焦点。\nP3：P3 在第1天补充：追问 P1：如果你是好人，下一轮准备打谁，凭什么不先回头看自己投过的人。\nP4：P4 在第1天补充：最后收束说，今天不需要绝对定身份，先把 P1 这个解释最卡的位置处理掉。\nP5：P5 在第1天补充：认为现在场上有两种节奏，一种是在找关系，另一种只是在找容易推出去的人。\nP6：P6 在第1天补充：反打刚才推自己的人，说对方只截了半句话，没有回应自己上一轮的真实投票。\nP7：P7 在第1天补充：说自己先不抢结论，刚才公开信息里最值得盯的是谁主动补狼坑、谁只接话。\nP8：P8 在第1天补充：认为上一轮被推的人留下的信息还没被消化，今天要把跟票理由逐个摊开。\n投票时 P1 投 P2；P2、P3、P4、P5、P6、P7、P8 投 P1。\nP1 被放逐出局。\nP1 遗言：P1 遗言说屠城局更要算轮次，不要只听谁声音大。\n夜里 P2 死亡。\nP3：P3 在第2天补充：说自己现在更看重回应速度，谁被追问后转移话题，谁就该先进焦点。\nP4：P4 在第2天补充：追问 P7：如果你是好人，下一轮准备打谁，凭什么不先回头看自己投过的人。\nP5：P5 在第2天补充：最后收束说，今天不需要绝对定身份，先把 P7 这个解释最卡的位置处理掉。\nP6：P6 在第2天补充：认为现在场上有两种节奏，一种是在找关系，另一种只是在找容易推出去的人。\nP7：P7 在第2天直接表水：自己上一轮不是躲在人群里，怀疑位会给到刚才最急着把自己推出去的人。\nP8：P8 在第2天补充：说自己先不抢结论，刚才公开信息里最值得盯的是谁主动补狼坑、谁只接话。\n投票时 P3、P4、P5、P6、P8 投 P7；P7 投 P3。\nP7 被放逐出局。\nP7 遗言：P7 遗言说屠城局更要算轮次，不要只听谁声音大。\n游戏结束，好人阵营获胜，原因是狼人全部出局。",
+  "game_result": {
+    "winner": "good",
+    "winner_label": "好人阵营",
+    "win_reason": "wolves_exiled",
+    "win_reason_label": "狼人全部出局",
+    "final_alive_players": [
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P8"
+    ],
+    "final_dead_players": [
+      "P1",
+      "P2",
+      "P7"
+    ]
+  },
+  "simulated_completion_fields": []
+}

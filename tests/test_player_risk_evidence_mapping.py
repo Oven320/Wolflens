@@ -6,6 +6,6 @@ def test_player_risk_cards_keep_ids_but_show_natural_labels() -> None:
     result = WolfLensPipeline().run(text, input_format="text", language="zh")
     p2 = next(row for row in result.compact_report.player_risk_cards if row["玩家"] == "P2")
     assert p2["evidence_ids"]
-    assert "B-E" not in p2["主要原因"]
+    assert "B-E" not in p2["主要分析"]
     labels = [result.evidence_store[eid].short_label for eid in p2["evidence_ids"] if eid in result.evidence_store]
     assert any("P2" in label for label in labels)

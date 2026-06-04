@@ -1,0 +1,44 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_data_v1",
+  "dataset_status": "partial_legacy",
+  "completeness_grade": "B",
+  "game_id": "game_004_12p_white_wolf_king",
+  "title": "12人白狼王守卫局：自爆带走与神职边压力",
+  "source_type": "manual_test_case",
+  "source_usage_note": "人工整理的白狼王带人和死亡一致性测试局，不对应真实玩家。",
+  "board_config": "12人白狼王守卫局：预言家、女巫、猎人、守卫、白狼王、3狼人、4平民；屠边；有警长",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12"],
+  "phases": [
+    {"phase_id": "N0", "name": "第零夜", "public_events": [{"type": "night_result", "content": "第零夜平安夜。"}]},
+    {
+      "phase_id": "D1",
+      "name": "第一天",
+      "public_events": [
+        {"type": "speech", "actor": "P1", "speech_summary": "P1 站 P3，认为 P6 的发言像临时补。"},
+        {"type": "speech", "actor": "P2", "speech_summary": "P2 说 P6 如果是真预，应该解释为什么验 P11。"},
+        {"type": "speech", "actor": "P3", "speech_summary": "P3 跳预言家给 P8 金水，警徽流留 P4、P9。"},
+        {"type": "speech", "actor": "P4", "speech_summary": "P4 质疑 P6 对跳时只报金水，没有讲验人心路。"},
+        {"type": "speech", "actor": "P5", "speech_summary": "P5 认为 P6 至少该补出下一验，否则不能只靠 P11 金水。"},
+        {"type": "speech", "actor": "P6", "speech_summary": "P6 对跳预言家给 P11 金水，反打 P3 抢警长位。"},
+        {"type": "speech", "actor": "P7", "speech_summary": "P7 说自己先看票型，暂时不把 P6 打死。"},
+        {"type": "speech", "actor": "P8", "speech_summary": "P8 接 P3 金水后站 P3，认为 P6 发言太短。"},
+        {"type": "speech", "actor": "P9", "speech_summary": "P9 要两边都报验人计划，不接受只喊对方悍跳。"},
+        {"type": "speech", "actor": "P10", "speech_summary": "P10 觉得 P4 质疑太早，但同意 P6 需要补理由。"},
+        {"type": "speech", "actor": "P11", "speech_summary": "P11 接 P6 金水后站 P6，认为 P3 的警徽流有拉票感。"},
+        {"type": "speech", "actor": "P12", "speech_summary": "P12 站 P3，认为 P11 接金水后的反打太快。"},
+        {"type": "vote", "votes": {"P1": "P6", "P2": "P6", "P3": "P6", "P4": "P6", "P5": "P3", "P6": "P3", "P7": "P6", "P8": "P6", "P9": "P6", "P10": "P3", "P11": "P3", "P12": "P6"}},
+        {"type": "exile", "target": "P6", "death_type": "day_exile", "last_words": "P6 遗言说 P3 是悍跳。"},
+        {"type": "skill_death", "actor": "P6", "target": "P4", "death_type": "wolf_king_take", "content": "P6 发动白狼王技能带走 P4。"}
+      ]
+    },
+    {"phase_id": "N1", "name": "第一夜", "public_events": [{"type": "death", "target": "P10", "death_type": "night_kill", "content": "夜里 P10 死亡。"}]}
+  ],
+  "public_text": "第零夜平安夜。第一天上警时 P3 跳预言家给 P8 金水，警徽流留 P4、P9。P6 对跳预言家给 P11 金水，反打 P3 抢警长位。P1 站 P3，认为 P6 的发言像临时补。P2 说 P6 如果是真预，应该解释为什么验 P11。P4 质疑 P6 对跳时只报金水，没有讲验人心路。P5 认为 P6 至少该补出下一验，否则不能只靠 P11 金水。P7 说自己先看票型，暂时不把 P6 打死。P8 接 P3 金水后站 P3，认为 P6 发言太短。P9 要两边都报验人计划，不接受只喊对方悍跳。P10 觉得 P4 质疑太早，但同意 P6 需要补理由。P11 接 P6 金水后站 P6，认为 P3 的警徽流有拉票感。P12 站 P3，认为 P11 接金水后的反打太快。P3 当选警长并归票 P6。投票时 P1、P2、P3、P4、P7、P8、P9、P12 投 P6，P5、P6、P10、P11 投 P3，P6 出局。P6 遗言说 P3 是悍跳。P6 发动白狼王技能带走 P4。夜里 P10 死亡。",
+  "hidden_truth": {
+    "identities": {"P1": "平民", "P2": "女巫", "P3": "预言家", "P4": "猎人", "P5": "平民", "P6": "白狼王", "P7": "狼人", "P8": "平民", "P9": "守卫", "P10": "平民", "P11": "狼人", "P12": "狼人"},
+    "night_actions": [{"phase_id": "N1", "wolves_kill": "P10", "guard_protects": "P3"}]
+  }
+}

@@ -1,0 +1,721 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_full_game_v1",
+  "game_id": "full_003_12p_standard_good_win",
+  "title": "12人标准局完整局：警徽流与连续站边回看",
+  "source_type": "real_inspired_rewrite",
+  "source_url": "https://movie.douban.com/review/13043800/",
+  "source_title": "PandaKill 全剧透复盘索引",
+  "source_platform": "douban",
+  "source_completeness": "A1",
+  "source_usage_note": "完整局种子数据；公共文本为原创整理，不复制网页或节目正文。",
+  "copyright_note": "仅保留公开来源索引与短备注；训练或展示文本为原创整理。",
+  "board_config": "12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠边；有警长",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "平民",
+      "P2": "预言家",
+      "P3": "女巫",
+      "P4": "狼人",
+      "P5": "狼人",
+      "P6": "平民",
+      "P7": "守卫",
+      "P8": "狼人",
+      "P9": "猎人",
+      "P10": "平民",
+      "P11": "平民",
+      "P12": "狼人"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N1",
+        "wolves_kill": "P7"
+      },
+      {
+        "phase_id": "N2",
+        "wolves_kill": "P3"
+      },
+      {
+        "phase_id": "N3",
+        "wolves_kill": "P9"
+      }
+    ],
+    "full_result": {
+      "winner": "good",
+      "winner_label": "好人阵营",
+      "win_reason": "wolves_exiled",
+      "win_reason_label": "四名狼人均被放逐",
+      "final_alive_players": [
+        "P1",
+        "P2",
+        "P6",
+        "P10",
+        "P11"
+      ],
+      "final_dead_players": [
+        "P3",
+        "P4",
+        "P5",
+        "P7",
+        "P8",
+        "P9",
+        "P12"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P3",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P3",
+          "speech_summary": "P3 认为 P5 查杀太直接但理由少。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 站 P5，认为查杀力度更强。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 对跳预言家查杀 P2，警徽流留 P8、P12。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 认 P2，觉得 P2 的警徽流更连贯。"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 说 P5 狼坑报得少，先不站死。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 站 P5，认为 P2 拿警长后容易强归票。"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 接 P2 金水后站 P2，要求站 P5 的人解释狼坑。"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 追问 P5 为什么只打 P2。"
+        },
+        {
+          "actor": "P11",
+          "speech_summary": "P11 认为 P2 发言链完整。"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 站 P5，但承认 P5 要补下一验。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 说先听完两边，不急着吃查杀。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 跳预言家给 P9 金水，警徽流留 P6、P11，归票 P5。"
+        }
+      ],
+      "votes": {
+        "P1": "P5",
+        "P2": "P5",
+        "P3": "P5",
+        "P4": "P2",
+        "P5": "P2",
+        "P6": "P5",
+        "P7": "P2",
+        "P8": "P2",
+        "P9": "P5",
+        "P10": "P5",
+        "P11": "P5",
+        "P12": "P2"
+      },
+      "public_events": [
+        {
+          "type": "sheriff_election",
+          "content": "警上 P2 跳预言家给 P9 金水，警徽流留 P6、P11；P5 对跳预言家查杀 P2，警徽流留 P8、P12；随后 P2 当选警长。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": {
+        "player": "P5",
+        "death_type": "day_exile",
+        "phase_id": "D1"
+      },
+      "last_words": [
+        {
+          "player": "P5",
+          "content": "P5 遗言坚持 P2 是狼，要求回头看 P8、P12。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P7",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P7 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P3",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P3",
+          "speech_summary": "P3 认为夜死 P7 后 P8 的站边要重点看。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 表水说自己只是吃查杀力度，不是保 P5。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 追问 P8 为什么投 P2。"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 说自己不信 P2 的警长位，但承认 P5 狼坑少。"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 认为 P8 的改口太晚。"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 说 P4、P8 里 P8 更像同伴。"
+        },
+        {
+          "actor": "P11",
+          "speech_summary": "P11 要求 P12 解释为什么接着站 P5。"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 表水说自己只是觉得 P5 查杀有力度。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 认为 P8 的站边和改口最可疑。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 警长末置位归票 P8。"
+        }
+      ],
+      "votes": {
+        "P1": "P8",
+        "P2": "P8",
+        "P3": "P8",
+        "P4": "P1",
+        "P6": "P8",
+        "P8": "P1",
+        "P9": "P8",
+        "P10": "P8",
+        "P11": "P8",
+        "P12": "P1"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P8",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P8",
+          "content": "P8 遗言说 P4 的站边也不干净。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N2",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P3",
+          "death_type": "night_kill",
+          "phase_id": "N2",
+          "content": "夜里 P3 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P4",
+        "P6",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D3",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P4",
+        "P6",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P4",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P4",
+          "speech_summary": "P4 表水说自己和 P8 没同组关系。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 认为 P4 的解释一直绕开 P5。"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 说 P12 比 P4 更像倒钩失败。"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 认为先出 P4 可以核对第一天站边。"
+        },
+        {
+          "actor": "P11",
+          "speech_summary": "P11 要 P12 说明为什么连续站错。"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 说自己只是误判 P5，不该被当狼。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 站 P2 归票 P4。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 末置位归票 P4，安排下一轮看 P12。"
+        }
+      ],
+      "votes": {
+        "P1": "P4",
+        "P2": "P4",
+        "P4": "P12",
+        "P6": "P4",
+        "P9": "P12",
+        "P10": "P4",
+        "P11": "P4",
+        "P12": "P4"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P4",
+        "death_type": "day_exile",
+        "phase_id": "D3"
+      },
+      "last_words": [
+        {
+          "player": "P4",
+          "content": "P4 遗言说 P12 更像狼。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P6",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N3",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P6",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P9",
+          "death_type": "night_kill",
+          "phase_id": "N3",
+          "content": "夜里 P9 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P6",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D4",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P6",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P6",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P6",
+          "speech_summary": "P6 认为 P12 连续站错且没有新理由。"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 同意出 P12，认为票型已经成链。"
+        },
+        {
+          "actor": "P11",
+          "speech_summary": "P11 说 P12 的表水只剩误判，缺少反打。"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 表水说自己是好人，但承认前两轮判断都错。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 认为 P12 已经无法解释 P5、P8。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 归票 P12。"
+        }
+      ],
+      "votes": {
+        "P1": "P12",
+        "P2": "P12",
+        "P6": "P12",
+        "P10": "P12",
+        "P11": "P12",
+        "P12": "P6"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P12",
+        "death_type": "day_exile",
+        "phase_id": "D4"
+      },
+      "last_words": [
+        {
+          "player": "P12",
+          "content": "P12 遗言说好人已经赢了，自己聊不动。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P6",
+        "P10",
+        "P11"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P6",
+        "P10",
+        "P11"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P6",
+        "P10",
+        "P11"
+      ],
+      "game_result": {
+        "winner": "good",
+        "winner_label": "好人阵营",
+        "win_reason": "wolves_exiled",
+        "win_reason_label": "四名狼人均被放逐",
+        "final_alive_players": [
+          "P1",
+          "P2",
+          "P6",
+          "P10",
+          "P11"
+        ],
+        "final_dead_players": [
+          "P3",
+          "P4",
+          "P5",
+          "P7",
+          "P8",
+          "P9",
+          "P12"
+        ]
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。警上 P2 跳预言家给 P9 金水，警徽流留 P6、P11；P5 对跳预言家查杀 P2，警徽流留 P8、P12；随后 P2 当选警长。P3：P3 认为 P5 查杀太直接但理由少。P4：P4 站 P5，认为查杀力度更强。P5：P5 对跳预言家查杀 P2，警徽流留 P8、P12。P6：P6 认 P2，觉得 P2 的警徽流更连贯。P7：P7 说 P5 狼坑报得少，先不站死。P8：P8 站 P5，认为 P2 拿警长后容易强归票。P9：P9 接 P2 金水后站 P2，要求站 P5 的人解释狼坑。P10：P10 追问 P5 为什么只打 P2。P11：P11 认为 P2 发言链完整。P12：P12 站 P5，但承认 P5 要补下一验。P1：P1 说先听完两边，不急着吃查杀。P2：P2 跳预言家给 P9 金水，警徽流留 P6、P11，归票 P5。投票时 P1、P2、P3、P6、P9、P10、P11 投 P5；P4、P5、P7、P8、P12 投 P2。P5 出局。P5 遗言：P5 遗言坚持 P2 是狼，要求回头看 P8、P12。夜里 P7 死亡。P3：P3 认为夜死 P7 后 P8 的站边要重点看。P4：P4 表水说自己只是吃查杀力度，不是保 P5。P6：P6 追问 P8 为什么投 P2。P8：P8 说自己不信 P2 的警长位，但承认 P5 狼坑少。P9：P9 认为 P8 的改口太晚。P10：P10 说 P4、P8 里 P8 更像同伴。P11：P11 要求 P12 解释为什么接着站 P5。P12：P12 表水说自己只是觉得 P5 查杀有力度。P1：P1 认为 P8 的站边和改口最可疑。P2：P2 警长末置位归票 P8。投票时 P1、P2、P3、P6、P9、P10、P11 投 P8；P4、P8、P12 投 P1。P8 出局。P8 遗言：P8 遗言说 P4 的站边也不干净。夜里 P3 死亡。P4：P4 表水说自己和 P8 没同组关系。P6：P6 认为 P4 的解释一直绕开 P5。P9：P9 说 P12 比 P4 更像倒钩失败。P10：P10 认为先出 P4 可以核对第一天站边。P11：P11 要 P12 说明为什么连续站错。P12：P12 说自己只是误判 P5，不该被当狼。P1：P1 站 P2 归票 P4。P2：P2 末置位归票 P4，安排下一轮看 P12。投票时 P1、P2、P6、P10、P11、P12 投 P4；P4、P9 投 P12。P4 出局。P4 遗言：P4 遗言说 P12 更像狼。夜里 P9 死亡。P6：P6 认为 P12 连续站错且没有新理由。P10：P10 同意出 P12，认为票型已经成链。P11：P11 说 P12 的表水只剩误判，缺少反打。P12：P12 表水说自己是好人，但承认前两轮判断都错。P1：P1 认为 P12 已经无法解释 P5、P8。P2：P2 归票 P12。投票时 P1、P2、P6、P10、P11 投 P12；P12 投 P6。P12 出局。P12 遗言：P12 遗言说好人已经赢了，自己聊不动。游戏结束，好人阵营获胜，原因是四名狼人均被放逐。",
+  "game_result": {
+    "winner": "good",
+    "winner_label": "好人阵营",
+    "win_reason": "wolves_exiled",
+    "win_reason_label": "四名狼人均被放逐",
+    "final_alive_players": [
+      "P1",
+      "P2",
+      "P6",
+      "P10",
+      "P11"
+    ],
+    "final_dead_players": [
+      "P3",
+      "P4",
+      "P5",
+      "P7",
+      "P8",
+      "P9",
+      "P12"
+    ]
+  },
+  "simulated_completion_fields": [
+    "D2.speeches",
+    "D3.speeches",
+    "D4.speeches"
+  ]
+}

@@ -1,0 +1,724 @@
+# WolfLens Version Log
+
+## 2026-06-04 - Speech Parser, Authoritative Players, Advice v3
+
+- 暂停训练、暂停扩数据、未改 SFT，仅修复输入解析、可视化玩家列表和个人建议可信度。
+- 新增 `wolflens/player_registry.py`：
+  - `get_authoritative_players()` 作为权威玩家列表入口。
+  - 来源优先级：显式 players / 当前板子人数 / 标准或自定义人数 / 合法 `P数字` 推断 / 6 人 fallback。
+  - 过滤阶段和话术标签，例如“第1天补充”“第1天直接表水”“第2天补充”“遗言”“投票时”。
+- `wolflens/ui_components.py::build_board_players()` 改为使用 authoritative players。
+  - 自定义中文玩家名会保留，并用 `P1...Pn` 补足座位。
+  - 圆环人数不再从当前阶段事件数量推断。
+- `app.py`：
+  - parse 后把 `authoritative_players` / `authoritative_player_count` 写入 session state。
+  - 阶段点击只切换当前阶段事件，圆环继续使用固定权威玩家列表。
+  - 确认流程时不再把事件 actor/target 追加进 config.players，避免假 actor 进入输出页 selected_player。
+- `wolflens/parser.py`：
+  - 修复 `P2在第1天补充表水：...`、`P4 第1天直接表水：...`、`P6在第二天补充说...`。
+  - 这些句子现在解析为真实 actor 的单条 speech，不生成 actor=`第1天补充`，不生成 content=`P2在`。
+  - 冒号发言 actor 限制为合法 `P数字`，避免阶段文本被当玩家。
+  - 明显残片 speech 写入 `parse_warning=fragment_speech` 和 `exclude_from_advice=true`。
+- `wolflens/player_profile.py`：
+  - 新增 `clean_speeches`，过滤残片 speech。
+  - `style_tags` 支持反打、收束、被抗推、早死信息位等差异化标签。
+  - P1/P2/P5/P8 等不同打法位生成不同建议逻辑。
+- `wolflens/style_realizer.py`：
+  - `_player_context()` 忽略 `exclude_from_advice` / `fragment_speech` 事件。
+  - strategy profile 暴露 `style_tags` 和 `clean_speeches`。
+- 新增测试：
+  - `tests/test_speech_parser_no_fake_actor.py`
+  - `tests/test_selected_players_no_fake_labels.py`
+  - `tests/test_ring_player_count_stable.py`
+  - `tests/test_advice_no_template_phrases_v3.py`
+  - `tests/test_advice_uses_clean_speech.py`
+  - `tests/test_advice_player_specific_v3.py`
+- 验证：
+  - `python tools/verify_full_game_records.py --games-dir data/games_bootstrap_v2 --examples-dir data/examples_bootstrap_v2 --require-balanced-winners` 通过。
+  - `python tools/test_bootstrap_v1_app_outputs.py --model-mode base --out runs/wolflens_parser_advice_fix_eval_base.json` 通过。
+  - `pytest -q`：111 passed, 3 warnings。
+
+## 2026-06-04 - Canonical Phase Normalization And Coaching Advice Rewrite
+
+- 暂停训练和数据扩写，仅修复阶段归属与个人建议质量。
+- 新增 `wolflens/phase_normalizer.py`：
+  - 统一 canonical phase：`N0, D1, N1, D2, N2...`。
+  - 开局文本写“第一夜”时，在尚未出现白天前规范为 `N0 / 第零夜`。
+  - 显式“第二天/第二夜”分别归入 `D2/N2`。
+  - 无显式阶段时，夜里/当晚/晚上等归入最近白天后的夜晚；发言/投票/放逐等归入当前白天。
+- `wolflens/parser.py` 接入阶段规范器：
+  - parse 时逐行先规范阶段，再解析事件。
+  - 事件 metadata 新增 `phase_id` 和 `bucket_phase`。
+  - 轻量识别夜间技能：查验、守护、救药、狼刀，归入对应夜晚且默认非公开。
+  - 修复自然中文“P4也说先投P3”被误识别为玩家名的问题，投票 actor 规范为行首 `P\d+`。
+- `app.py` 阶段排序改为 canonical 顺序：`N0 -> D1 -> N1 -> D2 -> N2`，不再按同轮夜晚排在白天前。
+- `wolflens/player_state.py` death record 的 `phase_id` 改为 canonical phase id。
+- 重写 `wolflens/player_profile.py`：
+  - 新增/整理字段：`phase_roles`、`speech_actions`、`vote_actions`、`pressure_received`、`death_or_exit`、`style_tags`、`good_points`、`risks`、`next_options`。
+  - 个人建议改为复盘教练语言，说明做得好、风险、可能被利用点、下一步稳妥/进攻选择及收益风险。
+  - 移除 evidence dump 式表达：“他至少说过”“公开记录是”“和 P1 直接相关”。
+- 新增测试：
+  - `tests/test_phase_assignment_v2.py`
+  - `tests/test_event_phase_bucket.py`
+  - `tests/test_advice_not_evidence_dump.py`
+  - `tests/test_advice_player_specific_options.py`
+  - `tests/test_strategy_profile_tags.py`
+  - `tests/test_visual_phase_roundtrip.py`
+- 验证：
+  - `python tools/verify_full_game_records.py --games-dir data/games_bootstrap_v2 --examples-dir data/examples_bootstrap_v2 --require-balanced-winners` 通过。
+  - `python tools/test_bootstrap_v1_app_outputs.py --model-mode base --out runs/wolflens_phase_advice_fix_eval_base.json` 通过。
+  - `pytest -q`：103 passed, 3 warnings。
+
+## 2026-06-04 - Product Bugfix Stopgap: Phases, Death State, Personal Advice
+
+- 暂停训练与 SFT 扩写，仅修复当前应用逻辑。
+- 修复可视化修正页阶段 tab 缩水问题：
+  - `app.py` 新增稳定的 `full_timeline_phases`。
+  - 首次 parse 后保存完整阶段列表，后续编辑只增不减；点击阶段只更新 `current_phase_idx`。
+- 修复死亡状态计算：
+  - `wolflens/player_state.py` 继续作为状态计算集中入口。
+  - 白狼王自爆本人标记为 `wolf_king_explode`，带走目标标记为 `wolf_king_take`。
+  - 显式白天放逐优先；无明确放逐时可从票型推定唯一最高票出局；平票不制造多死亡，只输出 warning。
+  - UI 状态计算传入当前板子的权威玩家列表，避免事件里的额外 P13/P14 影响圆环。
+- 新增玩家证据画像：
+  - `wolflens/player_profile.py` 汇总单个玩家的发言、投票、被投、被点名和死亡记录。
+  - `wolflens/style_realizer.py` 优先使用该玩家自己的公开证据生成个人建议；证据不足时输出“发言/行动信息不足，信息量不足”。
+- 新增/更新测试：
+  - `tests/test_phase_tabs_do_not_shrink.py`
+  - `tests/test_single_day_single_exile.py`
+  - `tests/test_player_advice_personalization_v2.py`
+  - `tests/test_no_template_advice.py`
+  - `tests/test_no_sheriff_terms_in_no_sheriff_game.py`
+  - `tests/test_player_state.py`
+- 验证：
+  - `python tools/verify_full_game_records.py --games-dir data/games_bootstrap_v2 --examples-dir data/examples_bootstrap_v2 --require-balanced-winners` 通过。
+  - `python tools/test_bootstrap_v1_app_outputs.py --model-mode base --out runs/wolflens_bugfix_eval_base.json` 通过。
+  - `pytest -q`：95 passed, 3 warnings。
+
+## 2026-06-04 - Bootstrap v1 LoRA Smoke Training Completed
+
+- 本轮实际完成一次小规模 LoRA 训练闭环：
+  - SFT -> train/eval split -> LoRA training -> adapter -> inference smoke -> base/adapter readiness reports。
+- 新增 smoke 训练配置：
+  - `configs/sft_bootstrap_v1_smoke.json`
+  - `training_enabled=true`
+  - 首选 `Qwen/Qwen2.5-1.5B-Instruct`
+  - fallback `Qwen/Qwen2.5-0.5B-Instruct`
+  - `use_4bit=false`
+  - `use_8bit=false`
+  - LoRA fp16，不依赖 bitsandbytes。
+- 更新训练脚本：
+  - `tools/train_wolflens_sft.py`
+  - 支持 fallback base models。
+  - 支持 max_seq_length 2048 -> 1536 -> 1024 尝试。
+  - bitsandbytes 不可用时禁用 4bit / 8bit。
+  - SFT labels 改为只监督 assistant 部分，避免 system/user 稀释训练信号。
+  - 训练状态写入 `runs/wolflens_bootstrap_v1_sft/training_status.json`。
+- 新增 inference smoke：
+  - `tools/run_bootstrap_inference_smoke.py`
+  - 输出：
+    - `runs/wolflens_bootstrap_v1_sft/inference_base_samples.jsonl`
+    - `runs/wolflens_bootstrap_v1_sft/inference_adapter_samples.jsonl`
+    - `runs/wolflens_bootstrap_v1_sft/inference_smoke_report.json`
+- 更新应用测试脚本：
+  - `tools/test_bootstrap_v1_app_outputs.py`
+  - 支持 `--model-mode bootstrap_v1_sft`
+  - 支持 `--adapter-path models/wolflens_bootstrap_v1_lora`
+- 训练实际结果：
+  - 1.5B 尝试失败，原因：HuggingFace 网络被阻断且本地无 1.5B 缓存。
+  - 未发生 OOM。
+  - fallback 到 `Qwen/Qwen2.5-0.5B-Instruct` 成功。
+  - max_seq_length_used=2048。
+  - train_samples=24。
+  - eval_samples=6。
+  - epochs=3。
+  - final_train_loss=2.2168328364690146。
+  - final_eval_loss=2.1648714542388916。
+  - adapter 路径：`models/wolflens_bootstrap_v1_lora/`
+  - `adapter_config.json` 与 `adapter_model.safetensors` 已生成。
+- Inference smoke：
+  - base schema pass：1/3。
+  - adapter schema pass：2/3。
+  - 结论：adapter 有轻微提升，但未稳定到产品可用。
+- 对比报告：
+  - `runs/wolflens_bootstrap_v1_sft/eval_compare_report.md`
+  - 5 条 readiness 样例整体：多为持平，1 条 eval smoke 显示提升。
+- 必跑验证：
+  - `python tools/validate_bootstrap_sft.py`：通过。
+  - `python tools/check_training_env.py --config configs/sft_bootstrap_v1_smoke.json`：ready；bitsandbytes=false 但 smoke config 不需要。
+  - `python tools/train_wolflens_sft.py --config configs/sft_bootstrap_v1_smoke.json --train`：fallback_trained。
+  - `python tools/run_bootstrap_inference_smoke.py --config configs/sft_bootstrap_v1_smoke.json`：ok。
+  - `python tools/test_bootstrap_v1_app_outputs.py --model-mode base --out runs/wolflens_bootstrap_v1_sft/eval_report_base.json`：ok。
+  - `python tools/test_bootstrap_v1_app_outputs.py --model-mode bootstrap_v1_sft --adapter-path models/wolflens_bootstrap_v1_lora --out runs/wolflens_bootstrap_v1_sft/eval_report_after_train.json`：ok。
+  - `pytest -q`：87 passed，3 warnings。
+  - `git diff --check`：通过，仅 LF/CRLF warning。
+
+## 2026-06-04 - Bootstrap v1 Pretrain Review Split Env Gate
+
+- 未启动训练，未修改原始 SFT。
+- 新增训练前准备脚本：
+  - `tools/prepare_bootstrap_training_assets.py`
+  - 生成 review checklist、train/eval split 和 split report。
+- 新增训练环境检查：
+  - `tools/check_training_env.py`
+  - 输出 `runs/wolflens_bootstrap_v1_sft/training_env_report.json`
+- 新增/更新训练配置：
+  - `configs/sft_bootstrap_v1.json`
+  - `training_enabled=false` 保持不变。
+  - `train_file=data/sft/exports/wolflens_sft_bootstrap_v1_train.jsonl`
+  - `eval_file=data/sft/exports/wolflens_sft_bootstrap_v1_eval.jsonl`
+  - `output_dir=models/wolflens_bootstrap_v1_lora`
+  - `run_dir=runs/wolflens_bootstrap_v1_sft`
+  - 新增 `max_seq_length`、`lora_r`、`lora_alpha` 扁平字段。
+- 生成审核文件：
+  - `data/sft/exports/wolflens_sft_bootstrap_v1_review_checklist.md`
+  - 总条数 30。
+  - 覆盖 10 个 game_id。
+  - 覆盖 7 个 selected_player。
+  - 好人胜 15，狼人胜 15。
+  - 无警长禁用词问题：0。
+- 生成数据划分：
+  - `data/sft/exports/wolflens_sft_bootstrap_v1_train.jsonl`：24 条。
+  - `data/sft/exports/wolflens_sft_bootstrap_v1_eval.jsonl`：6 条。
+  - `data/sft/exports/wolflens_sft_bootstrap_v1_split_report.json`
+  - 按 game_id 分组切分；eval holdout：
+    - `boot_v1_009_8p_kill_all_good_win`
+    - `boot_v1_010_10p_kill_all_wolf_win`
+- 训练环境检查：
+  - Python 3.12.7
+  - torch 2.5.1+cu121
+  - CUDA 可用
+  - GPU：NVIDIA GeForce RTX 4060 Laptop GPU，8GB
+  - transformers / datasets / peft / trl / accelerate 可用
+  - bitsandbytes 不可用
+  - 状态：not_ready
+  - Windows 下建议使用 WSL2 / Linux CUDA / 云 GPU 进行 QLoRA。
+- Validate-only 训练入口：
+  - `python tools/train_wolflens_sft.py --config configs/sft_bootstrap_v1.json`
+  - validated_rows=24
+  - validated_eval_rows=6
+  - status=validated_not_trained
+- Base 对照应用测试：
+  - `python tools/test_bootstrap_v1_app_outputs.py --model-mode base --out runs/wolflens_bootstrap_v1_sft/eval_report_base.json`
+  - status=ok
+  - adapter_exists=false
+- 验证：
+  - `python tools/validate_bootstrap_sft.py`：通过。
+  - `python tools/check_training_env.py`：生成 not_ready 报告。
+  - `pytest -q`：87 passed，3 warnings。
+  - `git diff --check`：通过，仅 LF/CRLF warning。
+
+## 2026-06-04 - Bootstrap v1 Annotation Import Critic SFT Export
+
+- 使用用户放置的 6 个离线标注结果：
+  - `data/analysis_bootstrap_v1/annotation_results/annotation_pack_001_result.jsonl`
+  - `data/analysis_bootstrap_v1/annotation_results/annotation_pack_002_result.jsonl`
+  - `data/analysis_bootstrap_v1/annotation_results/annotation_pack_003_result.jsonl`
+  - `data/analysis_bootstrap_v1/annotation_results/annotation_pack_004_result.jsonl`
+  - `data/analysis_bootstrap_v1/annotation_results/annotation_pack_005_result.jsonl`
+  - `data/analysis_bootstrap_v1/annotation_results/annotation_pack_006_result.jsonl`
+- 结果文件已在标准目录，无需从 `annotation_packs/` 复制或移动。
+- 更新离线工具：
+  - `tools/import_annotation_results.py` 支持 `--input`，JSONL 解析错误会输出文件名、行号和原因。
+  - `tools/critic_analysis_records.py` 输出 `reject_reasons`、`warnings`，失败时生成 `critic_failed_records.jsonl` 和 `critic_summary.md`。
+  - `tools/approve_analysis_records.py` 只批准 critic passed 且 evidence grounded 的记录。
+  - `tools/export_sft_from_records.py` 的 SFT meta 保留 `manual_labeled`、`chatgpt_web_labeled`、`human_reviewed`、`critic_passed`、`bootstrap_usable_for_sft`。
+  - 新增 `tools/validate_bootstrap_sft.py`。
+  - `tools/test_bootstrap_v1_app_outputs.py` 改为优先读取 approved AnalysisRecord，并明确 adapter 是否存在。
+- 执行结果：
+  - 导入：30 条 AnalysisRecord。
+  - critic：30/30 通过。
+  - approve：30 条 approved，0 条 blocked。
+  - SFT 导出：30 条。
+  - SFT 路径：`data/sft/exports/wolflens_sft_bootstrap_v1.jsonl`
+  - pretty 路径：`data/sft/exports/wolflens_sft_bootstrap_v1.pretty.json`
+- SFT 校验：
+  - JSONL 合法；
+  - assistant.content 可解析；
+  - 无 `cause` 字段；
+  - rows=30；
+  - selected_player_count=7；
+  - winner 覆盖 good / wolf；
+  - 无警长样本未出现警徽相关话术；
+  - good/wolf faction advice 差异通过。
+- 训练状态：
+  - `python tools/train_wolflens_sft.py --config configs/sft_bootstrap_v1.json` 通过数据验证，`validated_not_trained`。
+  - `python tools/train_wolflens_sft.py --config configs/sft_bootstrap_v1.json --train` 写入 `training_disabled`。
+  - 未实际微调；未生成 adapter。
+  - 原因：`configs/sft_bootstrap_v1.json` 默认 `training_enabled=false`，且当前依赖状态 `bitsandbytes=false`。
+  - 训练状态文件：`runs/wolflens_bootstrap_v1_sft/train_status.json`
+- 应用数据级测试：
+  - `python tools/test_bootstrap_v1_app_outputs.py` 通过。
+  - 5 条覆盖：6人局、9人狼胜局、12人标准局、白狼王局、屠城局。
+  - adapter 不存在，未运行 adapter inference。
+  - 报告：`runs/wolflens_bootstrap_v1_sft/eval_report.json`
+- 全仓验证：
+  - `pytest -q`：87 passed，3 warnings。
+  - `git diff --check`：通过，仅 LF/CRLF warning。
+
+## 2026-06-03 - Offline Annotation Pack Gate For Bootstrap v1
+
+- 暂停微调与 SFT 扩写，改为离线人工 / ChatGPT 网页标注闭环。
+- 新增 annotation pack 生成器：
+  - `tools/build_annotation_packs.py`
+  - 输入：`data/analysis_bootstrap_v1/pending_annotation_tasks.jsonl`
+  - GameRecord：`data/games_bootstrap_v1/`
+  - 输出：`data/analysis_bootstrap_v1/annotation_packs/`
+  - 本轮生成 30 个任务，分成 6 个包，每包 5 条：
+    - `annotation_pack_001.md` 到 `annotation_pack_006.md`
+    - `annotation_pack_001.jsonl` 到 `annotation_pack_006.jsonl`
+- 新增离线标注导入入口：
+  - `tools/import_annotation_results.py`
+  - 只从 `data/analysis_bootstrap_v1/annotation_results/*.jsonl` 导入 AnalysisRecord。
+  - 导入后默认 `human_reviewed=false`、`critic_passed=false`、`bootstrap_usable_for_sft=false`。
+- 新增 AnalysisRecord critic：
+  - `tools/critic_analysis_records.py`
+  - 检查 selected_player 个性化、证据引用、好人/狼人建议差异、禁用 cause、无警长禁警徽词、隐藏信息泄露和模板句重复。
+- 新增人工审批入口：
+  - `tools/approve_analysis_records.py`
+  - 必须显式传入 `--approve-all-critic-passed`，只批准 critic 通过且 evidence grounded 的记录。
+- 收紧校验与导出：
+  - `tools/verify_analysis_records.py` 新增 critic 相关统计和更严格文本检查。
+  - `tools/export_sft_from_records.py` 新增 `--allow-approved-bootstrap`。
+  - 导出时优先读取 `analysis_records.approved.jsonl`。
+  - Bootstrap SFT 只接受 `human_reviewed=true && critic_passed=true && bootstrap_usable_for_sft=true`。
+- 应用模型模式预留：
+  - `wolflens/llm_client.py` 支持 `WOLFLENS_MODEL_MODE=bootstrap_v1_sft`。
+  - 默认 adapter 路径：`models/wolflens_bootstrap_v1_lora/`。
+  - adapter 不存在时继续回退 base / rule fallback。
+- 已运行：
+  - `python tools/build_annotation_packs.py --input data/analysis_bootstrap_v1/pending_annotation_tasks.jsonl --games-dir data/games_bootstrap_v1 --out data/analysis_bootstrap_v1/annotation_packs --pack-size 5`
+  - `python tools/verify_analysis_records.py --analysis-dir data/analysis_bootstrap_v1 --games-dir data/games_bootstrap_v1`
+  - `python tools/export_sft_from_records.py --games-dir data/games_bootstrap_v1 --analysis-dir data/analysis_bootstrap_v1 --out data/sft/exports/wolflens_sft_bootstrap_v1.jsonl --allow-approved-bootstrap`
+- 当前状态：
+  - AnalysisRecord：0
+  - human_reviewed：0
+  - critic_passed：0
+  - bootstrap_usable_for_sft：0
+  - SFT 导出被正确阻断，blocked 文件：`data/sft/exports/wolflens_sft_bootstrap_v1.jsonl.blocked.json`
+  - 未启动微调，未生成 adapter。
+
+## 2026-06-03 - Bootstrap v1 Trusted Source And Record Rebuild
+
+- 审计并废弃当前 simulated_v1 manual draft：
+  - `tools/audit_simulated_v1_analysis.py`
+  - `data/curation/simulated_v1_analysis_quality_audit.jsonl`
+  - 30/30 标记 `reject_for_sft=true`
+- 新增可信来源索引：
+  - `tools/collect_trusted_sources.py`
+  - `data/curation/trusted_data_sources_v1.jsonl`
+  - 10 条来源，其中 5 条可直接下载但本轮未下载；全部需要 license / 人工核验后才能进入数据。
+- 新增 bootstrap GameRecord：
+  - `tools/build_bootstrap_records.py`
+  - `data/games_bootstrap_v1/`
+  - `data/examples_bootstrap_v1/`
+  - 10 条，good=5，wolf=5。
+  - `source_truth_level=rule_simulated_full_game_with_real_speech_style`
+  - 发言重写为玩家功能型表达，不再使用 simulated_v1 的旧模板句。
+- 新增 teacher prompt 生成入口：
+  - `tools/generate_teacher_analysis.py`
+  - `data/analysis_bootstrap_v1/teacher_prompts.jsonl`
+  - `data/analysis_bootstrap_v1/pending_annotation_tasks.jsonl`
+  - 没有配置 teacher provider/model/API key，因此只生成 prompts 和 pending tasks。
+- Bootstrap AnalysisRecord 状态：
+  - 可训练 AnalysisRecord：0
+  - teacher_reviewed=true：0
+  - critic_passed=true：0
+  - bootstrap_usable_for_sft=true：0
+- Bootstrap SFT 导出已运行并被阻断：
+  - `data/sft/exports/wolflens_sft_bootstrap_v1.jsonl.blocked.json`
+  - 原因：eligible rows = 0，未达到 30。
+- Bootstrap 训练已运行并被阻断：
+  - `runs/wolflens_bootstrap_v1_sft/validation_status.json`
+  - 原因：`wolflens_sft_bootstrap_v1.jsonl` 不存在。
+  - `bitsandbytes=false`。
+- 新增 bootstrap 数据级应用测试：
+  - `tools/test_bootstrap_v1_app_outputs.py`
+  - `runs/wolflens_bootstrap_v1_sft/eval_report.json`
+  - 5 条测试通过，但没有运行 adapter 推理。
+- 验证：
+  - `verify_full_game_records.py` 通过；
+  - `verify_analysis_records.py` 通过，analysis_records=0；
+  - `pytest -q`：86 passed；
+  - `git diff --check`：通过，仅 LF/CRLF warning。
+
+## 2026-06-03 - S0 Rule-Simulated Closure Attempt
+
+- 采用新分级：A0/A1/S0/B/C。
+- 新增 S0 规则模拟完整局生成器：
+  - `tools/generate_rule_simulated_games.py`
+  - `data/games_simulated_v1/`
+  - `data/examples_simulated_v1/`
+- 生成 10 条 `source_truth_level=rule_simulated_full_game` 的 S0 GameRecord：
+  - 好人胜 5 条；
+  - 狼人胜 5 条；
+  - 覆盖 6人、9人、12人、白狼王守卫、屠城局。
+- 每条 S0 明确：
+  - `is_real_game=false`
+  - `is_rule_simulated=true`
+  - `simulation_policy`
+  - 不声称真实对局。
+- UI example 优先级更新为：
+  - `data/examples_simulated_v1/`
+  - `data/examples_gold_v1/`
+  - `data/examples_full_v2/`
+  - `data/examples_full/`
+  - `data/examples/`
+- 新增 AnalysisRecord 校验器：
+  - `tools/verify_analysis_records.py`
+- 新增 SFT 导出器：
+  - `tools/export_sft_from_records.py`
+  - 严格要求 `evidence_grounded=true`、`human_reviewed=true`、`usable_for_sft=true`。
+- 新增 S0 训练配置：
+  - `configs/sft_simulated_v1.json`
+- 新增 S0 数据级应用测试：
+  - `tools/test_simulated_v1_app_outputs.py`
+  - `runs/wolflens_simulated_v1_sft/eval_report.json`
+- 生成 AnalysisRecord 草稿：
+  - `data/analysis_simulated_v1/manual_draft_analysis.jsonl`
+  - 30 条。
+- 未调用 teacher API：
+  - 生成 `data/analysis_simulated_v1/teacher_prompts.jsonl`
+  - `teacher_generated=false`
+  - `human_reviewed=false`
+  - `usable_for_sft=false`
+- SFT 导出阻断：
+  - `data/sft/exports/wolflens_sft_simulated_v1.jsonl.blocked.json`
+  - 原因：eligible SFT rows = 0，未达到 30 条。
+- 训练阻断：
+  - `python tools/train_wolflens_sft.py --config configs/sft_simulated_v1.json` 因 SFT JSONL 不存在失败。
+  - 未生成 adapter，未训练。
+- 应用模型模式支持：
+  - `WOLFLENS_MODEL_MODE=base | sft_verified30 | simulated_v1_sft`
+  - `WOLFLENS_ADAPTER_PATH=models/wolflens_simulated_v1_lora/`
+  - adapter 不存在时回退 base。
+
+## 2026-06-03 - Gold Data Gate Review Blocked SFT
+
+- 继续停止微调、SFT 导出和 LoRA/QLoRA。
+- 新增 `tools/audit_gold_v1_records.py`，审计当前 `data/games_gold_v1/` 与 `data/examples_gold_v1/`。
+- 新增审计文件：
+  - `data/curation/gold_v1_human_review.jsonl`
+- 审计结果：
+  - A0=0
+  - A1=0
+  - B=20
+  - C=0
+- 结论：
+  - 当前 10 条 `games_gold_v1` 虽能通过结构校验，但来源仍是 `manual_test_case` 或泛索引启发的 `real_inspired_rewrite`，不是可追溯真实完整全量局。
+  - 当前 10 条 `examples_gold_v1` 是 public-only ExampleInput，只能用于 UI 输入测试，不能作为 gold_train。
+  - 没有满足 A0/A1 的 GameRecord，因此没有生成 AnalysisRecord、没有导出 SFT、没有运行训练。
+- `data/curation/real_full_game_sources.jsonl` 增补 `has_speech_summary` 字段；当前 13 条来源仍全部 `usable_for_gold=false`，只作为人工检索入口。
+- 当前阻断条件：
+  - 需要至少 10 条 A0/A1 GameRecord；
+  - 至少 5 条好人胜、5 条狼人胜；
+  - 每条需要真实完整来源或可人工验真的真实局势 + 合理补全；
+  - 当前数据只适合 UI 测试和 pipeline 流程校验。
+
+## 2026-06-03 - Gold GameRecord v1 Reset
+
+- 继续停止微调、LoRA/QLoRA 和 SFT 导出。
+- 新增 v2 人类可信度审计：
+  - `data/curation/full_v2_human_realism_audit.jsonl`
+  - 审计范围：`data/games_full_v2/*.json` 与 `data/examples_full_v2/*.json`
+  - 结果：A0=0、A1=0、B=0、C=20。
+- v2 降级原因：
+  - ExampleInput 只有 public_text，不能作为 gold GameRecord；
+  - v2 日间发言仍含重复模板句；
+  - `v2_full_004_9p_standard_wolf_win` 存在警徽流与自归票流程问题；
+  - `v2_full_007_12p_white_wolf_king_good_win` 存在白狼王“放逐后带人”规则口径问题。
+- 新增真实来源索引：
+  - `data/curation/real_full_game_sources.jsonl`
+  - 共 10 条来源方向，全部只作索引与人工核查入口，当前 `usable_for_gold=false`。
+  - 不复制长文、不下载视频、不绕过登录 / 验证码 / 反爬 / 付费墙。
+- 新增 gold 数据目录：
+  - `data/games_gold_v1/`
+  - `data/examples_gold_v1/`
+- 新增 `tools/build_gold_v1_records.py`：
+  - 从完整 GameRecord 正向生成 10 条 gold_v1 GameRecord；
+  - 再由 GameRecord 正向导出 public-only ExampleInput；
+  - 不从 ExampleInput 反推 gold。
+- gold_v1 覆盖：
+  - 6 人标准局好人胜 / 狼人胜；
+  - 9 人预女猎好人胜 / 狼人胜；
+  - 12 人标准局好人胜 / 狼人胜；
+  - 12 人白狼王守卫好人胜 / 狼人胜；
+  - 8 人屠城娱乐局好人胜；
+  - 10 人屠城娱乐局狼人胜。
+- gold_v1 胜负分布：好人胜 5 条，狼人胜 5 条。
+- 白狼王规则统一为：
+  - `can_take_on_self_explode=true`
+  - `can_take_when_exiled=false`
+  - public_text 中说明本局规则。
+- 新增 dormant teacher 标注配置：
+  - `configs/teacher_labeling.json`
+  - 默认 `enabled=false`
+  - 只允许生成 AnalysisRecord 草稿，不直接写 gold，不直接导 SFT。
+- `tools/verify_full_game_records.py` 强化：
+  - ExampleInput 不能通过 gold 校验；
+  - 检查 hidden identities、night_actions、seer_check、witch_action、guard_protect、hunter_state；
+  - 检查白狼王规则与事件一致；
+  - 重复模板发言命中直接失败；
+  - 默认优先校验 `games_gold_v1` / `examples_gold_v1`。
+- UI example 优先级更新为：
+  - `data/examples_gold_v1/`
+  - `data/examples_full_v2/`
+  - `data/examples_full/`
+  - `data/examples/`
+- 验证：`python tools/verify_full_game_records.py --games-dir data\games_gold_v1 --examples-dir data\examples_gold_v1 --require-balanced-winners` 通过，10 条均 `GameRecord`、`hidden_truth_complete=true`、`speech_causality_valid=true`、`win_condition_valid=true`。
+
+## 2026-06-03 - Full Game v2 Human-Realism Baseline
+
+- 暂停训练与 SFT 导出，继续只处理完整对局事实数据与网页公共样例。
+- 新增旧 `data/games_full/*.json` 人类可信度审计：
+  - `data/curation/full_game_human_audit.jsonl`
+  - 旧 5 条全部降为 `B`，不作为 A0/A1 gold 数据。
+  - 主要原因：隐藏夜间动作不完整或使用旧字段、缺少 `board_rule_notes`，manual test case 不能自动升级为 A0。
+- 新增 v2 完整局目录：
+  - `data/games_full_v2/`
+  - `data/examples_full_v2/`
+- 新增 `tools/build_full_game_v2_records.py`：
+  - 生成 10 条 `wolflens_full_game_v2` GameRecord；
+  - 生成 10 条 public-only ExampleInput；
+  - 保留旧 `games_full` 和 `examples_full` 不覆盖。
+- v2 覆盖：
+  - 6 人标准局好人胜 / 狼人胜；
+  - 9 人预女猎好人胜 / 狼人胜；
+  - 12 人标准局好人胜 / 狼人胜；
+  - 12 人白狼王守卫好人胜 / 狼人胜；
+  - 8 人屠城娱乐局好人胜；
+  - 10 人屠城娱乐局狼人胜。
+- v2 胜负分布：好人胜 5 条，狼人胜 5 条。
+- v2 每条补全：
+  - `board_rule_notes`
+  - 完整身份表
+  - `hidden_truth.night_actions`
+  - `seer_check`
+  - `guard_protect`
+  - `witch_action`
+  - `hunter_state`
+  - 白狼王规则 `white_wolf_king_rule`
+  - 完整阶段、发言、票型、出局 / 死亡 / 遗言、最终胜负。
+- `tools/verify_full_game_records.py` 增强：
+  - 支持 `--games-dir` / `--examples-dir`；
+  - 默认优先校验 `games_full_v2` / `examples_full_v2`；
+  - 新增隐藏身份完整性、夜间关键动作覆盖、白狼王规则、胜负条件、重复模板发言、好人/狼人胜局数量平衡检查。
+- UI 输入样例优先级更新为：
+  - `data/examples_full_v2/`
+  - `data/examples_full/`
+  - `data/examples/`
+- 验证：`python tools/verify_full_game_records.py --games-dir data\games_full_v2 --examples-dir data\examples_full_v2 --require-balanced-winners` 通过，10 条均 `hidden_truth_complete=true`、`speech_order_valid=true`、`speech_causality_valid=true`、`win_condition_valid=true`。
+
+## 2026-06-03 - Full Game Speech Causality Fix
+
+- 修复 `data/games_full/*.json` 中白天发言“前文引用后文”的严重逻辑问题。
+- `full_001_6p_standard_good_win` 的 D1 保持顺序 `P3,P4,P5,P6,P1,P2`，但重写为逐步公开：
+  - P3 只基于平安夜发言；
+  - P4 首个跳预言家给 P2 金水；
+  - P5/P6 只回应 P4；
+  - P1 后置位对跳并查杀 P4；
+  - P2 最后回应接金水和 P1/P4 对跳。
+- 有警长样本在 D1 `public_events` 显式记录警上起跳、对跳、警徽流和警长归属，使警下发言有合法公开依据。
+- `tools/verify_full_game_records.py` 新增 `speech_causality_check`：
+  - 抓取“对跳 / 两边预言家 / 双预”等是否已有公开起跳依据；
+  - 抓取 `P? 跳预言家 / 查杀 / 发金水` 是否已由本人或此前公开发言出现；
+  - 抓取投票前普通发言引用当前投票、出局、遗言等后置信息；
+  - 抓取白天发言泄露狼刀、守护、女巫动作、真实身份等隐藏信息；
+  - 输出包含 `game_id`、`phase_id`、`actor`、`issue`、`text`、`known_before_speech`。
+- 重新生成 `data/examples_full/*.json`，公共输入文本同步修正。
+- 验证：`python tools/verify_full_game_records.py` 通过；5 条 full games 均 `speech_causality_valid=true`、`speech_order_valid=true`、`reached_game_end=true`；`pytest -q` 为 `86 passed, 3 warnings`；`python tools/verify_data_architecture.py` 通过；`git diff --check` 通过，仅 Windows LF/CRLF 提示。
+
+## 2026-06-03 - Full GameRecord Standard And Speech Order Validation
+
+- 旧 `data/games/` 5 条局标记为 `dataset_status=partial_legacy`、`completeness_grade=B`，保留但不作为完整局基准。
+- `GameRecord` schema 扩展完整局字段：
+  - `source_url`、`source_title`、`source_platform`、`source_completeness`
+  - `copyright_note`
+  - `hidden_truth.full_result`
+  - `phases[*].phase_type`
+  - `alive_players_before` / `alive_players_after`
+  - `speech_order_rule`、`speech_start_player`、`speech_direction`、`sheriff_last_speech`
+  - `speeches`、`votes`、`public_deaths`、`exile`、`last_words`
+  - `game_result`
+- 新增完整局目录：
+  - `data/games_full/`
+  - `data/examples_full/`
+- 新增 `tools/build_full_game_seed_records.py`，生成 5 条完整全局 GameRecord 和对应 public-only ExampleInput。
+- 新增 `tools/verify_full_game_records.py`，检查：
+  - 每局到 `game_end`
+  - 无警长平安夜 / 夜死后的发言起点与顺时针顺序
+  - 有警长时 `sheriff_last_speech=true` 且警长最后发言
+  - 死人不再发言或投票
+  - 每个白天存活玩家均有发言
+  - 每轮投票覆盖当时存活玩家
+  - 白天放逐、夜死、白狼王带走等 `death_type`
+  - 最终胜负与 `win_condition` / 隐藏身份一致
+  - public_text 不泄露隐藏信息
+  - simulated speech 比例不超过 40%
+- 新增 5 条完整局：
+  - `full_001_6p_standard_good_win`
+  - `full_002_9p_sheriff_good_win`
+  - `full_003_12p_standard_good_win`
+  - `full_004_12p_white_wolf_king_good_win`
+  - `full_005_8p_kill_all_good_win`
+- `wolflens/example_inputs.py` 现在优先读取 `data/examples_full/`；只有 full examples 不存在时才 fallback 到 `data/examples/`。
+- 本轮不导出 SFT，不训练模型。
+- 验证：`python tools/verify_full_game_records.py` 通过，5 条均 `reached_game_end=true`、`speech_order_valid=true`、`simulated_speech_ratio=0.0`；`pytest -q` 为 `86 passed, 3 warnings`；`python tools/curate_werewolf_data.py --self-test` 通过；`git diff --check` 通过，仅 Windows LF/CRLF 提示。
+
+## 2026-06-03 - Data Architecture Stop-Loss
+
+- 暂停继续微调和扩写 SFT；不再生成剩余 70 条数据。
+- 明确四类数据目录：
+  - `data/games/`：`GameRecord`，保存对局事实与隐藏真相。
+  - `data/analysis/`：`AnalysisRecord`，保存人工或 teacher model 复盘分析。
+  - `data/sft/exports/`：`SFTExport`，只保存由 GameRecord + AnalysisRecord 导出的训练 JSONL。
+  - `data/examples/`：`ExampleInput`，只保存网页输入样例的公共文本。
+- 新增 `wolflens/data_records.py`，定义 `GameRecord`、`AnalysisRecord`、`ExampleInput`、`SFTExport`。
+- 新增 `wolflens/example_inputs.py`，Streamlit 输入样例只读取 `data/examples/*.json` / `*.jsonl`。
+- `wolflens/sft_examples.py` 改为兼容薄壳；SFT 文件不再作为 UI 输入样例来源。
+- `verified30_v3` 保留但降级为 `legacy_sft_experiment`，标记文件为 `data/sft/legacy_sft_experiment.json`。
+- `configs/sft_verified30.json` 新增 `training_enabled=false` 和 `dataset_status=legacy_sft_experiment`。
+- `tools/train_wolflens_sft.py --train` 默认不会启动训练；需显式开启配置并传 `--force-train`。
+- 新增 5 条高质量 `GameRecord`：
+  - `data/games/game_001_6p_day_exile.json`
+  - `data/games/game_002_9p_sheriff_vote.json`
+  - `data/games/game_003_12p_standard_counterclaim.json`
+  - `data/games/game_004_12p_white_wolf_king.json`
+  - `data/games/game_005_8p_kill_all_no_sheriff.json`
+- 由 GameRecord 生成 5 条 public-only 网页样例：
+  - `data/examples/game_001_6p_day_exile.json`
+  - `data/examples/game_002_9p_sheriff_vote.json`
+  - `data/examples/game_003_12p_standard_counterclaim.json`
+  - `data/examples/game_004_12p_white_wolf_king.json`
+  - `data/examples/game_005_8p_kill_all_no_sheriff.json`
+- 新增 `tools/verify_data_architecture.py`，检查 public_text 隐藏信息泄露、发言覆盖率、票型覆盖、死亡一致性、人数一致性，以及 UI examples 不含 assistant answer 或 hidden truth。
+- 验证：`python tools/verify_data_architecture.py` 通过；`python tools/train_wolflens_sft.py` 仅校验不训练；`pytest -q` 为 `85 passed, 3 warnings`；`python tools/curate_werewolf_data.py --self-test` 通过；`git diff --check` 通过，仅有 Windows LF/CRLF 提示。
+
+## 2026-06-04 - Bootstrap v2 Pre-Annotation Gate
+
+- 暂停微调、暂停 SFT 导出、暂停 AnalysisRecord 自动生成，只做训练前数据源与人工标注包准备。
+- 更新 `tools/collect_trusted_sources.py`，保留 v1 来源索引，同时新增 `data/curation/trusted_data_sources_v2.jsonl`。
+  - v2 来源索引共 18 条，其中 6 条可作为 A1 人工结构化改写入口。
+  - 所有 B站、知乎、贴吧、豆瓣等平台内容只记录 URL、标题、完整性字段和版权备注，不复制正文。
+- 新增 `tools/build_bootstrap_v2_records.py`。
+  - 从已通过结构校验的 bootstrap_v1 GameRecord 生成 `data/games_bootstrap_v2/` 与 `data/examples_bootstrap_v2/`。
+  - 共 10 条 S0 规则模拟完整局，5 条好人胜、5 条狼人胜。
+  - 所有记录继续明确 `source_truth_level=rule_simulated_full_game`、`is_real_game=false`、`is_rule_simulated=true`，不冒充真实 A0/A1 gold。
+- 新增 `tools/audit_game_human_realism.py` 与 `data/curation/bootstrap_v2_game_realism_audit.jsonl`。
+  - 10/10 条通过 annotation 可用门禁，均为 `S0_high`。
+  - 审计覆盖 speech_natural、speech_non_template、phase_logic_valid、vote_logic_valid、win_condition_valid、hidden_truth_complete、public_hidden_separated。
+- 更新 `tools/build_annotation_packs.py`。
+  - 保留旧 `--input` 模式。
+  - 新增从 `--games-dir` 直接生成任务的模式，支持 `--start-index` 和 `--num-packs`。
+  - 生成 `data/analysis_bootstrap_v2/annotation_packs/annotation_pack_007` 至 `annotation_pack_012`，共 30 个待人工标注任务。
+  - selected_player 覆盖 P1、P2、P3、P4、P5、P6、P7、P8、P9、P12，不再集中在 P1/P2/P3。
+- 未生成 `AnalysisRecord`，未导出 SFT，未启动 LoRA/QLoRA。
+
+## 2026-06-04 - Bootstrap v2 Annotation Import And Smoke Training
+
+- 导入用户完成的 `annotation_pack_007_result.jsonl` 到 `annotation_pack_012_result.jsonl`。
+- `tools/import_annotation_results.py` 增加 v2 自动目录推断：当输入为 `analysis_bootstrap_v2` 时默认读取 `data/games_bootstrap_v2`。
+- v2 AnalysisRecord 导入结果：30 条。
+- v2 critic 结果：30/30 通过。
+- v2 approve 结果：30 条 approved，0 blocked。
+- 新增 `tools/export_bootstrap_v2_sft.py`：
+  - 合并 v1 approved 30 条 + v2 approved 30 条。
+  - 导出 `data/sft/exports/wolflens_sft_bootstrap_v2.jsonl` 与 pretty JSON，共 60 条。
+  - 保留 `bootstrap_version=bootstrap_v1/bootstrap_v2`、`source_truth_level`、`manual_labeled`、`chatgpt_web_labeled`、`human_reviewed`、`critic_passed`、`bootstrap_usable_for_sft`。
+  - 按 `game_id` 分组生成 train/eval：48 train / 12 eval。
+- `tools/validate_bootstrap_sft.py` 支持 `--input`，并对 bootstrap_v2 检查 60 条、bootstrap_version、板子与胜负覆盖。
+- 新增 `configs/sft_bootstrap_v2_smoke.json`。
+- `wolflens/llm_client.py` 支持 `WOLFLENS_MODEL_MODE=bootstrap_v2_sft`，默认 adapter 为 `models/wolflens_bootstrap_v2_lora`。
+- 实际训练已完成：
+  - 1.5B 因 Hugging Face 网络不可达且本地无缓存失败。
+  - fallback 到 `Qwen/Qwen2.5-0.5B-Instruct` 成功。
+  - adapter 输出：`models/wolflens_bootstrap_v2_lora/`。
+  - final_train_loss=`1.9786718156602647`。
+  - final_eval_loss=`1.4907063245773315`。
+- inference smoke 已运行，但 base 与 adapter 均为 `0/3` 通过；自由生成仍不稳定，不能作为产品默认模型。
+- 三份 app/data readiness 报告通过：
+  - `runs/wolflens_bootstrap_v2_sft/eval_report_base.json`
+  - `runs/wolflens_bootstrap_v2_sft/eval_report_v1.json`
+  - `runs/wolflens_bootstrap_v2_sft/eval_report_v2.json`
+- 新增 `runs/wolflens_bootstrap_v2_sft/eval_compare_report.md`，结论是不建议直接上线 v2 adapter。
+
+## 2026-06-03 - verified30_v3 Deep Search Quality Rebuild
+
+- 停止继续使用 verified30_v2 的模板补句样本；v2 文件保留为历史产物，但不再作为输入样例自动 fallback。
+- 新增 `tools/build_verified30_v3.py`，用于审计 verified30 / verified30_v2、写入 deep search 来源索引、生成 v3 case notes 与 SFT JSONL。
+- 新增 `data/curation/verified30_quality_audit.jsonl`：
+  - 原 verified30：30 条降为 `C / reject`，主因是 `not_real_game_record`。
+  - verified30_v2：30 条降为 `C / reject`，其中 28 条命中 `template_speech` / `repeated_speech`。
+- 新增 deep search 文件：
+  - `data/curation/sources_deep_search.jsonl`
+  - `data/curation/raw_texts_deep_search.jsonl`
+  - `data/curation/assessed_texts_deep_search.jsonl`
+- 本轮记录 20 条公开来源索引：豆瓣 6 条、B站专栏 3 条、知乎 2 条、贴吧 1 条、狼人杀规则站 7 条、论文/数据集 1 条。
+- 规则/术语/论文来源只做校验或研究参考，不进入 SFT。
+- 新增 v3 审核集：
+  - `data/curation/case_notes_verified30_v3.jsonl`
+  - `data/sft/wolflens_sft_candidates_verified30_v3.jsonl`
+  - `data/sft/wolflens_sft_candidates_verified30_v3.pretty.json`
+- v3 共 30 条样本：A 级 `reasoning_verification` 20 条，B 级 `style_alignment` 10 条，C 级 0 条进入最终 SFT。
+- v3 覆盖 6 人、9 人、12 人标准局、12 人白狼王守卫、狼美人骑士、石像鬼守墓人、熊局、野孩子、联合狩猎和面杀风格样本。
+- 12 人 A 级样本全部写清 12 个玩家身份；隐藏身份和夜间动作仍只放在 `hidden_truth_for_dataset_construction`。
+- 新增质量检测：模板发言重复、selected_player 证据引用、12 人身份完整、隐藏信息泄露、无警长禁用警徽相关话术、assistant JSON 同构与禁用 `cause`。
+- 验证：`pytest -q` 为 `82 passed, 3 warnings`；`python tools/curate_werewolf_data.py --self-test` 通过；`git diff --check` 通过，仅有 Windows LF/CRLF 提示。
+
+## v0.x.x - Data Curation Pipeline
+
+- 新增 `tools/curate_werewolf_data.py`。
+- 新增 `data/curation/` 数据目录。
+- 支持 source 索引、本地文本导入、保守单 URL 抓取、规则质量评估、case note 草稿和 SFT 空壳生成。
+- 明确公共文本与 `hidden_truth_for_dataset_construction` 分离。
+- 明确 6 人标准板、屠边、遗言和发言顺序需要人工复核。
+- 暂不处理视频自动转写，仅支持人工导入字幕或笔记。
+- 不直接复制版权长文作为训练样本，只做来源记录和人工改写骨架。
+
+## 2026-06-02 - Small Multi-Source Curation Batch
+
+- 写入 12 条公开来源索引和 8 条短材料记录。
+- 生成 4 条 reconstruction candidates、4 条人工核查 case notes 和 4 条模板同构 SFT 候选。
+- 覆盖 6 人标准板、9 人预女猎板、12 人预女猎守板、12 人白狼王守卫板。
+- `case-to-sft` 支持使用人工填写的 `assistant_answer`，同时生成训练用 JSONL 和核查用 pretty JSON。
+- 导出前检查 `public_game_text` 中的明显隐藏信息模式；隐藏真相仅写入 `hidden_truth_for_dataset_construction`。
+- JSONL 读取兼容 Windows UTF-8 BOM，便于人工整理数据文件。
+
+## 2026-06-02 - Generic Rules And 30-Sample Review Batch
+
+- `GameConfig` 新增通用前置规则：
+  - `win_condition`: `kill_side` / `kill_all`
+  - `has_sheriff`: `true` / `false`
+- 输入页新增“胜利规则：屠边 / 屠城”和“警长环节：有警长 / 无警长”两组横向选项。
+- parser、pipeline、evidence、策略生成、报告和本地表达层均可读取通用规则。
+- 无警长配置会禁用上警、警下、警徽流、警徽归属和警长归票话术。
+- 屠边建议关注神职边、平民边与单边暴露；屠城建议关注总人数、剩余轮次、抗推和刀口节奏。
+- 展示层将旧式 `P1 线 vs P4 线` 改写为 `认 P1 的人 vs 认 P4 的人`，减少工程化表达。
+- SFT user prompt 和 meta 新增独立 `win_condition`、`has_sheriff` 字段；`board_config` 继续保留自然语言描述。
+- 保持 `data/sft/wolflens_sft_blank_template.jsonl` 只读；candidates 采用“blank template 基础结构 + 两个必需 meta 扩展字段”校验。
+- 新增 `tools/seed_werewolf_review_batch.py`，可复现写入 15 条原创公共局势 case notes，并展开成 30 条不同玩家视角 SFT 候选。
+- 当前累计：22 条来源、15 条 raw、15 条 reconstruction candidates、15 条 case notes、30 条 SFT 候选。
+- 当前停在 30 条人工审核批次；确认后再扩写剩余 70 条。
+
+## 2026-06-02 - verified30 Reasoning Review Set
+
+- 审查原始 30 条候选：`A=12`、`B=18`、`C=0`。身份不完整的 12 人和娱乐板样本降为 B，仅保留风格训练用途。
+- 新增 `truth_completeness`、`verification_ready`、`dataset_use` 三个 SFT meta 字段。
+- 新增 `tools/verify_werewolf_review_batch.py`，可复现生成审查表、来源短备注、完整隐藏真相 case notes 与 verified30。
+- 新增 8 条公开复盘与结构参考来源索引；累计来源 `30` 条、raw `23` 条、assessed `23` 条、reconstruction candidates `15` 条。
+- 生成 `data/curation/sft_candidate_audit.jsonl` 和 `data/curation/case_notes_verified30.jsonl`。
+- 生成 `data/sft/wolflens_sft_candidates_verified30.jsonl` 与 pretty JSON；共 `30` 条，全部为 A 级推理验证样本。
+- verified30 中有 `12` 条 12 人 A 级样本，均写清全部 12 个玩家身份；隐藏身份、狼刀、守护与药物信息只保存在构造字段。
+- 原始 30 条与 blank template 均未覆盖。下一步等待人工审核 verified30，再扩写剩余 70 条。
+
+## 2026-06-02 - verified30 LoRA Trial And App Preview
+
+- 新增 `tools/train_wolflens_sft.py` 与 `configs/sft_verified30.json`，对 verified30 执行训练前校验和保守 FP16 LoRA 试跑。
+- 使用 `Qwen/Qwen2.5-0.5B-Instruct` 实际训练 1 epoch、LoRA rank 8；adapter 输出到 `models/wolflens_sft_verified30_lora/`，不覆盖基座。
+- 训练状态保存到 `runs/sft_verified30/train_status.json`，仅校验记录保存到 `validation_status.json`；最终 train loss 约 `3.2441`。
+- 新增 `tools/test_sft_model_outputs.py`，固定抽查 5 条并写入 `runs/sft_verified30/eval_report.json`。
+- 当前 adapter 可本地加载并返回 JSON，但 `0/5` 抽查输出完整通过 WolfLens 四块 schema；因此只作为链路试跑产物，不能覆盖稳定 pipeline。
+- `LLMClient` 新增 `WOLFLENS_MODEL_MODE=base | sft_verified30` 与 `WOLFLENS_MODEL_ADAPTER_PATH`。本地 adapter 缺失或预览 schema 不合格时自动回退稳定输出。
+- 输入页两个示例入口改为数据集驱动轮换。优先读取 verified30 pretty JSON，按公共对局去重后动态轮换 `15` 局，不硬编码数量。
+- 样例会同步板子、规则、玩家和 selected player；游标保存在 session state 与 `data/curation/example_cursor.json`，刷新后尽量延续。
+- 原始 30 条、verified30 与 blank template 均未覆盖。下一步仍是人工审核，不扩写剩余 70 条。

@@ -1,25 +1,33 @@
 from __future__ import annotations
 
-from .schema import CandidateStrategy, GameState, RoutingDecision
+from .schema import CandidateStrategy, GameConfig, GameState, RoutingDecision
 
 
 class CandidateStrategyGenerator:
     """Generate situation-aware candidate next moves without requiring LLM calls."""
 
-    def generate(self, route: RoutingDecision, state: GameState, focus_player: str | None = None) -> list[CandidateStrategy]:
+    def generate(
+        self,
+        route: RoutingDecision,
+        state: GameState,
+        focus_player: str | None = None,
+        config: GameConfig | None = None,
+    ) -> list[CandidateStrategy]:
         situation = route.situation_type
         focus = focus_player or (state.alive_players[0] if state.alive_players else "你")
         method = getattr(self, f"_for_{situation}", self._for_generic_review)
-        return method(focus, state)
+        return method(focus, state, config)
 
-    def _for_claim_conflict(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_claim_conflict(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
+        sheriff_detail = "验人链、警徽流和出局后的收益解释" if config and config.has_sheriff else "验人链、后续验人顺序和出局后的收益解释"
+        sheriff_script = "验人逻辑、警徽流和今晚倒牌后的解释" if config and config.has_sheriff else "验人逻辑、后续验人顺序和今晚倒牌后的解释"
         return [
             CandidateStrategy(
-                action="要求双方预言家给出验人链、警徽流和出局后的收益解释",
+                action=f"要求双方预言家给出{sheriff_detail}",
                 intended_goal="把对跳从情绪站边拉回可验证信息",
                 benefit="减少被强势发言带节奏的概率",
                 risk="发言太抽象会被认为划水",
-                speech_template="我先不站死边，请两边分别给出验人逻辑、警徽流和今晚倒牌后的解释。",
+                speech_template=f"我先不站死边，请两边分别给出{sheriff_script}。",
                 suitable_when="双预言家或身份对跳刚形成",
                 not_suitable_when="已经临近必须归票且信息充分",
                 target_players=list(state.claims.keys()),
@@ -35,7 +43,8 @@ class CandidateStrategyGenerator:
             ),
         ]
 
-    def _for_checked_player_defense(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_checked_player_defense(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
+        follow_up = "明天警徽流怎么留" if config and config.has_sheriff else "下一轮准备验谁"
         return [
             CandidateStrategy(
                 action="让被查杀牌按时间线表水",
@@ -51,13 +60,13 @@ class CandidateStrategyGenerator:
                 intended_goal="检查查杀方是否有稳定预言家视角",
                 benefit="可以识别悍跳预言家的临场编造",
                 risk="容易被误解为强保被查杀牌",
-                speech_template="我不是保人，我要听查杀方为什么验这里，以及明天警徽流怎么留。",
+                speech_template=f"我不是保人，我要听查杀方为什么验这里，以及{follow_up}。",
                 suitable_when="查杀方理由不足",
                 not_suitable_when="查杀方已有强证据链",
             ),
         ]
 
-    def _for_vote_pressure(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_vote_pressure(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="要求每个投票推动者给出独立理由",
@@ -79,7 +88,7 @@ class CandidateStrategyGenerator:
             ),
         ]
 
-    def _for_witch_decision(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_witch_decision(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="把夜死和女巫用药拆开讨论",
@@ -92,7 +101,7 @@ class CandidateStrategyGenerator:
             )
         ]
 
-    def _for_night_death_seer(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_night_death_seer(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="复查前一天强推预言家的人",
@@ -105,7 +114,7 @@ class CandidateStrategyGenerator:
             )
         ]
 
-    def _for_self_defense(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_self_defense(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="用三段式表水：事实、动机、可验证承诺",
@@ -119,7 +128,7 @@ class CandidateStrategyGenerator:
             )
         ]
 
-    def _for_team_relation(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_team_relation(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="把互保互踩拆成收益关系",
@@ -132,7 +141,7 @@ class CandidateStrategyGenerator:
             )
         ]
 
-    def _for_endgame(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_endgame(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="只讨论可改变投票的证据",
@@ -145,7 +154,7 @@ class CandidateStrategyGenerator:
             )
         ]
 
-    def _for_speech_review(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_speech_review(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="把发言拆成身份声明、攻击目标和证据来源",
@@ -158,7 +167,7 @@ class CandidateStrategyGenerator:
             )
         ]
 
-    def _for_generic_review(self, focus: str, state: GameState) -> list[CandidateStrategy]:
+    def _for_generic_review(self, focus: str, state: GameState, config: GameConfig | None = None) -> list[CandidateStrategy]:
         return [
             CandidateStrategy(
                 action="先补齐关键缺口，再给倾向结论",

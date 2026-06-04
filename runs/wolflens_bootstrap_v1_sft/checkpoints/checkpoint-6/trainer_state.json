@@ -1,0 +1,92 @@
+{
+  "best_global_step": null,
+  "best_metric": null,
+  "best_model_checkpoint": null,
+  "epoch": 2.0,
+  "eval_steps": 500,
+  "global_step": 6,
+  "is_hyper_param_search": false,
+  "is_local_process_zero": true,
+  "is_world_process_zero": true,
+  "log_history": [
+    {
+      "epoch": 0.3333333333333333,
+      "grad_norm": 1.494960069656372,
+      "learning_rate": 0.0,
+      "loss": 2.5865,
+      "step": 1
+    },
+    {
+      "epoch": 0.6666666666666666,
+      "grad_norm": 1.2156211137771606,
+      "learning_rate": 0.0002,
+      "loss": 2.3897,
+      "step": 2
+    },
+    {
+      "epoch": 1.0,
+      "grad_norm": 1.1031115055084229,
+      "learning_rate": 0.000175,
+      "loss": 2.3177,
+      "step": 3
+    },
+    {
+      "epoch": 1.0,
+      "eval_loss": 2.3666281700134277,
+      "eval_runtime": 2.9559,
+      "eval_samples_per_second": 2.03,
+      "eval_steps_per_second": 2.03,
+      "step": 3
+    },
+    {
+      "epoch": 1.3333333333333333,
+      "grad_norm": 0.8889866471290588,
+      "learning_rate": 0.00015000000000000001,
+      "loss": 2.2596,
+      "step": 4
+    },
+    {
+      "epoch": 1.6666666666666665,
+      "grad_norm": 0.9283932447433472,
+      "learning_rate": 0.000125,
+      "loss": 2.1707,
+      "step": 5
+    },
+    {
+      "epoch": 2.0,
+      "grad_norm": 0.8540358543395996,
+      "learning_rate": 0.0001,
+      "loss": 2.1026,
+      "step": 6
+    },
+    {
+      "epoch": 2.0,
+      "eval_loss": 2.219158172607422,
+      "eval_runtime": 2.9954,
+      "eval_samples_per_second": 2.003,
+      "eval_steps_per_second": 2.003,
+      "step": 6
+    }
+  ],
+  "logging_steps": 1,
+  "max_steps": 9,
+  "num_input_tokens_seen": 0,
+  "num_train_epochs": 3,
+  "save_steps": 500,
+  "stateful_callbacks": {
+    "TrainerControl": {
+      "args": {
+        "should_epoch_stop": false,
+        "should_evaluate": false,
+        "should_log": false,
+        "should_save": true,
+        "should_training_stop": false
+      },
+      "attributes": {}
+    }
+  },
+  "total_flos": 207522396135936.0,
+  "train_batch_size": 1,
+  "trial_name": null,
+  "trial_params": null
+}

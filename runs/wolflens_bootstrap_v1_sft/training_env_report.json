@@ -1,0 +1,47 @@
+{
+  "status": "ready",
+  "python_version": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "config_path": "D:\\Github\\wolflens\\configs\\sft_bootstrap_v1_smoke.json",
+  "training_enabled": true,
+  "train_file": {
+    "path": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_bootstrap_v1_train.jsonl",
+    "exists": true
+  },
+  "eval_file": {
+    "path": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_bootstrap_v1_eval.jsonl",
+    "exists": true
+  },
+  "base_model": {
+    "value": "Qwen/Qwen2.5-1.5B-Instruct",
+    "status": "hub_model_id",
+    "ready": true,
+    "note": "Model id is not a local path. Training may download or use cache depending on the transformers environment."
+  },
+  "torch": {
+    "available": true,
+    "version": "2.5.1+cu121",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_gb": 8.0
+      }
+    ]
+  },
+  "packages": {
+    "transformers": true,
+    "datasets": true,
+    "peft": true,
+    "trl": true,
+    "accelerate": true,
+    "bitsandbytes": false
+  },
+  "needs_bitsandbytes": false,
+  "output_dir": "D:\\Github\\wolflens\\models\\wolflens_bootstrap_v1_lora",
+  "run_dir": "D:\\Github\\wolflens\\runs\\wolflens_bootstrap_v1_sft",
+  "issues": [],
+  "windows_bitsandbytes_note": "Windows detected and bitsandbytes is unavailable. Prefer WSL2/Linux CUDA or a cloud GPU for QLoRA."
+}

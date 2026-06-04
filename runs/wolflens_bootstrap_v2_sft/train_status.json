@@ -1,0 +1,78 @@
+{
+  "run_name": "wolflens_bootstrap_v2_sft_smoke",
+  "started_at": "2026-06-04T06:08:08.490843Z",
+  "requested_action": "train",
+  "config_path": "configs\\sft_bootstrap_v2_smoke.json",
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_bootstrap_v2_train.jsonl",
+  "eval_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_bootstrap_v2_eval.jsonl",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_bootstrap_v2_lora",
+  "base_model_used": "Qwen/Qwen2.5-0.5B-Instruct",
+  "train_samples": 48,
+  "eval_samples": 12,
+  "epochs": 3,
+  "final_train_loss": 1.9786718156602647,
+  "final_eval_loss": 1.4907063245773315,
+  "error": null,
+  "dependencies": {
+    "torch": true,
+    "transformers": true,
+    "datasets": true,
+    "peft": true,
+    "accelerate": true,
+    "bitsandbytes": false
+  },
+  "validated_rows": 48,
+  "validated_eval_rows": 12,
+  "verification_ready_rows": 48,
+  "attempts": [
+    {
+      "attempt": 1,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 2048,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 2,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 1536,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 3,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 1024,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 4,
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "max_seq_length": 2048,
+      "status": "trained"
+    }
+  ],
+  "status": "fallback_trained",
+  "completed_at": "2026-06-04T06:17:46.883722Z",
+  "max_seq_length_used": 2048,
+  "train_metrics": {
+    "train_runtime": 300.7033,
+    "train_samples_per_second": 0.479,
+    "train_steps_per_second": 0.06,
+    "total_flos": 632518768336896.0,
+    "train_loss": 1.9786718156602647,
+    "epoch": 3.0
+  },
+  "eval_metrics": {
+    "eval_loss": 1.4907063245773315,
+    "eval_runtime": 6.241,
+    "eval_samples_per_second": 1.923,
+    "eval_steps_per_second": 1.923,
+    "epoch": 3.0
+  }
+}

@@ -45,7 +45,7 @@ class ReportWriterAgent:
     ) -> tuple[CompactReport, DetailedReport]:
         evidence_store = evidence_store or {card.evidence_id: card for card in evidence_cards}
         compact = self._compact_report(
-            language, state, missing, assumptions, speech, beliefs, good_advice, wolf_analysis, counterfactuals, evidence_cards, evidence_store, parse_confidence
+            language, config, state, missing, assumptions, speech, beliefs, good_advice, wolf_analysis, counterfactuals, evidence_cards, evidence_store, parse_confidence
         )
         detailed = self._detailed_report(
             language, events, missing, assumptions, speech, beliefs, good_advice, wolf_analysis, counterfactuals, evidence_cards
@@ -55,6 +55,7 @@ class ReportWriterAgent:
     def _compact_report(
         self,
         language: Language,
+        config: GameConfig,
         state: GameState,
         missing: MissingInfoReport,
         assumptions: AssumptionSet,
@@ -88,9 +89,9 @@ class ReportWriterAgent:
                 language="en",
                 headline=f"{main_conflict.capitalize()} is the main thread.",
                 key_takeaways=takeaways,
-                player_risk_cards=self._risk_cards(beliefs, state, "en", evidence_store),
+                player_risk_cards=self._risk_cards(beliefs, state, "en", evidence_store, config),
                 top_evidence=self._top_evidence(evidence_cards, speech, "en"),
-                next_actions=self._compact_actions(good_advice, wolf_analysis, "en", top_player),
+                next_actions=self._compact_actions(good_advice, wolf_analysis, "en", top_player, config),
                 confidence_note="This report summarizes evidence and assumptions; it does not expose model hidden reasoning.",
                 section_titles=titles,
             )
@@ -115,9 +116,9 @@ class ReportWriterAgent:
             language="zh",
             headline=f"{main_conflict} 是当前复盘主线。",
             key_takeaways=takeaways,
-            player_risk_cards=self._risk_cards(beliefs, state, "zh", evidence_store),
+            player_risk_cards=self._risk_cards(beliefs, state, "zh", evidence_store, config),
             top_evidence=self._top_evidence(evidence_cards, speech, "zh"),
-            next_actions=self._compact_actions(good_advice, wolf_analysis, "zh", top_player),
+            next_actions=self._compact_actions(good_advice, wolf_analysis, "zh", top_player, config),
             confidence_note="本报告展示结构化证据和分析假设，不展示模型隐藏思维链。",
             section_titles=titles,
         )
@@ -185,6 +186,7 @@ class ReportWriterAgent:
             f"本局识别到 {len(config.players)} 名玩家：{self._join(config.players, 'zh')}。",
             f"当前存活玩家：{self._join(state.alive_players, 'zh') or '暂无'}；当前死亡玩家：{self._join(state.dead_players, 'zh') or '暂无'}。",
             f"当前主要冲突：{main_conflict}",
+            f"前置规则：{'屠边' if config.win_condition == 'kill_side' else '屠城'}；{'有警长' if config.has_sheriff else '无警长'}。",
             f"当前分析可信度：{self._confidence_label(parse_confidence, 'zh')}。以下结论基于当前可见信息，缺失信息可能影响判断。",
         ]
         completeness = self._missing_lines_zh(missing)
@@ -233,6 +235,7 @@ class ReportWriterAgent:
             f"The log identifies {len(config.players)} players: {self._join(config.players, 'en')}.",
             f"Alive players: {self._join(state.alive_players, 'en') or 'none'}. Dead players: {self._join(state.dead_players, 'en') or 'none'}.",
             f"Main conflict: {main_conflict}",
+            f"Rules: {'kill-side' if config.win_condition == 'kill_side' else 'kill-all'}; {'sheriff enabled' if config.has_sheriff else 'no sheriff'}.",
             f"Current analysis confidence: {self._confidence_label(parse_confidence, 'en')}. These conclusions are based on visible information, and missing details may affect them.",
         ]
         next_steps = {
@@ -300,6 +303,7 @@ class ReportWriterAgent:
         state: GameState,
         language: Language,
         evidence_store: dict[str, EvidenceCard] | None = None,
+        config: GameConfig | None = None,
     ) -> list[dict[str, str]]:
         rows: list[dict[str, str]] = []
         evidence_store = evidence_store or {}
@@ -307,15 +311,15 @@ class ReportWriterAgent:
         for belief in ordered:
             evidence_ids = [e.evidence_id for e in belief.evidence[:3]]
             labels = [evidence_store[eid].short_label for eid in evidence_ids if eid in evidence_store]
-            reason = self._risk_reason(belief.player_id, labels, language)
-            ask = self._risk_question(belief.player_id, labels, language)
+            reason = self._risk_reason(belief.player_id, labels, language, config)
+            ask = self._risk_question(belief.player_id, labels, language, config)
             if language == "zh":
                 rows.append(
                     {
                         "玩家": belief.player_id,
                         "状态": self._status(belief.player_id, state, language),
                         "风险等级": self._risk_level(belief.suspicion_score, language),
-                        "主要原因": reason,
+                        "主要分析": reason,
                         "建议追问": ask,
                         "evidence_ids": evidence_ids,
                     }
@@ -326,7 +330,7 @@ class ReportWriterAgent:
                         "Player": belief.player_id,
                         "Status": self._status(belief.player_id, state, language),
                         "Risk": self._risk_level(belief.suspicion_score, language),
-                        "Main reason": reason,
+                        "Main analysis": reason,
                         "Suggested question": ask,
                         "evidence_ids": evidence_ids,
                     }
@@ -362,6 +366,7 @@ class ReportWriterAgent:
         wolf_analysis: WerewolfStrategyAnalysis,
         language: Language,
         top_player: str,
+        config: GameConfig | None = None,
     ) -> dict[str, list[str]]:
         if language == "en":
             return {
@@ -378,9 +383,14 @@ class ReportWriterAgent:
                     "Downgrade any claim that lacks event evidence to a possibility.",
                 ],
             }
-        good = humanize_faction_advice(good_advice, wolf_analysis, "good", {"target": top_player})
-        wolf = humanize_faction_advice(good_advice, wolf_analysis, "wolf", {"target": top_player})
-        recap = humanize_faction_advice(good_advice, wolf_analysis, "reviewer", {"target": top_player})
+        context = {
+            "target": top_player,
+            "win_condition": config.win_condition if config else "kill_side",
+            "has_sheriff": config.has_sheriff if config else False,
+        }
+        good = humanize_faction_advice(good_advice, wolf_analysis, "good", context)
+        wolf = humanize_faction_advice(good_advice, wolf_analysis, "wolf", context)
+        recap = humanize_faction_advice(good_advice, wolf_analysis, "reviewer", context)
         return {
             "好人视角": [good["natural_text"], good["copyable_script"]],
             "狼人视角": [wolf["natural_text"], wolf["copyable_script"]],
@@ -426,7 +436,7 @@ class ReportWriterAgent:
             return (f"围绕 {evidence} 追问" if language == "zh" else f"Question around {evidence}")
         return "保留观察，不急于归票" if language == "zh" else "Keep under review; do not rush the vote"
 
-    def _risk_reason(self, player: str, labels: list[str], language: Language) -> str:
+    def _risk_reason(self, player: str, labels: list[str], language: Language, config: GameConfig | None = None) -> str:
         if not labels:
             return "当前缺少强证据，先补充发言和票型。" if language == "zh" else "There is no strong evidence yet; collect more speech and vote context."
         if language == "en":
@@ -435,12 +445,13 @@ class ReportWriterAgent:
         if "强推" in first:
             return f"{player} 明显在推票，但还没把为什么认这条线说透。"
         if "跳预言家" in first or "反跳" in first:
-            return f"{player} 进入身份主线，重点看验人链和警徽流能不能闭合。"
+            detail = "验人链和警徽流" if config and config.has_sheriff else "验人链和后续验人顺序"
+            return f"{player} 进入身份主线，重点看{detail}能不能闭合。"
         if "投票" in first:
             return f"{player} 已经用票型表达态度，需要补清楚这票的第一理由。"
         return "、".join(labels[:2]) + " 让他值得被复查，但还不能直接写成定罪。"
 
-    def _risk_question(self, player: str, labels: list[str], language: Language) -> str:
+    def _risk_question(self, player: str, labels: list[str], language: Language, config: GameConfig | None = None) -> str:
         if language == "en":
             if labels:
                 return f"Ask {player} to explain {labels[0]} and what would change their vote."
@@ -450,7 +461,8 @@ class ReportWriterAgent:
             if "强推" in label:
                 return f"{player}，你推这边的核心理由是哪一个：身份收益、发言漏洞，还是票型？先说最关键的一条。"
             if "跳预言家" in label or "反跳" in label:
-                return f"{player}，你的验人链和警徽流怎么排？如果你倒牌，场上应该先复查谁？"
+                detail = "验人链和警徽流" if config and config.has_sheriff else "验人链和下一验"
+                return f"{player}，你的{detail}怎么排？如果你倒牌，场上应该先回头看谁？"
             if "投票" in label:
                 return f"{player}，你这票是认逻辑，还是跟着压力走？什么情况你会改票？"
             return f"{player}，你现在认这条线的第一理由是什么？别只说感觉。"
@@ -459,12 +471,12 @@ class ReportWriterAgent:
     def _reliability_takeaway(self, parse_confidence: float, missing: MissingInfoReport) -> str:
         important = [item.message.rstrip("。") for item in missing.important + missing.blocking]
         if parse_confidence >= 0.8 and not important:
-            return "当前分析可靠性：较高。原因：关键事件链比较完整，缺口不影响主线判断。"
+            return "当前分析可靠性：较高。分析：关键事件链比较完整，缺口不影响主线判断。"
         if parse_confidence >= 0.55:
             if important:
-                return "当前分析可靠性：中等。原因：能看到主线和部分票型，但缺少" + "、".join(important[:3]) + "。"
-            return "当前分析可靠性：中等。原因：日志仍是概述文本，部分发言不是原文。"
-        return "当前分析可靠性：偏低。原因：玩家、角色或事件链缺失较多，只能给复盘方向。"
+                return "当前分析可靠性：中等。分析：能看到主线和部分票型，但缺少" + "、".join(important[:3]) + "。"
+            return "当前分析可靠性：中等。分析：日志仍是概述文本，部分发言不是原文。"
+        return "当前分析可靠性：偏低。分析：玩家、角色或事件链缺失较多，只能给复盘方向。"
 
     def _verify_prompt(self, card: EvidenceCard, language: Language) -> str:
         players = self._join(card.affected_players, language)

@@ -1,0 +1,833 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_bootstrap_game_v1",
+  "game_id": "boot_v1_008_12p_white_wolf_king_wolf_win",
+  "title": "12人白狼王守卫：S0规则模拟 白狼王带走关键神后狼人胜",
+  "source_type": "rule_simulated_full_game",
+  "source_url": "https://movie.douban.com/tag/%E7%8B%BC%E4%BA%BA%E6%9D%80/",
+  "source_title": "公开狼人杀节目/战报结构启发，不复制正文",
+  "source_platform": "public_index",
+  "source_completeness": "A1_manual_or_real_inspired_rewrite",
+  "source_usage_note": "S0 rule-simulated full game for pipeline/SFT format experiments; not real-world gold.",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。",
+  "board_config": "12人白狼王守卫：预言家、女巫、猎人、守卫、白狼王、3狼人、4平民；屠边；有警长",
+  "board_rule_notes": {
+    "win_condition_note": "屠边：神职或平民一边被清空则狼人胜；狼人全出局则好人胜。",
+    "sheriff_note": "有警长，警长决定发言方向且最后发言。",
+    "white_wolf_king": {
+      "can_take_on_self_explode": true,
+      "can_take_when_exiled": false,
+      "note": "本局采用常见口径：白狼王只能自爆带人，被放逐不能发动技能。"
+    }
+  },
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "平民",
+      "P2": "女巫",
+      "P3": "预言家",
+      "P4": "猎人",
+      "P5": "平民",
+      "P6": "白狼王",
+      "P7": "狼人",
+      "P8": "平民",
+      "P9": "守卫",
+      "P10": "平民",
+      "P11": "狼人",
+      "P12": "狼人"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N0",
+        "wolf_kill": null,
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": "P7",
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "平安夜"
+      },
+      {
+        "phase_id": "N1",
+        "wolf_kill": "P3",
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": "P7",
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P3 死亡"
+      },
+      {
+        "phase_id": "N2",
+        "wolf_kill": "P7",
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": "P7",
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P7 死亡"
+      },
+      {
+        "phase_id": "N3",
+        "wolf_kill": "P9",
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": "P7",
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P9 死亡"
+      },
+      {
+        "phase_id": "N4",
+        "wolf_kill": "P2",
+        "seer_check": {
+          "seer": "P1",
+          "target": "P8",
+          "result": "wolf"
+        },
+        "guard_protect": "P7",
+        "witch_action": {
+          "save": null,
+          "poison": null,
+          "no_action": true
+        },
+        "night_result_public": "P2 死亡"
+      }
+    ],
+    "hunter_state": {
+      "P4": {
+        "can_shoot": true,
+        "shot": null
+      }
+    },
+    "full_result": {
+      "winner": "wolf",
+      "winner_label": "狼人阵营",
+      "win_reason": "kill_side_gods",
+      "win_reason_label": "神职边被清空",
+      "final_alive_players": [
+        "P5",
+        "P8",
+        "P12"
+      ],
+      "final_dead_players": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6",
+        "P7",
+        "P9",
+        "P10",
+        "P11"
+      ]
+    },
+    "white_wolf_king_rule": {
+      "can_take_on_self_explode": true,
+      "can_take_when_exiled": true,
+      "note": "本项目测试规则：白狼王被放逐时仍可发动一次带人。"
+    },
+    "white_wolf_king": {
+      "can_take_on_self_explode": true,
+      "can_take_when_exiled": false,
+      "note": "本局采用常见口径：白狼王只能自爆带人，被放逐不能发动技能。"
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P1",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P1",
+          "speech_summary": "P1 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D1 第1位发言）"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 做倒钩风险提醒：有人表面站真预，实际一直在替抗推位降低压力。（D1 第2位发言）"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 吃到查杀后反问对方验人心路，并要求好人比较两边对后续轮次的安排。（D1 第3位发言）"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D1 第4位发言）"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 作为末置位收束：今天先处理 P6，明天优先检查谁在这个压力点上顺水推舟。（D1 第5位发言）"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 说自己接金水也不能躺赢，愿意交出站边理由和怀疑顺序。（D1 第6位发言）"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 追问 P6：你刚才只说别人像狼，但没有讲自己认哪边，这个缺口必须补。（D1 第7位发言）"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 解释自己的怀疑倾向：先处理发言和行动不一致的人，再看公开死亡验证谁的视角。（D1 第8位发言）"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D1 第9位发言）"
+        },
+        {
+          "actor": "P11",
+          "speech_summary": "P11 接住前面的问题，明确说自己暂时站 公开起跳更完整的一边，理由是验人顺序和后续安排更连贯。（D1 第10位发言）"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 讨论技能牌是否该跳，认为现在只有能改变轮次的信息才值得公开。（D1 第11位发言）"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 说自己接金水也不能躺赢，愿意交出站边理由和怀疑顺序。（D1 第12位发言）"
+        }
+      ],
+      "votes": {
+        "P1": "P2",
+        "P2": "P6",
+        "P3": "P2",
+        "P4": "P6",
+        "P5": "P6",
+        "P6": "P2",
+        "P7": "P6",
+        "P8": "P6",
+        "P9": "P6",
+        "P10": "P6",
+        "P11": "P6",
+        "P12": "P6"
+      },
+      "public_events": [
+        {
+          "type": "sheriff_election",
+          "content": "警上 P2 跳预言家给 P6 金水，警徽流留 P4、P8；P5 对跳预言家查杀 P2；随后 P2 当选警长。"
+        },
+        {
+          "type": "white_wolf_king_rule",
+          "content": "本局白狼王规则公开说明：白狼王可自爆带人，被放逐不能带人。"
+        }
+      ],
+      "public_deaths": [
+        {
+          "player": "P6",
+          "death_type": "other",
+          "phase_id": "D1",
+          "content": "P6 白狼王自爆出局。"
+        },
+        {
+          "player": "P4",
+          "death_type": "wolf_king_take",
+          "phase_id": "D1",
+          "content": "P6 自爆后发动技能带走 P4。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P3",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P3 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P5",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P5",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P1",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P1",
+          "speech_summary": "P1 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D2 第1位发言）"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D2 第2位发言）"
+        },
+        {
+          "actor": "P7",
+          "speech_summary": "P7 追问 P11：你刚才只说别人像狼，但没有讲自己认哪边，这个缺口必须补。（D2 第3位发言）"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 解释自己的怀疑倾向：先处理发言和行动不一致的人，再看公开死亡验证谁的视角。（D2 第4位发言）"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D2 第5位发言）"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 接住前面的问题，明确说自己暂时站 发言链条更完整的一边，理由是验人顺序和后续安排更连贯。（D2 第6位发言）"
+        },
+        {
+          "actor": "P11",
+          "speech_summary": "P11 讨论技能牌是否该跳，认为现在只有能改变轮次的信息才值得公开。（D2 第7位发言）"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 指出集体施压风险：如果末置位突然统一打 P11，明天要优先查这些态度的来路。（D2 第8位发言）"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 追问 P11：你刚才只说别人像狼，但没有讲自己认哪边，这个缺口必须补。（D2 第9位发言）"
+        }
+      ],
+      "votes": {
+        "P1": "P2",
+        "P2": "P11",
+        "P5": "P11",
+        "P7": "P11",
+        "P8": "P11",
+        "P9": "P11",
+        "P10": "P11",
+        "P11": "P2",
+        "P12": "P11"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P11",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P11",
+          "content": "P11 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P5",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N2",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P5",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P7",
+          "death_type": "night_kill",
+          "phase_id": "N2",
+          "content": "夜里 P7 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P5",
+        "P8",
+        "P9",
+        "P10",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D3",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P5",
+        "P8",
+        "P9",
+        "P10",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P1",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P1",
+          "speech_summary": "P1 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D3 第1位发言）"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D3 第2位发言）"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D3 第3位发言）"
+        },
+        {
+          "actor": "P9",
+          "speech_summary": "P9 作为末置位收束：今天先处理 P1，明天优先检查谁在这个压力点上顺水推舟。（D3 第4位发言）"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 说自己接金水也不能躺赢，愿意交出站边理由和怀疑顺序。（D3 第5位发言）"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D3 第6位发言）"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 指出集体施压风险：如果末置位突然统一打 P1，明天要优先查这些态度的来路。（D3 第7位发言）"
+        }
+      ],
+      "votes": {
+        "P1": "P2",
+        "P2": "P1",
+        "P5": "P1",
+        "P8": "P1",
+        "P9": "P1",
+        "P10": "P1",
+        "P12": "P1"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P1",
+        "death_type": "day_exile",
+        "phase_id": "D3"
+      },
+      "last_words": [
+        {
+          "player": "P1",
+          "content": "P1 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。"
+        }
+      ],
+      "alive_players_after": [
+        "P2",
+        "P5",
+        "P8",
+        "P9",
+        "P10",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N3",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P2",
+        "P5",
+        "P8",
+        "P9",
+        "P10",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P9",
+          "death_type": "night_kill",
+          "phase_id": "N3",
+          "content": "夜里 P9 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P2",
+        "P5",
+        "P8",
+        "P10",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D4",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P2",
+        "P5",
+        "P8",
+        "P10",
+        "P12"
+      ],
+      "speech_order_rule": "sheriff_decides_direction_sheriff_last",
+      "sheriff_player": "P2",
+      "speech_start_player": "P5",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": true,
+      "speeches": [
+        {
+          "actor": "P5",
+          "speech_summary": "P5 作为末置位收束：今天先处理 P10，明天优先检查谁在这个压力点上顺水推舟。（D4 第1位发言）"
+        },
+        {
+          "actor": "P8",
+          "speech_summary": "P8 先声明自己今天的目标：不急着定死身份，先要求 P10 解释上一轮为什么把压力转到别人身上。（D4 第2位发言）"
+        },
+        {
+          "actor": "P10",
+          "speech_summary": "P10 讨论技能牌是否该跳，认为现在只有能改变轮次的信息才值得公开。（D4 第3位发言）"
+        },
+        {
+          "actor": "P12",
+          "speech_summary": "P12 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D4 第4位发言）"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D4 第5位发言）"
+        }
+      ],
+      "votes": {
+        "P2": "P10",
+        "P5": "P10",
+        "P8": "P10",
+        "P10": "P2",
+        "P12": "P10"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P10",
+        "death_type": "day_exile",
+        "phase_id": "D4"
+      },
+      "last_words": [
+        {
+          "player": "P10",
+          "content": "P10 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。"
+        }
+      ],
+      "alive_players_after": [
+        "P2",
+        "P5",
+        "P8",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N4",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P2",
+        "P5",
+        "P8",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P2",
+          "death_type": "night_kill",
+          "phase_id": "N4",
+          "content": "夜里 P2 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P5",
+        "P8",
+        "P12"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P5",
+        "P8",
+        "P12"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P5",
+        "P8",
+        "P12"
+      ],
+      "game_result": {
+        "winner": "wolf",
+        "winner_label": "狼人阵营",
+        "win_reason": "kill_side_gods",
+        "win_reason_label": "神职边被清空",
+        "final_alive_players": [
+          "P5",
+          "P8",
+          "P12"
+        ],
+        "final_dead_players": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P6",
+          "P7",
+          "P9",
+          "P10",
+          "P11"
+        ],
+        "source_truth_level": "rule_simulated_full_game"
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。\n警上 P2 跳预言家给 P6 金水，警徽流留 P4、P8；P5 对跳预言家查杀 P2；随后 P2 当选警长。\n本局白狼王规则公开说明：白狼王可自爆带人，被放逐不能带人。\nP1：P1 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D1 第1位发言）\nP3：P3 做倒钩风险提醒：有人表面站真预，实际一直在替抗推位降低压力。（D1 第2位发言）\nP4：P4 吃到查杀后反问对方验人心路，并要求好人比较两边对后续轮次的安排。（D1 第3位发言）\nP5：P5 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D1 第4位发言）\nP6：P6 作为末置位收束：今天先处理 P6，明天优先检查谁在这个压力点上顺水推舟。（D1 第5位发言）\nP7：P7 说自己接金水也不能躺赢，愿意交出站边理由和怀疑顺序。（D1 第6位发言）\nP8：P8 追问 P6：你刚才只说别人像狼，但没有讲自己认哪边，这个缺口必须补。（D1 第7位发言）\nP9：P9 解释自己的怀疑倾向：先处理发言和行动不一致的人，再看公开死亡验证谁的视角。（D1 第8位发言）\nP10：P10 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D1 第9位发言）\nP11：P11 接住前面的问题，明确说自己暂时站 公开起跳更完整的一边，理由是验人顺序和后续安排更连贯。（D1 第10位发言）\nP12：P12 讨论技能牌是否该跳，认为现在只有能改变轮次的信息才值得公开。（D1 第11位发言）\nP2：P2 说自己接金水也不能躺赢，愿意交出站边理由和怀疑顺序。（D1 第12位发言）\n投票时 P1、P3、P6 投 P2；P2、P4、P5、P7、P8、P9、P10、P11、P12 投 P6。\nP6 白狼王自爆出局。\nP6 自爆后发动技能带走 P4。\n夜里 P3 死亡。\nP1：P1 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D2 第1位发言）\nP5：P5 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D2 第2位发言）\nP7：P7 追问 P11：你刚才只说别人像狼，但没有讲自己认哪边，这个缺口必须补。（D2 第3位发言）\nP8：P8 解释自己的怀疑倾向：先处理发言和行动不一致的人，再看公开死亡验证谁的视角。（D2 第4位发言）\nP9：P9 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D2 第5位发言）\nP10：P10 接住前面的问题，明确说自己暂时站 发言链条更完整的一边，理由是验人顺序和后续安排更连贯。（D2 第6位发言）\nP11：P11 讨论技能牌是否该跳，认为现在只有能改变轮次的信息才值得公开。（D2 第7位发言）\nP12：P12 指出集体施压风险：如果末置位突然统一打 P11，明天要优先查这些态度的来路。（D2 第8位发言）\nP2：P2 追问 P11：你刚才只说别人像狼，但没有讲自己认哪边，这个缺口必须补。（D2 第9位发言）\n投票时 P1、P11 投 P2；P2、P5、P7、P8、P9、P10、P12 投 P11。\nP11 被放逐出局。\nP11 遗言：P11 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。\n夜里 P7 死亡。\nP1：P1 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D3 第1位发言）\nP5：P5 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D3 第2位发言）\nP8：P8 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D3 第3位发言）\nP9：P9 作为末置位收束：今天先处理 P1，明天优先检查谁在这个压力点上顺水推舟。（D3 第4位发言）\nP10：P10 说自己接金水也不能躺赢，愿意交出站边理由和怀疑顺序。（D3 第5位发言）\nP12：P12 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D3 第6位发言）\nP2：P2 指出集体施压风险：如果末置位突然统一打 P1，明天要优先查这些态度的来路。（D3 第7位发言）\n投票时 P1 投 P2；P2、P5、P8、P9、P10、P12 投 P1。\nP1 被放逐出局。\nP1 遗言：P1 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。\n夜里 P9 死亡。\nP5：P5 作为末置位收束：今天先处理 P10，明天优先检查谁在这个压力点上顺水推舟。（D4 第1位发言）\nP8：P8 先声明自己今天的目标：不急着定死身份，先要求 P10 解释上一轮为什么把压力转到别人身上。（D4 第2位发言）\nP10：P10 讨论技能牌是否该跳，认为现在只有能改变轮次的信息才值得公开。（D4 第3位发言）\nP12：P12 遗言式地补充自己的判断标准：先看身份声明是否自洽，再看票型有没有集体转向。（D4 第4位发言）\nP2：P2 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D4 第5位发言）\n投票时 P2、P5、P8、P12 投 P10；P10 投 P2。\nP10 被放逐出局。\nP10 遗言：P10 遗言说自己被节奏推走，建议继续盯住最会收束话题的人。\n夜里 P2 死亡。\n游戏结束，狼人阵营获胜，原因是神职边被清空。",
+  "game_result": {
+    "winner": "wolf",
+    "winner_label": "狼人阵营",
+    "win_reason": "kill_side_gods",
+    "win_reason_label": "神职边被清空",
+    "final_alive_players": [
+      "P5",
+      "P8",
+      "P12"
+    ],
+    "final_dead_players": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P6",
+      "P7",
+      "P9",
+      "P10",
+      "P11"
+    ]
+  },
+  "simulated_completion_fields": [],
+  "source_truth_level": "rule_simulated_full_game_with_real_speech_style",
+  "is_real_game": false,
+  "is_rule_simulated": true,
+  "simulation_policy": "Facts are generated by a deterministic rules skeleton. Speeches are rewritten with player-specific functional goals inspired by trusted source categories, without copying source text.",
+  "human_realism_reviewed": false,
+  "usable_for_training": true,
+  "usable_for_eval": false,
+  "speech_style_sources": [
+    "trusted_werewolf_among_us_hf",
+    "trusted_pandakill_douban_spoiler",
+    "trusted_pandakill_zhihu_dao_gou"
+  ]
+}

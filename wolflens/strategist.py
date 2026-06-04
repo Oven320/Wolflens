@@ -37,6 +37,30 @@ class GoodStrategistAgent:
                 "reason": "强制形成可比对立场，有利于后续矛盾检测。",
             }
         )
+        if config.win_condition == "kill_side":
+            information_actions.append(
+                {
+                    "action": "核对神职边和平民边各自还剩多少公开位置，避免边界被连续暴露。",
+                    "targets": state.alive_players,
+                    "reason": "屠边规则下，单边人数变化会直接影响夜间收益。",
+                }
+            )
+        else:
+            information_actions.append(
+                {
+                    "action": "按总人数和剩余轮次安排归票，减少无理由抗推。",
+                    "targets": state.alive_players,
+                    "reason": "屠城规则下，需要持续关注总人数、轮次和刀口节奏。",
+                }
+            )
+        if config.has_sheriff:
+            information_actions.append(
+                {
+                    "action": "有警长时单独核对上警、警下、警徽归属和警长归票。",
+                    "targets": contested_claims,
+                    "reason": "警长信息存在时，警徽流和归票过程可以增加公开信息。",
+                }
+            )
 
         risks = [
             {
@@ -52,7 +76,7 @@ class GoodStrategistAgent:
 class WerewolfStrategistAgent:
     """Game-only analysis of wolf-side strategic options and good-side countermeasures."""
 
-    def analyze(self, state: GameState, beliefs: BeliefState) -> WerewolfStrategyAnalysis:
+    def analyze(self, config: GameConfig, state: GameState, beliefs: BeliefState) -> WerewolfStrategyAnalysis:
         alive_beliefs = [beliefs.beliefs[p] for p in state.alive_players if p in beliefs.beliefs]
         low_suspicion = sorted(alive_beliefs, key=lambda b: b.suspicion_score)[:2]
         high_suspicion = sorted(alive_beliefs, key=lambda b: b.suspicion_score, reverse=True)[:2]
@@ -71,6 +95,24 @@ class WerewolfStrategistAgent:
                 "reference_players": [b.player_id for b in low_suspicion],
             },
         ]
+        if config.win_condition == "kill_side":
+            options.append(
+                {
+                    "option": "利用公开身份信息判断哪一边更接近被清空，再安排刀口和抗推节奏。",
+                    "best_when": "神职或平民位置已经连续暴露。",
+                    "expected_effect": "围绕屠边目标提高每一轮收益。",
+                    "reference_players": state.alive_players,
+                }
+            )
+        else:
+            options.append(
+                {
+                    "option": "按总人数和剩余轮次分配刀口、抗推与倒钩位置。",
+                    "best_when": "屠城规则需要持续压缩好人总人数。",
+                    "expected_effect": "避免只盯单边，保持轮次节奏。",
+                    "reference_players": state.alive_players,
+                }
+            )
         risks = [
             {"risk": "连续跟票会形成 bandwagoning 证据链。", "severity": "medium"},
             {"risk": "伪装成强神位会触发 counterclaim。", "severity": "high" if state.claims else "medium"},

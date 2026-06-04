@@ -1,0 +1,27 @@
+{
+  "record_type": "ExampleInput",
+  "schema_version": "wolflens_example_full_v2",
+  "example_id": "example_gold_v1_002_6p_standard_wolf_win",
+  "game_id": "gold_v1_002_6p_standard_wolf_win",
+  "title": "6人标准局：gold版 好人连续抗推出错后狼人胜",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长",
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "selected_player": "P1",
+  "public_text": "第零夜平安夜。\nP2：P2 在第1天补充：先表水自己的上一票：当时是跟着发言质量投，不是想躲在多数票后面。\nP3：P3 在第1天补充：把矛头指向 P4，理由是 P4 的解释总绕开前一轮最关键的票。\nP4：P4 在第1天直接表水：自己上一轮不是躲在人群里，怀疑位会给到刚才最急着把自己推出去的人。\nP5：P5 在第1天补充：接着前面的话补充：好人要问的是动机和顺序，不是听谁声音最大。\nP6：P6 在第1天补充：说自己愿意先给一轮容错，但 P4 必须把站边和怀疑顺序说完整。\nP1：P1 在第1天补充：说前面几段话里有真冲突，不想把所有压力都压在一个聊得少的人身上。\n投票时 P1、P4 投 P2；P2、P3、P5、P6 投 P4。\nP4 被放逐出局。\nP4 遗言：P4 遗言说 P2、P5 推自己太顺。\n夜里 P1 死亡。\nP2：P2 在第2天补充：先表水自己的上一票：当时是跟着发言质量投，不是想躲在多数票后面。\nP3：P3 在第2天直接表水：自己上一轮不是躲在人群里，怀疑位会给到刚才最急着把自己推出去的人。\nP5：P5 在第2天补充：最后收束说，今天不需要绝对定身份，先把 P3 这个解释最卡的位置处理掉。\nP6：P6 在第2天补充：认为现在场上有两种节奏，一种是在找关系，另一种只是在找容易推出去的人。\n投票时 P2、P5、P6 投 P3；P3 投 P2。\nP3 被放逐出局。\nP3 遗言：P3 遗言说 P5 一直在借 P2 的话收票。\n游戏结束，狼人阵营获胜，原因是神职边被清空。",
+  "source_type": "manual_test_case",
+  "source_url": "",
+  "source_title": "人工完整测试局",
+  "source_platform": "local_manual",
+  "source_completeness": "A1_manual_or_real_inspired_rewrite",
+  "source_usage_note": "gold_v1 GameRecord 候选：完整事实、隐藏动作和公开文本分离；仍需人工复核后才能生成 AnalysisRecord。",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。"
+}

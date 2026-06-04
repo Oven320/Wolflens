@@ -10,6 +10,13 @@ import csv
 import io
 
 from .llm_client import LLMClient
+from .phase_normalizer import (
+    PhaseCursor,
+    canonical_phase_id,
+    detect_canonical_phases,
+    normalize_line_phase,
+)
+from .player_registry import is_valid_player_label
 from .schema import GameConfig, GameEvent, ParseResult, TimelineFrame
 
 
@@ -29,6 +36,8 @@ class GameParser:
                 "mode": raw.get("mode", "player_view"),
                 "hidden_roles": raw.get("hidden_roles", {}),
                 "ruleset": raw.get("ruleset", "werewolf-lite"),
+                "win_condition": raw.get("win_condition", "kill_side"),
+                "has_sheriff": raw.get("has_sheriff", False),
             }
         config = GameConfig(**config_raw)
         events = [self._event_from_mapping(item, idx) for idx, item in enumerate(raw.get("events", []), start=1)]
@@ -45,8 +54,7 @@ class GameParser:
         players: list[str] = []
         roles: dict[str, int] = {}
         events: list[GameEvent] = []
-        current_round = 0
-        phase = "system"
+        phase_cursor = PhaseCursor()
 
         normalized_text = self._sentence_split_text(text)
         for line in [item.strip() for item in normalized_text.splitlines() if item.strip()]:
@@ -57,22 +65,17 @@ class GameParser:
             if lower.startswith("roles:"):
                 roles = self._parse_roles(line.split(":", 1)[1])
                 continue
-            round_match = re.search(r"(?:day|d|night|n)\s*(\d+)", lower)
-            if round_match:
-                current_round = int(round_match.group(1))
-                if lower.startswith(("night", "n")):
-                    phase = "night"
-                elif lower.startswith(("day", "d")):
-                    phase = "day"
-            chinese_round = self._parse_chinese_round(line)
-            if chinese_round:
-                current_round, phase = chinese_round
+            phase_cursor = normalize_line_phase(line, phase_cursor)
+            current_round = phase_cursor.round_id
+            phase = phase_cursor.phase
 
             parsed = self._parse_event_line(line, len(events) + 1, current_round, phase)
             if parsed:
+                self._tag_event_phase(parsed, phase)
                 events.append(parsed)
             extra_death = self._parse_embedded_death(line, len(events) + 1, current_round)
             if extra_death and (not parsed or parsed.phase != "death"):
+                self._tag_event_phase(extra_death, phase)
                 events.append(extra_death)
 
         if not roles:
@@ -91,7 +94,12 @@ class GameParser:
         if not roles:
             uncertain.append("roles")
         return ParseResult(
-            config=GameConfig(players=players, roles=roles),
+            config=GameConfig(
+                players=players,
+                roles=roles,
+                win_condition=self._infer_win_condition(text),
+                has_sheriff=self._infer_has_sheriff(text),
+            ),
             events=events,
             parse_confidence=confidence,
             parser_used="rule_fallback",
@@ -217,56 +225,7 @@ class GameParser:
           Text ending at "第2天" → Night 0, Day 1, Night 1, Day 2
           Text ending at "第2夜" → Night 0, Day 1, Night 1, Day 2, Night 2
         """
-        # ── 1. Scan text for round markers ──
-        max_round = 0
-        last_phase_at_max: str = "night"  # "day" or "night"
-
-        patterns: list[tuple[str, str]] = [
-            # Chinese: 第N天, 第N夜, 第N晚, 第N轮
-            (r"第\s*([0-9零一二三四五六七八九十首]+)\s*天", "day"),
-            (r"第\s*([0-9零一二三四五六七八九十首]+)\s*(?:夜|晚)", "night"),
-            (r"第\s*([0-9零一二三四五六七八九十首]+)\s*轮", "day"),  # "第N轮" usually means day round
-            # Chinese: 白天N, 夜晚N
-            (r"白天\s*(\d+)", "day"),
-            (r"夜晚\s*(\d+)", "night"),
-            # English: Day N, Night N
-            (r"[Dd]ay\s*(\d+)", "day"),
-            (r"[Nn]ight\s*(\d+)", "night"),
-            # Chinese: 第一天, 第一晚, 第二夜 etc. (without 第 prefix already handled above)
-            (r"([一二三四五六七八九])天", "day"),
-            (r"([一二三四五六七八九])(?:夜|晚)", "night"),
-            # Abbreviated: D1, N1
-            (r"[Dd]\s*(\d+)", "day"),
-            (r"[Nn]\s*(\d+)", "night"),
-        ]
-
-        for pattern, phase_type in patterns:
-            for match in re.finditer(pattern, text):
-                num_str = match.group(1)
-                r = self._parse_phase_number(num_str)
-                if r > max_round:
-                    max_round = r
-                    last_phase_at_max = phase_type
-                elif r == max_round and phase_type == "night":
-                    last_phase_at_max = "night"
-
-        # ── 2. Also scan events for max round (belt-and-suspenders) ──
-        # This is done elsewhere; text-based detection is the primary source.
-
-        # ── 3. If no phases detected at all, return default Night 0 ──
-        if max_round == 0:
-            return [{"round": 0, "phase": "night", "label": "第0夜"}]
-
-        # ── 4. Build the phase list ──
-        phases: list[dict] = [{"round": 0, "phase": "night", "label": "第0夜"}]
-        for r in range(1, max_round + 1):
-            phases.append({"round": r, "phase": "day", "label": f"第{r}天"})
-            # Include night for round r if it's before max_round, or if
-            # the last detected phase is a night phase at max_round.
-            if r < max_round or last_phase_at_max == "night":
-                phases.append({"round": r, "phase": "night", "label": f"第{r}夜"})
-
-        return phases
+        return detect_canonical_phases(self._sentence_split_text(text))
 
     def detect_phases_from_events(self, events: list[GameEvent]) -> list[dict]:
         """Fallback: detect phases purely from parsed events.
@@ -274,36 +233,7 @@ class GameParser:
         Used when text-based detection returns only Night 0 but events
         indicate more phases exist.
         """
-        max_round = 0
-        has_night_at_max = False
-        for ev in events:
-            if ev.round_id > max_round:
-                max_round = ev.round_id
-                has_night_at_max = False
-            if ev.round_id == max_round and ev.phase in ("night", "death"):
-                has_night_at_max = True
-
-        if max_round == 0 and not events:
-            return [{"round": 0, "phase": "night", "label": "第0夜"}]
-
-        # Merge with event info: for each round, check if night events exist
-        night_rounds: set[int] = set()
-        day_rounds: set[int] = set()
-        for ev in events:
-            if ev.phase in ("night", "death"):
-                night_rounds.add(ev.round_id)
-            else:
-                day_rounds.add(ev.round_id)
-
-        phases: list[dict] = [{"round": 0, "phase": "night", "label": "第0夜"}]
-        for r in range(1, max_round + 1):
-            phases.append({"round": r, "phase": "day", "label": f"第{r}天"})
-            if r < max_round or has_night_at_max or r in night_rounds:
-                phases.append({"round": r, "phase": "night", "label": f"第{r}夜"})
-            elif r in day_rounds:
-                pass  # day was the last for this round
-
-        return phases
+        return detect_canonical_phases("", events)
 
     def merge_phases(self, text_phases: list[dict], event_phases: list[dict]) -> list[dict]:
         """Merge text-detected and event-detected phases, preferring the longer list."""
@@ -313,6 +243,8 @@ class GameParser:
 
     def build_timeline_frames(self, events: list[GameEvent], players: list[str]) -> list[TimelineFrame]:
         """Group events into Day/Night frames for step-by-step visualization."""
+        from .player_state import death_display_phase, get_death_records
+
         if not events:
             return []
 
@@ -323,7 +255,7 @@ class GameParser:
 
         grouped: dict[tuple[int, str], list[GameEvent]] = {}
         for event in events:
-            is_night = event.phase in ("night", "death")
+            is_night = event.phase == "night" or (event.phase == "death" and death_display_phase(event) == "night")
             bucket_phase = "night" if is_night else "day"
             key = (event.round_id, bucket_phase)
             grouped.setdefault(key, []).append(event)
@@ -334,10 +266,11 @@ class GameParser:
 
             for ev in frame_events:
                 if ev.phase == "death":
-                    target = ev.target or ev.actor
-                    if target and target in alive:
-                        alive.remove(target)
-                        dead.append(target)
+                    for record in get_death_records(ev):
+                        target = record["player"]
+                        if target and target in alive:
+                            alive.remove(target)
+                            dead.append(target)
 
             key_actions: list[str] = []
             for ev in frame_events:
@@ -348,7 +281,7 @@ class GameParser:
                 elif ev.phase == "vote":
                     key_actions.append(f"{ev.actor} votes {ev.target}")
                 elif ev.phase == "death":
-                    key_actions.append(f"{ev.target or ev.actor} died")
+                    key_actions.extend(f"{record['player']} {record['label']}" for record in get_death_records(ev))
                 elif ev.phase == "night":
                     txt = ev.content[:60] if ev.content else "Night phase"
                     key_actions.append(txt)
@@ -407,15 +340,38 @@ class GameParser:
         return roles
 
     def _parse_event_line(self, line: str, idx: int, round_id: int, default_phase: str) -> GameEvent | None:
-        speech = re.match(r"^(?P<actor>P\d+|[A-Za-z0-9_\-\u4e00-\u9fff]+)\s*[:：]\s*(?P<content>.+)$", line)
+        special_death = self._parse_special_death_line(line, idx, round_id)
+        if special_death:
+            return special_death
+        night_action = self._parse_night_action_line(line, idx, round_id, default_phase)
+        if night_action:
+            return night_action
+        if any(token in line for token in ("白天被投出", "公投出局", "投票出局", "被投出", "放逐")):
+            explicit_exile = self._parse_special_death_line(line, idx, round_id, include_day_exile=True)
+            if explicit_exile:
+                return explicit_exile
+
+        speech = re.match(r"^(?P<actor>P\d+)\s*[:：]\s*(?P<content>.+)$", line, re.I)
         if speech and not line.lower().startswith(("players:", "roles:")):
+            content = speech.group("content").strip()
+            if self._is_fragment_speech(content):
+                return GameEvent(
+                    event_id=f"E{idx}",
+                    round_id=round_id,
+                    phase="speech",
+                    actor=speech.group("actor").upper(),
+                    content=content,
+                    public=True,
+                    metadata={"parse_warning": "fragment_speech", "exclude_from_advice": True},
+                )
             return GameEvent(
                 event_id=f"E{idx}",
                 round_id=round_id,
                 phase="speech",
-                actor=speech.group("actor"),
-                content=speech.group("content"),
+                actor=speech.group("actor").upper(),
+                content=content,
                 public=True,
+                metadata={"speech_function": self._speech_function(content)},
             )
 
         grouped_votes = self._parse_grouped_votes(line, idx, round_id)
@@ -428,6 +384,10 @@ class GameParser:
                 public=True,
                 metadata={"expanded_events": [event.model_dump() for event in grouped_votes]},
             )
+
+        ordinary_death = self._parse_special_death_line(line, idx, round_id, include_day_exile=True)
+        if ordinary_death:
+            return ordinary_death
 
         death = re.search(r"(?:death|dead|killed|死亡|出局)\s*[:：]?\s*(?P<target>P\d+|[A-Za-z0-9_\-\u4e00-\u9fff]+)", line, re.I)
         if death:
@@ -447,12 +407,131 @@ class GameParser:
             return freeform
         return None
 
+    def _parse_night_action_line(self, line: str, idx: int, round_id: int, default_phase: str) -> GameEvent | None:
+        if default_phase != "night":
+            return None
+        patterns = [
+            (r"(?P<actor>P\d+|预言家)\s*(?:查验|验人|验)\s*(?P<target>P\d+)", "check"),
+            (r"(?P<actor>P\d+|守卫)\s*(?:守护|守了|守)\s*(?P<target>P\d+)", "protect"),
+            (r"(?P<actor>P\d+|女巫)\s*(?:救了|救)\s*(?P<target>P\d+)", "save"),
+            (r"(?P<actor>狼人|狼队|P\d+)\s*(?:刀|击杀|袭击)\s*(?P<target>P\d+)", "kill"),
+        ]
+        for pattern, action in patterns:
+            match = re.search(pattern, line, re.I)
+            if not match:
+                continue
+            actor = match.group("actor")
+            target = match.group("target").upper()
+            return GameEvent(
+                event_id=f"E{idx}",
+                round_id=round_id,
+                phase="night",
+                actor=actor.upper() if re.fullmatch(r"P\d+", actor, re.I) else actor,
+                target=target,
+                content=line,
+                public=False,
+                metadata={"action": action, "bucket_phase": "night", "phase_id": f"N{round_id}"},
+            )
+        return None
+
+    def _parse_special_death_line(
+        self,
+        line: str,
+        idx: int,
+        round_id: int,
+        include_day_exile: bool = False,
+    ) -> GameEvent | None:
+        wolf_king = re.search(
+            r"(?P<actor>P\d+)\s*(?:白狼王)?\s*(?:自爆|出局)?\s*带走\s*(?P<target>P\d+)",
+            line,
+            re.I,
+        )
+        if wolf_king and ("白狼王" in line or "自爆" in line):
+            actor = wolf_king.group("actor").upper()
+            target = wolf_king.group("target").upper()
+            return GameEvent(
+                event_id=f"E{idx}",
+                round_id=round_id,
+                phase="death",
+                actor=actor,
+                target=target,
+                content=line,
+                public=True,
+                metadata={
+                    "display_phase": "day",
+                    "death_records": [
+                        {"player": actor, "death_type": "wolf_king_explode", "label": "自爆"},
+                        {"player": target, "death_type": "wolf_king_take", "label": "带走"},
+                    ],
+                },
+            )
+
+        hunter = re.search(
+            r"(?:猎人\s*)?(?P<actor>P\d+)\s*(?:开枪|枪杀|开枪带走)\s*(?P<target>P\d+)",
+            line,
+            re.I,
+        )
+        if hunter and ("猎人" in line or "开枪" in line or "枪杀" in line):
+            return self._single_death_event(
+                idx, round_id, line, hunter.group("target"), "hunter_shot", "day", actor=hunter.group("actor"),
+            )
+
+        poison = re.search(r"(?:女巫\s*)?(?:毒死|毒了|毒)\s*(?P<target>P\d+)", line, re.I)
+        if poison and ("女巫" in line or "毒死" in line or "毒了" in line):
+            return self._single_death_event(idx, round_id, line, poison.group("target"), "poison", "night")
+
+        day_exile = re.search(
+            r"(?P<target>P\d+)\s*(?:白天)?(?:被)?(?:公投出局|投票出局|投出|放逐|出局)",
+            line,
+            re.I,
+        )
+        if day_exile and include_day_exile:
+            return self._single_death_event(idx, round_id, line, day_exile.group("target"), "day_exile", "day")
+
+        night_death = re.search(
+            r"(?:(?:夜里|夜晚|晚上|夜间)\s*(?P<prefix>P\d+)|(?P<suffix>P\d+)\s*(?:夜里|夜晚|晚上|夜间))"
+            r".*?(?:死亡|死了|倒牌)",
+            line,
+            re.I,
+        )
+        if night_death:
+            return self._single_death_event(
+                idx, round_id, line, night_death.group("prefix") or night_death.group("suffix"), "night_kill", "night",
+            )
+        return None
+
+    def _single_death_event(
+        self,
+        idx: int,
+        round_id: int,
+        line: str,
+        target: str,
+        death_type: str,
+        display_phase: str,
+        actor: str | None = None,
+    ) -> GameEvent:
+        normalized_target = target.upper()
+        return GameEvent(
+            event_id=f"E{idx}",
+            round_id=round_id,
+            phase="death",
+            actor=actor.upper() if actor else None,
+            target=normalized_target,
+            content=line,
+            public=True,
+            metadata={
+                "display_phase": display_phase,
+                "death_type": death_type,
+                "death_records": [{"player": normalized_target, "death_type": death_type}],
+            },
+        )
+
     def _try_llm_parse(self, text: str) -> ParseResult | None:
         if not self.llm.available or not text.strip():
             return None
         system = (
             "Parse a social deduction game log into JSON. Use unknown only when uncertain. "
-            "Return keys: config(players list, roles object, mode), events list(event_id, round_id, phase, actor, target, content, public), "
+            "Return keys: config(players list, roles object, mode, win_condition, has_sheriff), events list(event_id, round_id, phase, actor, target, content, public), "
             "parse_confidence number, uncertain_fields list. Do not invent hidden roles."
         )
         raw = self.llm.chat_json(system, text)
@@ -473,12 +552,59 @@ class GameParser:
 
     def _sentence_split_text(self, text: str) -> str:
         text = text.strip()
+        text = self._normalize_inline_speech_annotations(text)
         text = re.sub(r"([。；;])", r"\1\n", text)
         text = re.sub(r"(?<=[.!?])\s+(?=P\d+)", "\n", text, flags=re.I)
-        text = re.sub(r"(第一轮|第二轮|第三轮|首轮|第二晚|第一晚|第二天|第一天|Day\s*\d+|Night\s*\d+)", r"\n\1", text, flags=re.I)
-        text = re.sub(r"((?:第一轮|第二轮|第三轮|首轮|第二晚|第一晚|第二天|第一天|Day\s*\d+|Night\s*\d+)[,，]?\s*)(P\d+)", r"\1\n\2", text, flags=re.I)
+        phase_marker = (
+            r"第?[零一二三四五六七八九十首0-9]+(?:轮|天|夜|晚)|"
+            r"Day\s*\d+|Night\s*\d+|[DN]\s*\d+"
+        )
+        text = re.sub(rf"({phase_marker})", r"\n\1", text, flags=re.I)
+        text = re.sub(rf"((?:{phase_marker})[,，]?\s*)(P\d+)", r"\1\n\2", text, flags=re.I)
         text = re.sub(r"([，,]\s*)(P\d+\s*(?:反跳|跳|说|觉得|认为|强推|投|vote|claimed|said|pushed))", r"\1\n\2", text, flags=re.I)
+        text = re.sub(r"([，,]\s*)((?:预言家|守卫|女巫|狼人|狼队|P\d+)\s*(?:查验|验人|验|守护|守了|守|救了|救|刀|击杀|袭击))", r"\1\n\2", text)
         return text
+
+    def _normalize_inline_speech_annotations(self, text: str) -> str:
+        phase_word = r"第?\s*[0-9零〇一二三四五六七八九十首]+\s*天"
+        function = r"(?:补充|直接)?\s*(?:表水|追问|收束|反打|站边|发言|说)?"
+
+        def with_colon(match: re.Match) -> str:
+            actor = match.group("actor").upper()
+            phase = match.group("phase")
+            func = re.sub(r"\s+", "", match.group("func") or "")
+            body = match.group("body").strip()
+            prefix = f"{func}：" if func else ""
+            return f"{phase}\n{actor}: {prefix}{body}"
+
+        text = re.sub(
+            rf"(?P<actor>P\d+)\s*在?\s*(?P<phase>{phase_word})\s*(?P<func>{function})\s*[:：]\s*(?P<body>[^。；;\n]+)",
+            with_colon,
+            text,
+            flags=re.I,
+        )
+
+        def no_colon(match: re.Match) -> str:
+            actor = match.group("actor").upper()
+            phase = match.group("phase")
+            body = match.group("body").strip()
+            return f"{phase}\n{actor}: 补充说{body}"
+
+        return re.sub(
+            rf"(?P<actor>P\d+)\s*在?\s*(?P<phase>{phase_word})\s*补充说(?P<body>[^。；;\n]+)",
+            no_colon,
+            text,
+            flags=re.I,
+        )
+
+    def _tag_event_phase(self, event: GameEvent, bucket_phase: str) -> None:
+        display_phase = event.metadata.get("display_phase")
+        if event.phase == "night":
+            display_phase = "night"
+        elif event.phase in {"speech", "vote", "claim"}:
+            display_phase = "day"
+        event.metadata.setdefault("bucket_phase", display_phase or bucket_phase)
+        event.metadata.setdefault("phase_id", canonical_phase_id(event.round_id, str(event.metadata.get("bucket_phase") or bucket_phase)))
 
     def _infer_players(self, text: str, events: list[GameEvent], roles: dict[str, int]) -> list[str]:
         explicit = sorted({p.upper() for p in re.findall(r"\bP\d+\b", text, flags=re.I)}, key=lambda x: int(x[1:]))
@@ -509,6 +635,14 @@ class GameParser:
                     roles[role] = int(match.group(1))
                     break
         return roles
+
+    def _infer_win_condition(self, text: str) -> str:
+        return "kill_all" if "屠城" in text else "kill_side"
+
+    def _infer_has_sheriff(self, text: str) -> bool:
+        if any(token in text for token in ("无警长", "无竞选警长", "不竞选警长")):
+            return False
+        return any(token in text for token in ("有警长", "竞选警长", "上警", "警下", "警徽", "警长"))
 
     def _normalize_role_words(self, raw: str) -> str:
         return (
@@ -544,12 +678,15 @@ class GameParser:
         if not events:
             vote = re.search(r"(?P<actor>P\d+|[A-Za-z0-9_\-\u4e00-\u9fff]+)\s*(?:vote|votes|投票|投)\s*(?P<target>P\d+|[A-Za-z0-9_\-\u4e00-\u9fff]+)", line, re.I)
             if vote:
+                actor_raw = vote.group("actor")
+                actor_match = re.search(r"P\d+", actor_raw, re.I)
+                actor = actor_match.group(0).upper() if actor_match else actor_raw
                 events.append(
                     GameEvent(
                         event_id=f"E{idx}",
                         round_id=round_id,
                         phase="vote",
-                        actor=vote.group("actor").upper(),
+                        actor=actor,
                         target=vote.group("target").upper(),
                         content=line,
                         public=True,
@@ -566,8 +703,9 @@ class GameParser:
                 round_id=round_id,
                 phase="speech",
                 actor=actor_match.group("actor").upper(),
-                content=line,
+                content=line.strip(),
                 public=True,
+                metadata={"speech_function": self._speech_function(line), "exclude_from_advice": self._is_fragment_speech(line)},
             )
         death_match = re.search(r"(?P<target>P\d+)\s*(?:出局|死亡|死了|died|was\s+eliminated|was\s+killed|eliminated)", line, re.I)
         if death_match:
@@ -580,6 +718,28 @@ class GameParser:
                 public=True,
             )
         return None
+
+    def _is_fragment_speech(self, content: str) -> bool:
+        compact = re.sub(r"\s+", "", str(content or ""))
+        if re.fullmatch(r"P\d+在?", compact, re.I):
+            return True
+        return compact in {"自己上", "补充表水", "直接表水", "补充", "在"}
+
+    def _speech_function(self, content: str) -> str:
+        text = str(content or "")
+        if "遗言" in text:
+            return "遗言"
+        if "表水" in text:
+            return "补充表水" if "补充" in text else "直接表水"
+        if any(token in text for token in ("追问", "问", "为什么")):
+            return "追问"
+        if any(token in text for token in ("收束", "归票", "票压")):
+            return "收束"
+        if any(token in text for token in ("反打", "抗推", "打我")):
+            return "反打"
+        if any(token in text for token in ("站边", "认 P", "信 P")):
+            return "站边"
+        return "发言"
 
     def _parse_embedded_death(self, line: str, idx: int, round_id: int) -> GameEvent | None:
         death_match = re.search(r"(?:最后|最终|then|finally)?\s*(?P<target>P\d+)\s*(?:出局|死亡|died|was\s+eliminated|eliminated)", line, re.I)

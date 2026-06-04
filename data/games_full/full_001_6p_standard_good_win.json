@@ -1,0 +1,321 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_full_game_v1",
+  "game_id": "full_001_6p_standard_good_win",
+  "title": "6人标准局完整局：双预言家对跳后好人胜利",
+  "source_type": "manual_test_case",
+  "source_url": "",
+  "source_title": "人工完整测试局",
+  "source_platform": "local_manual",
+  "source_completeness": "A1",
+  "source_usage_note": "完整局种子数据；公共文本为原创整理，不复制网页或节目正文。",
+  "copyright_note": "仅保留公开来源索引与短备注；训练或展示文本为原创整理。",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长",
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "hidden_truth": {
+    "identities": {
+      "P1": "预言家",
+      "P2": "狼人",
+      "P3": "平民",
+      "P4": "狼人",
+      "P5": "守卫",
+      "P6": "平民"
+    },
+    "night_actions": [
+      {
+        "phase_id": "N1",
+        "wolves_kill": "P5",
+        "guard_protects": "P1"
+      }
+    ],
+    "full_result": {
+      "winner": "good",
+      "winner_label": "好人阵营",
+      "win_reason": "wolves_exiled",
+      "win_reason_label": "两名狼人均被放逐",
+      "final_alive_players": [
+        "P1",
+        "P3",
+        "P6"
+      ],
+      "final_dead_players": [
+        "P2",
+        "P4",
+        "P5"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [
+        {
+          "type": "night_result",
+          "content": "第零夜平安夜。"
+        }
+      ],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "no_sheriff_peace_random_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P3",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P3",
+          "speech_summary": "P3 先说昨晚平安夜，今天不要急着裸投，等后面身份牌和发言出来再判断。"
+        },
+        {
+          "actor": "P4",
+          "speech_summary": "P4 跳预言家给 P2 金水，说验 P2 是因为 P2 开局一直在看 P3 的态度。"
+        },
+        {
+          "actor": "P5",
+          "speech_summary": "P5 追问 P4 为什么先验 P2，以及如果 P4 晚上还活着下一验会放在哪里。"
+        },
+        {
+          "actor": "P6",
+          "speech_summary": "P6 认为 P4 的金水理由有点绕，P2 接金水后也要讲自己的站边标准。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 跳预言家查杀 P4，理由是 P4 开局急着找抗推。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 接 P4 金水后站 P4，但承认自己主要是听感，还没完整比较 P1、P4 的验人理由。"
+        }
+      ],
+      "votes": {
+        "P1": "P4",
+        "P2": "P1",
+        "P3": "P4",
+        "P4": "P1",
+        "P5": "P4",
+        "P6": "P4"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P4",
+        "death_type": "day_exile",
+        "phase_id": "D1"
+      },
+      "last_words": [
+        {
+          "player": "P4",
+          "content": "P4 遗言坚持 P1 是悍跳，P2 是自己的金水。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P6"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [
+        {
+          "player": "P5",
+          "death_type": "night_kill",
+          "phase_id": "N1",
+          "content": "夜里 P5 死亡。"
+        }
+      ],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P2",
+        "P3",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "alive_players_before": [
+        "P1",
+        "P2",
+        "P3",
+        "P6"
+      ],
+      "speech_order_rule": "no_sheriff_after_death_next_clockwise",
+      "sheriff_player": null,
+      "speech_start_player": "P6",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [
+        {
+          "actor": "P6",
+          "speech_summary": "P6 认为夜里 P5 死亡像是在压掉要求补验人的位置。"
+        },
+        {
+          "actor": "P1",
+          "speech_summary": "P1 说 P4 出局后 P2 的金水关系要回头看，今天优先出 P2。"
+        },
+        {
+          "actor": "P2",
+          "speech_summary": "P2 表水说自己只是听感站边，反打 P1 借夜死带节奏。"
+        },
+        {
+          "actor": "P3",
+          "speech_summary": "P3 认为 P2 两天都没有补出独立逻辑，愿意跟 P1 出 P2。"
+        }
+      ],
+      "votes": {
+        "P1": "P2",
+        "P2": "P1",
+        "P3": "P2",
+        "P6": "P2"
+      },
+      "public_events": [],
+      "public_deaths": [],
+      "exile": {
+        "player": "P2",
+        "death_type": "day_exile",
+        "phase_id": "D2"
+      },
+      "last_words": [
+        {
+          "player": "P2",
+          "content": "P2 遗言说 P1 还可能是狼，P6 不要只跟票。"
+        }
+      ],
+      "alive_players_after": [
+        "P1",
+        "P3",
+        "P6"
+      ],
+      "game_result": null
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "alive_players_before": [
+        "P1",
+        "P3",
+        "P6"
+      ],
+      "speech_order_rule": "",
+      "sheriff_player": null,
+      "speech_start_player": "",
+      "speech_direction": "clockwise",
+      "sheriff_last_speech": false,
+      "speeches": [],
+      "votes": {},
+      "public_events": [],
+      "public_deaths": [],
+      "exile": null,
+      "last_words": [],
+      "alive_players_after": [
+        "P1",
+        "P3",
+        "P6"
+      ],
+      "game_result": {
+        "winner": "good",
+        "winner_label": "好人阵营",
+        "win_reason": "wolves_exiled",
+        "win_reason_label": "两名狼人均被放逐",
+        "final_alive_players": [
+          "P1",
+          "P3",
+          "P6"
+        ],
+        "final_dead_players": [
+          "P2",
+          "P4",
+          "P5"
+        ]
+      }
+    }
+  ],
+  "public_text": "第零夜平安夜。P3：P3 先说昨晚平安夜，今天不要急着裸投，等后面身份牌和发言出来再判断。P4：P4 跳预言家给 P2 金水，说验 P2 是因为 P2 开局一直在看 P3 的态度。P5：P5 追问 P4 为什么先验 P2，以及如果 P4 晚上还活着下一验会放在哪里。P6：P6 认为 P4 的金水理由有点绕，P2 接金水后也要讲自己的站边标准。P1：P1 跳预言家查杀 P4，理由是 P4 开局急着找抗推。P2：P2 接 P4 金水后站 P4，但承认自己主要是听感，还没完整比较 P1、P4 的验人理由。投票时 P1、P3、P5、P6 投 P4；P2、P4 投 P1。P4 出局。P4 遗言：P4 遗言坚持 P1 是悍跳，P2 是自己的金水。夜里 P5 死亡。P6：P6 认为夜里 P5 死亡像是在压掉要求补验人的位置。P1：P1 说 P4 出局后 P2 的金水关系要回头看，今天优先出 P2。P2：P2 表水说自己只是听感站边，反打 P1 借夜死带节奏。P3：P3 认为 P2 两天都没有补出独立逻辑，愿意跟 P1 出 P2。投票时 P1、P3、P6 投 P2；P2 投 P1。P2 出局。P2 遗言：P2 遗言说 P1 还可能是狼，P6 不要只跟票。游戏结束，好人阵营获胜，原因是两名狼人均被放逐。",
+  "game_result": {
+    "winner": "good",
+    "winner_label": "好人阵营",
+    "win_reason": "wolves_exiled",
+    "win_reason_label": "两名狼人均被放逐",
+    "final_alive_players": [
+      "P1",
+      "P3",
+      "P6"
+    ],
+    "final_dead_players": [
+      "P2",
+      "P4",
+      "P5"
+    ]
+  },
+  "simulated_completion_fields": []
+}

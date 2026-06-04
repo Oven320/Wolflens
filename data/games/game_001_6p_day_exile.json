@@ -1,0 +1,45 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "wolflens_data_v1",
+  "dataset_status": "partial_legacy",
+  "completeness_grade": "B",
+  "game_id": "game_001_6p_day_exile",
+  "title": "6人标准局：双预言家对跳与白天放逐",
+  "source_type": "manual_test_case",
+  "source_usage_note": "人工整理的 UI 与状态逻辑测试局，不对应真实玩家。",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长",
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": ["P1", "P2", "P3", "P4", "P5", "P6"],
+  "phases": [
+    {
+      "phase_id": "N0",
+      "name": "第零夜",
+      "public_events": [{"type": "night_result", "content": "第零夜平安夜。"}]
+    },
+    {
+      "phase_id": "D1",
+      "name": "第一天",
+      "public_events": [
+        {"type": "speech", "actor": "P1", "speech_summary": "P1 跳预言家，给 P4 查杀，并说明验 P4 是因为他开局急着找抗推。"},
+        {"type": "speech", "actor": "P2", "speech_summary": "P2 收到 P4 的金水后站 P4，但只说语气更像真预。"},
+        {"type": "speech", "actor": "P3", "speech_summary": "P3 追问 P2 为什么不比较 P1、P4 的验人理由。"},
+        {"type": "speech", "actor": "P4", "speech_summary": "P4 对跳预言家，给 P2 发金水，反打 P1 查杀丢得太快。"},
+        {"type": "speech", "actor": "P5", "speech_summary": "P5 要求两边都报下一验，不想只听一个查杀结论。"},
+        {"type": "speech", "actor": "P6", "speech_summary": "P6 认为 P2 站边太快，理由没有补出来。"},
+        {"type": "vote", "votes": {"P1": "P4", "P2": "P1", "P3": "P4", "P4": "P1", "P5": "P4", "P6": "P4"}},
+        {"type": "exile", "target": "P4", "death_type": "day_exile", "last_words": "P4 遗言说 P1 是悍跳，P2 是自己的金水。"}
+      ]
+    },
+    {
+      "phase_id": "N1",
+      "name": "第一夜",
+      "public_events": [{"type": "death", "target": "P5", "death_type": "night_kill", "content": "夜里 P5 死亡。"}]
+    }
+  ],
+  "public_text": "第零夜平安夜。第一天 P1 跳预言家，给 P4 查杀，并说明验 P4 是因为他开局急着找抗推。P2 收到 P4 的金水后站 P4，但只说语气更像真预。P3 追问 P2 为什么不比较 P1、P4 的验人理由。P4 对跳预言家，给 P2 发金水，反打 P1 查杀丢得太快。P5 要求两边都报下一验，不想只听一个查杀结论。P6 认为 P2 站边太快，理由没有补出来。投票时 P1、P3、P5、P6 投 P4，P2、P4 投 P1，P4 出局。P4 遗言说 P1 是悍跳，P2 是自己的金水。夜里 P5 死亡。",
+  "hidden_truth": {
+    "identities": {"P1": "预言家", "P2": "狼人", "P3": "平民", "P4": "狼人", "P5": "守卫", "P6": "平民"},
+    "night_actions": [{"phase_id": "N1", "wolves_kill": "P5", "guard_protects": "P1"}]
+  }
+}

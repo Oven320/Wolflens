@@ -1,0 +1,27 @@
+{
+  "record_type": "ExampleInput",
+  "schema_version": "wolflens_example_full_v2",
+  "example_id": "example_boot_v1_002_6p_standard_wolf_win",
+  "game_id": "boot_v1_002_6p_standard_wolf_win",
+  "title": "6人标准局：S0规则模拟 好人连续抗推出错后狼人胜",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长",
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "selected_player": "P1",
+  "public_text": "第零夜平安夜。\nP2：P2 给出狼坑判断：P4 和刚才轻轻带过问题的位置不能同时放下。（D1 第1位发言）\nP3：P3 做倒钩风险提醒：有人表面站真预，实际一直在替抗推位降低压力。（D1 第2位发言）\nP4：P4 吃到查杀后反问对方验人心路，并要求好人比较两边对后续轮次的安排。（D1 第3位发言）\nP5：P5 被点名后表水，说自己的判断来自刚才听到的发言，不是为了躲在场上多数意见后面。（D1 第4位发言）\nP6：P6 作为末置位收束：今天先处理 P4，明天优先检查谁在这个压力点上顺水推舟。（D1 第5位发言）\nP1：P1 讨论技能牌是否该跳，认为现在只有能改变轮次的信息才值得公开。（D1 第6位发言）\n投票时 P1、P4 投 P2；P2、P3、P5、P6 投 P4。\nP4 被放逐出局。\nP4 遗言：P4 遗言说 P2、P5 推自己太顺。\n夜里 P1 死亡。\nP2：P2 给出狼坑判断：P3 和刚才轻轻带过问题的位置不能同时放下。（D2 第1位发言）\nP3：P3 做倒钩风险提醒：有人表面站真预，实际一直在替抗推位降低压力。（D2 第2位发言）\nP5：P5 先声明自己今天的目标：不急着定死身份，先要求 P3 解释上一轮为什么把压力转到别人身上。（D2 第3位发言）\nP6：P6 给出狼坑判断：P3 和刚才轻轻带过问题的位置不能同时放下。（D2 第4位发言）\n投票时 P2、P5、P6 投 P3；P3 投 P2。\nP3 被放逐出局。\nP3 遗言：P3 遗言说 P5 一直在借 P2 的话收票。\n游戏结束，狼人阵营获胜，原因是神职边被清空。",
+  "source_type": "rule_simulated_full_game",
+  "source_url": "",
+  "source_title": "人工完整测试局",
+  "source_platform": "local_manual",
+  "source_completeness": "A1_manual_or_real_inspired_rewrite",
+  "source_usage_note": "S0 rule-simulated full game for pipeline/SFT format experiments; not real-world gold.",
+  "copyright_note": "仅保留来源索引和短备注；GameRecord 内容为结构化重构。"
+}

@@ -1,0 +1,284 @@
+{
+  "status": "ok",
+  "note": "Data-level app output readiness check. No adapter/model inference was run.",
+  "checked_games": 5,
+  "results": [
+    {
+      "game_id": "sim_v1_001_6p_standard_good_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "alive_count": 6,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "alive_count": 4,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "advice_checks": [
+        {
+          "selected_player": "P1",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P2",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P5",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        }
+      ],
+      "no_sheriff_terms_ok": true,
+      "win_condition": "kill_side",
+      "source_truth_level": "rule_simulated_full_game"
+    },
+    {
+      "game_id": "sim_v1_004_9p_standard_wolf_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "alive_count": 9,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "alive_count": 7,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "alive_count": 5,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "advice_checks": [
+        {
+          "selected_player": "P1",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P2",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P5",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        }
+      ],
+      "no_sheriff_terms_ok": true,
+      "win_condition": "kill_side",
+      "source_truth_level": "rule_simulated_full_game"
+    },
+    {
+      "game_id": "sim_v1_005_12p_standard_good_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "alive_count": 12,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "alive_count": 10,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "alive_count": 8,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D4",
+          "alive_count": 6,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "advice_checks": [
+        {
+          "selected_player": "P2",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P4",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P3",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        }
+      ],
+      "no_sheriff_terms_ok": true,
+      "win_condition": "kill_side",
+      "source_truth_level": "rule_simulated_full_game"
+    },
+    {
+      "game_id": "sim_v1_007_12p_white_wolf_king_good_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "alive_count": 12,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "alive_count": 9,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "alive_count": 7,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D4",
+          "alive_count": 5,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "advice_checks": [
+        {
+          "selected_player": "P3",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P6",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P7",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        }
+      ],
+      "no_sheriff_terms_ok": true,
+      "win_condition": "kill_side",
+      "source_truth_level": "rule_simulated_full_game"
+    },
+    {
+      "game_id": "sim_v1_010_10p_kill_all_wolf_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "alive_count": 10,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "alive_count": 8,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "alive_count": 6,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D4",
+          "alive_count": 4,
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "advice_checks": [
+        {
+          "selected_player": "P1",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P2",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        },
+        {
+          "selected_player": "P4",
+          "contains_selected_player": true,
+          "has_good_and_wolf_advice": true,
+          "good_wolf_different": true,
+          "has_cause": false,
+          "has_evidence": true
+        }
+      ],
+      "no_sheriff_terms_ok": true,
+      "win_condition": "kill_all",
+      "source_truth_level": "rule_simulated_full_game"
+    }
+  ]
+}

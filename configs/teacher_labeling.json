@@ -1,0 +1,29 @@
+{
+  "enabled": false,
+  "purpose": "Generate draft AnalysisRecord only after a verified GameRecord exists.",
+  "teacher_model": {
+    "provider": null,
+    "model_name": null,
+    "recommended_capability": "strong reasoning model such as GPT-5.5 pro or equivalent",
+    "hardcoded_model": false
+  },
+  "allowed_input_record_type": "GameRecord",
+  "output_record_type": "AnalysisRecord",
+  "must_not_write_gold": true,
+  "must_not_export_sft_directly": true,
+  "required_before_sft_export": [
+    "verify_full_game_records.py passes",
+    "verify_analysis_records.py passes",
+    "human_reviewed == true",
+    "usable_for_sft == true"
+  ],
+  "logging_required_if_enabled": {
+    "provider": true,
+    "model_name": true,
+    "timestamp": true,
+    "prompt": true,
+    "output": true,
+    "human_review_status": true
+  },
+  "notes": "This config is a dormant labeling plan. It does not start fine-tuning, LoRA, QLoRA, or SFT export."
+}

@@ -1,0 +1,21 @@
+{
+  "run_name": "sft_verified30",
+  "started_at": "2026-06-03T07:18:38.414762Z",
+  "requested_action": "validate_only",
+  "config_path": "D:\\Github\\wolflens\\configs\\sft_verified30.json",
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\wolflens_sft_candidates_verified30.jsonl",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+  "dependencies": {
+    "torch": true,
+    "transformers": true,
+    "datasets": true,
+    "peft": true,
+    "accelerate": true,
+    "bitsandbytes": false
+  },
+  "validated_rows": 30,
+  "verification_ready_rows": 30,
+  "status": "validated_not_trained",
+  "reason": "Validation only. SFT training is paused by default while GameRecord/AnalysisRecord boundaries are being reviewed."
+}

@@ -2,13 +2,20 @@ from __future__ import annotations
 
 from collections import Counter
 
-from .schema import BeliefState, EvidenceCard, GameEvent, GameState, SpeechAnalysis
+from .player_state import get_death_records
+from .schema import BeliefState, EvidenceCard, GameConfig, GameEvent, GameState, SpeechAnalysis
 
 
 class EvidenceBuilder:
     """Convert events and social signals into compact, UI-friendly evidence cards."""
 
-    def build(self, events: list[GameEvent], state: GameState, speech: SpeechAnalysis) -> list[EvidenceCard]:
+    def build(
+        self,
+        events: list[GameEvent],
+        state: GameState,
+        speech: SpeechAnalysis,
+        config: GameConfig | None = None,
+    ) -> list[EvidenceCard]:
         cards: list[EvidenceCard] = []
         signal_by_event = {signal.event_id: signal for signal in speech.signals}
         vote_counts = {round_id: Counter(votes.values()) for round_id, votes in state.votes.items()}
@@ -23,6 +30,7 @@ class EvidenceBuilder:
                 signal_type=primary_signal.signal_type if primary_signal else None,
                 vote_counts=vote_counts,
                 display_order=order,
+                config=config,
             )
             if card:
                 card.agent_source = sorted({"SpeechSignalAgent"} if event_signals else {"StateTracker"})
@@ -36,8 +44,9 @@ class EvidenceBuilder:
         state: GameState,
         speech: SpeechAnalysis,
         beliefs: BeliefState,
+        config: GameConfig | None = None,
     ) -> dict[str, EvidenceCard]:
-        cards = self.build(events, state, speech)
+        cards = self.build(events, state, speech, config=config)
         store = {card.evidence_id: card for card in cards}
         by_event = {card.source_event_id: card for card in cards}
         event_lookup = {event.event_id: event for event in events}
@@ -61,6 +70,7 @@ class EvidenceBuilder:
         signal_type: str | None,
         vote_counts: dict[int, Counter],
         display_order: int,
+        config: GameConfig | None = None,
     ) -> EvidenceCard | None:
         if event.phase == "speech":
             players = [p for p in [event.actor, event.target] if p]
@@ -101,20 +111,26 @@ class EvidenceBuilder:
                 display_order=display_order,
             )
         if event.phase == "death":
-            target = event.target or event.actor
-            if not target:
+            records = get_death_records(event)
+            if not records:
                 return None
+            targets = [record["player"] for record in records]
+            labels = [f"{record['player']} {record['label']}" for record in records]
+            if config and config.win_condition == "kill_all":
+                interpretation = "屠城规则下，死亡/出局会压缩总人数和剩余轮次；缺少夜晚行动时不能直接定性。"
+            else:
+                interpretation = "屠边规则下，死亡/出局会改变神职边、平民边和后续票型收益；缺少夜晚行动时不能直接定性。"
             return EvidenceCard(
                 evidence_id=f"EC-{event.event_id}",
                 source_event_id=event.event_id,
-                short_label=f"{target} 出局" if "夜" not in event.content and "night" not in event.content.lower() else f"{target} 夜间死亡",
+                short_label="、".join(labels),
                 source_text=event.content,
-                fact=f"{target} 出局或死亡",
-                interpretation="死亡/出局会改变身份声明链和后续票型收益，但缺少夜晚行动时不能直接定性。",
+                fact=f"{'、'.join(targets)} 出局或死亡",
+                interpretation=interpretation,
                 uncertainty="medium",
-                affected_players=[target],
+                affected_players=targets,
                 supports=[],
-                weakens=[target],
+                weakens=targets,
                 agent_source=["StateTracker", "CounterfactualSimulator"],
                 importance="core",
                 display_order=display_order,

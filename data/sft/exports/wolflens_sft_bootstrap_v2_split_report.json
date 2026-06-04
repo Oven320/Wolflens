@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "train_rows": 48,
+  "eval_rows": 12,
+  "eval_games": [
+    "boot_v1_001_6p_standard_good_win",
+    "boot_v1_004_9p_standard_wolf_win",
+    "boot_v1_005_12p_standard_good_win",
+    "boot_v1_010_10p_kill_all_wolf_win"
+  ],
+  "train_games": [
+    "boot_v1_002_6p_standard_wolf_win",
+    "boot_v1_003_9p_standard_good_win",
+    "boot_v1_006_12p_standard_wolf_win",
+    "boot_v1_007_12p_white_wolf_king_good_win",
+    "boot_v1_008_12p_white_wolf_king_wolf_win",
+    "boot_v1_009_8p_kill_all_good_win",
+    "boot_v2_001_6p_standard_good_win",
+    "boot_v2_002_6p_standard_wolf_win",
+    "boot_v2_003_9p_standard_good_win",
+    "boot_v2_004_9p_standard_wolf_win",
+    "boot_v2_005_12p_standard_good_win",
+    "boot_v2_006_12p_standard_wolf_win",
+    "boot_v2_007_12p_white_wolf_king_good_win",
+    "boot_v2_008_12p_white_wolf_king_wolf_win",
+    "boot_v2_009_8p_kill_all_good_win",
+    "boot_v2_010_10p_kill_all_wolf_win"
+  ],
+  "split_note": "Grouped by game_id; eval covers 6p, 9p, 12p, kill_all, good and wolf wins."
+}

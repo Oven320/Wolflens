@@ -1,0 +1,24 @@
+{
+  "record_type": "ExampleInput",
+  "schema_version": "wolflens_data_v1",
+  "example_id": "example_game_005_8p_kill_all_no_sheriff",
+  "game_id": "game_005_8p_kill_all_no_sheriff",
+  "title": "8人屠城无警长局：抗推节奏与关键改票",
+  "board_config": "8人自定义局：预言家、女巫、猎人、2狼人、3平民；屠城；无警长",
+  "win_condition": "kill_all",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+  ],
+  "selected_player": "P1",
+  "public_text": "第零夜平安夜。第一天 P1 轻踩 P6，认为 P6 只在重复别人观点。P2 说屠城局不能随便推出信息少的人，要看谁在推动抗推。P3 打 P4 一直旁观，要求 P4 给出怀疑位。P4 回应自己在等票型，但更怀疑 P3 抢节奏。P5 认为 P1 的打点有点轻，不足以直接出 P6。P6 表水说自己不是跟票，只是觉得 P3、P4 的互打更有信息。P7 认为 P2 的提醒有价值，但 P2 也要给出明确狼坑。P8 说 P3 把 P4 做成焦点太早，可能是在找抗推。投票时 P1、P5 投 P6，P2、P4、P6、P7、P8 投 P3，P3 投 P4，P3 出局。P3 遗言说 P4 的旁观没有解释清楚，P8 像在顺势打自己。夜里 P2 死亡。",
+  "source_type": "manual_test_case",
+  "source_usage_note": "人工整理的屠城和无警长规则测试局，不对应真实玩家。"
+}

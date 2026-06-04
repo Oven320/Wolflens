@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from .player_state import compute_player_state_by_phase
 from .schema import GameConfig, GameEvent, GameState
 
 
@@ -17,11 +18,8 @@ class StateTracker:
     }
 
     def track(self, config: GameConfig, events: list[GameEvent]) -> GameState:
-        alive = list(config.players)
-        dead: list[str] = []
         claims: dict[str, list[str]] = {player: [] for player in config.players}
         votes: dict[int, dict[str, str]] = {}
-        deaths: list[dict[str, str]] = []
         timeline: list[str] = []
         event_index = {event.event_id: event for event in events}
 
@@ -36,19 +34,14 @@ class StateTracker:
                             claims[event.actor].append(role)
             elif event.phase == "vote" and event.actor and event.target:
                 votes.setdefault(event.round_id, {})[event.actor] = event.target
-            elif event.phase == "death":
-                target = event.target or event.actor
-                if target and target in alive:
-                    alive.remove(target)
-                    dead.append(target)
-                    deaths.append({"round_id": str(event.round_id), "player": target, "event_id": event.event_id})
+        player_state = compute_player_state_by_phase(events, config.players)
 
         return GameState(
-            alive_players=alive,
-            dead_players=dead,
+            alive_players=player_state["alive_players"],
+            dead_players=player_state["dead_players"],
             claims={k: v for k, v in claims.items() if v},
             votes=votes,
-            deaths=deaths,
+            deaths=list(player_state["death_records"].values()),
             timeline=timeline,
             event_index=event_index,
         )

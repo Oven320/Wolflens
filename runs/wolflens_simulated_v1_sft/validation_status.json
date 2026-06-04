@@ -1,0 +1,20 @@
+{
+  "run_name": "wolflens_simulated_v1_sft",
+  "started_at": "2026-06-03T13:55:04.577062Z",
+  "requested_action": "validate_only",
+  "config_path": "configs\\sft_simulated_v1.json",
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_simulated_v1.jsonl",
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_simulated_v1_lora",
+  "dependencies": {
+    "torch": true,
+    "transformers": true,
+    "datasets": true,
+    "peft": true,
+    "accelerate": true,
+    "bitsandbytes": false
+  },
+  "status": "blocked",
+  "reason": "[Errno 2] No such file or directory: 'D:\\\\Github\\\\wolflens\\\\data\\\\sft\\\\exports\\\\wolflens_sft_simulated_v1.jsonl'",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Github\\wolflens\\tools\\train_wolflens_sft.py\", line 220, in main\n    rows = validate_training_rows(train_file)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Github\\wolflens\\tools\\train_wolflens_sft.py\", line 55, in validate_training_rows\n    for line_number, line in enumerate(path.read_text(encoding=\"utf-8-sig\").splitlines(), start=1):\n                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Software\\anaconda3\\Lib\\pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Software\\anaconda3\\Lib\\pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Github\\\\wolflens\\\\data\\\\sft\\\\exports\\\\wolflens_sft_simulated_v1.jsonl'\n"
+}

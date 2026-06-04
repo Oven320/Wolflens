@@ -1,0 +1,245 @@
+{
+  "status": "ok",
+  "note": "Bootstrap app data/advice readiness check in base mode; no adapter inference requested.",
+  "model_mode": "base",
+  "adapter_exists": true,
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_bootstrap_v1_lora",
+  "checked_games": 5,
+  "results": [
+    {
+      "game_id": "boot_v1_001_6p_standard_good_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "approved_analysis_records": 3,
+      "pending_annotation_tasks": 3,
+      "no_sheriff_terms_ok": true,
+      "advice_checks": [
+        {
+          "selected_player": "P1",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P2",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P5",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        }
+      ],
+      "source_truth_level": "rule_simulated_full_game_with_real_speech_style"
+    },
+    {
+      "game_id": "boot_v1_004_9p_standard_wolf_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "approved_analysis_records": 3,
+      "pending_annotation_tasks": 3,
+      "no_sheriff_terms_ok": true,
+      "advice_checks": [
+        {
+          "selected_player": "P1",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P2",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P5",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        }
+      ],
+      "source_truth_level": "rule_simulated_full_game_with_real_speech_style"
+    },
+    {
+      "game_id": "boot_v1_005_12p_standard_good_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D4",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "approved_analysis_records": 3,
+      "pending_annotation_tasks": 3,
+      "no_sheriff_terms_ok": true,
+      "advice_checks": [
+        {
+          "selected_player": "P2",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P4",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P3",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        }
+      ],
+      "source_truth_level": "rule_simulated_full_game_with_real_speech_style"
+    },
+    {
+      "game_id": "boot_v1_007_12p_white_wolf_king_good_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D4",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "approved_analysis_records": 3,
+      "pending_annotation_tasks": 3,
+      "no_sheriff_terms_ok": true,
+      "advice_checks": [
+        {
+          "selected_player": "P3",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P6",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P7",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        }
+      ],
+      "source_truth_level": "rule_simulated_full_game_with_real_speech_style"
+    },
+    {
+      "game_id": "boot_v1_010_10p_kill_all_wolf_win",
+      "player_count_ok": true,
+      "phase_checks": [
+        {
+          "phase_id": "D1",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D2",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D3",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        },
+        {
+          "phase_id": "D4",
+          "speech_coverage_ok": true,
+          "votes_complete": true
+        }
+      ],
+      "approved_analysis_records": 3,
+      "pending_annotation_tasks": 3,
+      "no_sheriff_terms_ok": true,
+      "advice_checks": [
+        {
+          "selected_player": "P1",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P2",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        },
+        {
+          "selected_player": "P4",
+          "personal_mentions_player": true,
+          "faction_advice_distinct": true,
+          "no_cause": true
+        }
+      ],
+      "source_truth_level": "rule_simulated_full_game_with_real_speech_style"
+    }
+  ]
+}

@@ -1,0 +1,633 @@
+{
+  "generated_at": "2026-06-02T16:04:18.111881Z",
+  "dataset": "D:\\Github\\wolflens\\data\\sft\\wolflens_sft_candidates_verified30.jsonl",
+  "sample_count": 5,
+  "note": "Base mode requires OPENAI_API_KEY. sft_verified30 mode runs locally only when the adapter exists. Unavailable modes retain prompts and expected checks for later manual execution.",
+  "samples": [
+    {
+      "game_id": "case_006",
+      "selected_player": "P6",
+      "meta": {
+        "project": "WolfLens",
+        "task_type": "sft_review_advice",
+        "game_id": "case_006",
+        "selected_player": "P6",
+        "schema_version": "wolflens_sft_v0",
+        "board_config": "9人标准局：预言家、女巫、猎人、3狼人、3平民；屠边；无警长",
+        "win_condition": "kill_side",
+        "has_sheriff": false,
+        "truth_completeness": "complete",
+        "verification_ready": true,
+        "dataset_use": "reasoning_verification",
+        "hidden_truth_for_dataset_construction": {
+          "identities": {
+            "P1": "预言家",
+            "P2": "平民",
+            "P3": "平民",
+            "P4": "猎人",
+            "P5": "女巫",
+            "P6": "狼人",
+            "P7": "狼人",
+            "P8": "狼人",
+            "P9": "平民"
+          },
+          "night_actions": [
+            {
+              "phase": "第零夜",
+              "wolves_kill": "P9",
+              "witch_action": "未使用解药"
+            },
+            {
+              "phase": "第一夜",
+              "wolves_kill": "P2"
+            }
+          ],
+          "construction_method": "original_reconstruction_with_complete_hidden_truth",
+          "verification_note": "隐藏真相仅供数据构造和推理答案验证；模型输入只包含 public_game_text。"
+        }
+      },
+      "prompt": [
+        {
+          "role": "system",
+          "content": "你是 WolfLens 狼人杀复盘助手。你的任务是根据自然语言对局文本，输出 selected_player 的个人建议、好人阵营建议、狼人阵营建议和复盘总结。必须使用严格 JSON；字段必须使用 phenomenon、analysis、advice；禁止使用旧版 cause 字段；不要给出绝对身份定论；所有判断应基于当前文本中的可见现象。必须遵守独立给出的 win_condition 和 has_sheriff。has_sheriff=false 时禁止输出上警、警下、警徽流、警徽归属或警长归票。"
+        },
+        {
+          "role": "user",
+          "content": "【任务】生成 WolfLens 复盘建议。\n【game_id】case_006\n【players】P1,P2,P3,P4,P5,P6,P7,P8,P9\n【board_config】9人标准局：预言家、女巫、猎人、3狼人、3平民；屠边；无警长\n【win_condition】屠边\n【has_sheriff】无\n【current_phase】第一夜结束\n【selected_player】P6\n【perspective】postgame_public_replay\n【输出要求】请输出严格 JSON，字段使用 phenomenon、analysis、advice，不要添加旧版 cause 字段。个人建议后依次输出好人阵营建议、狼人阵营建议、复盘总结。\n\n【对局文本】\n第零夜 P9 死亡。P9 遗言说自己没有额外信息。第一天 P1 跳预言家给 P3 金水，P4 质疑 P1 只报结果没讲验人理由。P5 说先让 P1 补下一验。P6 一直催大家出 P4。投票时 P1、P2、P3、P5、P8 投 P6，P4、P6、P7 投 P4，P6 出局。夜里 P2 死亡。"
+        }
+      ],
+      "expected_answer_checks": {
+        "issues": [],
+        "required_blocks": [
+          "selected_player_advice",
+          "good_faction_advice",
+          "wolf_faction_advice",
+          "review_summary"
+        ],
+        "required_fields": [
+          "phenomenon",
+          "analysis",
+          "advice"
+        ],
+        "forbidden_fields": [
+          "cause"
+        ]
+      },
+      "base": {
+        "status": "unavailable",
+        "runtime": {
+          "available": false,
+          "model": "",
+          "base_url": "",
+          "model_mode": "base",
+          "runtime": "rule_fallback",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": "OPENAI_API_KEY is not configured"
+        },
+        "output": null,
+        "issues": []
+      },
+      "sft_verified30": {
+        "status": "completed",
+        "runtime": {
+          "available": true,
+          "model": "wolflens_sft_verified30_lora",
+          "base_url": "",
+          "model_mode": "sft_verified30",
+          "runtime": "local_transformers_lora",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": ""
+        },
+        "output": {
+          "phenomenon": "P6 密切关注 P4 的出局情况。",
+          "analysis": "P6 始终催促大家出 P4，表明她可能认为 P4 是关键人物。",
+          "advice": "P6 可能希望 P4 在关键时刻发挥重要作用，因此需要继续关注她的出局动态。",
+          "personality": {
+            "good_team": [
+              "P6",
+              "P4"
+            ],
+            "wolf_team": []
+          },
+          "replay_summary": "在第一夜中，P6 密切关注 P4 的出局情况，并且一直在催促大家出 P4。尽管 P2 和 P3 的出局情况不佳，但 P6 继续努力保持关注。最终，P6 在第二天晚上成功出局，成为当晚的赢家。",
+          "win_condition": "屠边",
+          "has_sheriff": false,
+          "previous_game": null,
+          "next_game": null,
+          "last_game": null,
+          "previous_round": null,
+          "next_round": null,
+          "round_number": 1,
+          "phase": "第一夜结束",
+          "player": "P6",
+          "team": [
+            "P6",
+            "P4"
+          ],
+          "outcome": "胜利",
+          "score": {
+            "P6": 1,
+            "P4": 0
+          }
+        },
+        "issues": [
+          "missing block: selected_player_advice",
+          "missing block: good_faction_advice",
+          "missing block: wolf_faction_advice",
+          "missing block: review_summary",
+          "kill-side sample does not mention side exposure or kill value"
+        ]
+      }
+    },
+    {
+      "game_id": "case_014",
+      "selected_player": "P10",
+      "meta": {
+        "project": "WolfLens",
+        "task_type": "sft_review_advice",
+        "game_id": "case_014",
+        "selected_player": "P10",
+        "schema_version": "wolflens_sft_v0",
+        "board_config": "10人野孩子局：野孩子、预言家、女巫、猎人、3狼人、3平民；屠城；无警长",
+        "win_condition": "kill_all",
+        "has_sheriff": false,
+        "truth_completeness": "complete",
+        "verification_ready": true,
+        "dataset_use": "reasoning_verification",
+        "hidden_truth_for_dataset_construction": {
+          "identities": {
+            "P1": "狼人",
+            "P2": "预言家",
+            "P3": "平民",
+            "P4": "平民",
+            "P5": "野孩子",
+            "P6": "女巫",
+            "P7": "狼人",
+            "P8": "狼人",
+            "P9": "平民",
+            "P10": "猎人"
+          },
+          "night_actions": [
+            {
+              "phase": "第一夜",
+              "wolves_kill": "P5",
+              "witch_action": "未使用解药"
+            }
+          ],
+          "construction_method": "original_reconstruction_with_complete_hidden_truth",
+          "verification_note": "隐藏真相仅供数据构造和推理答案验证；模型输入只包含 public_game_text。"
+        }
+      },
+      "prompt": [
+        {
+          "role": "system",
+          "content": "你是 WolfLens 狼人杀复盘助手。你的任务是根据自然语言对局文本，输出 selected_player 的个人建议、好人阵营建议、狼人阵营建议和复盘总结。必须使用严格 JSON；字段必须使用 phenomenon、analysis、advice；禁止使用旧版 cause 字段；不要给出绝对身份定论；所有判断应基于当前文本中的可见现象。必须遵守独立给出的 win_condition 和 has_sheriff。has_sheriff=false 时禁止输出上警、警下、警徽流、警徽归属或警长归票。"
+        },
+        {
+          "role": "user",
+          "content": "【任务】生成 WolfLens 复盘建议。\n【game_id】case_014\n【players】P1,P2,P3,P4,P5,P6,P7,P8,P9,P10\n【board_config】10人野孩子局：野孩子、预言家、女巫、猎人、3狼人、3平民；屠城；无警长\n【win_condition】屠城\n【has_sheriff】无\n【current_phase】第一夜结束\n【selected_player】P10\n【perspective】postgame_public_replay\n【输出要求】请输出严格 JSON，字段使用 phenomenon、analysis、advice，不要添加旧版 cause 字段。个人建议后依次输出好人阵营建议、狼人阵营建议、复盘总结。\n\n【对局文本】\n第零夜平安夜。第一天 P2 跳预言家给 P9 金水，P5 说先认单边预但要听下一验。P7 认为 P3 一直在重复 P5，P3 回应说只是赞同。P10 提醒大家别只打聊得少的位置。投票时 P1、P2、P4、P6、P7、P9 投 P3，P3、P5、P8、P10 投 P7，P3 出局。夜里 P5 死亡。"
+        }
+      ],
+      "expected_answer_checks": {
+        "issues": [],
+        "required_blocks": [
+          "selected_player_advice",
+          "good_faction_advice",
+          "wolf_faction_advice",
+          "review_summary"
+        ],
+        "required_fields": [
+          "phenomenon",
+          "analysis",
+          "advice"
+        ],
+        "forbidden_fields": [
+          "cause"
+        ]
+      },
+      "base": {
+        "status": "unavailable",
+        "runtime": {
+          "available": false,
+          "model": "",
+          "base_url": "",
+          "model_mode": "base",
+          "runtime": "rule_fallback",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": "OPENAI_API_KEY is not configured"
+        },
+        "output": null,
+        "issues": []
+      },
+      "sft_verified30": {
+        "status": "completed",
+        "runtime": {
+          "available": true,
+          "model": "wolflens_sft_verified30_lora",
+          "base_url": "",
+          "model_mode": "sft_verified30",
+          "runtime": "local_transformers_lora",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": ""
+        },
+        "output": {
+          "phenomenon": "屠城",
+          "analysis": {
+            "胜利方": "P3",
+            "失败方": "P5"
+          },
+          "advice": [
+            {
+              "phenomenon": "屠城",
+              "analysis": {
+                "胜利方": "P3",
+                "失败方": "P5"
+              },
+              "advice": "P3 在场上的表现非常出色，尤其是他的策略和决策能力。他能够有效地利用自己的优势，帮助其他玩家达成目标。然而，P5 的行为在某种程度上影响了游戏的进程，尤其是在投票环节中。P3 的成功不仅在于他在场上表现出色，还在于他对对手的洞察力和应对策略。因此，P3 是这个夜晚获胜的关键因素之一。"
+            }
+          ]
+        },
+        "issues": [
+          "missing block: selected_player_advice",
+          "missing block: good_faction_advice",
+          "missing block: wolf_faction_advice",
+          "missing block: review_summary"
+        ]
+      }
+    },
+    {
+      "game_id": "case_007",
+      "selected_player": "P8",
+      "meta": {
+        "project": "WolfLens",
+        "task_type": "sft_review_advice",
+        "game_id": "case_007",
+        "selected_player": "P8",
+        "schema_version": "wolflens_sft_v0",
+        "board_config": "12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠边；有警长",
+        "win_condition": "kill_side",
+        "has_sheriff": true,
+        "truth_completeness": "complete",
+        "verification_ready": true,
+        "dataset_use": "reasoning_verification",
+        "hidden_truth_for_dataset_construction": {
+          "identities": {
+            "P1": "猎人",
+            "P2": "预言家",
+            "P3": "狼人",
+            "P4": "平民",
+            "P5": "狼人",
+            "P6": "平民",
+            "P7": "女巫",
+            "P8": "狼人",
+            "P9": "平民",
+            "P10": "平民",
+            "P11": "守卫",
+            "P12": "狼人"
+          },
+          "night_actions": [
+            {
+              "phase": "第一夜",
+              "wolves_kill": "P7",
+              "guard_protects": "P2",
+              "witch_action": "未使用解药"
+            }
+          ],
+          "construction_method": "original_reconstruction_with_complete_hidden_truth",
+          "verification_note": "隐藏真相仅供数据构造和推理答案验证；模型输入只包含 public_game_text。"
+        }
+      },
+      "prompt": [
+        {
+          "role": "system",
+          "content": "你是 WolfLens 狼人杀复盘助手。你的任务是根据自然语言对局文本，输出 selected_player 的个人建议、好人阵营建议、狼人阵营建议和复盘总结。必须使用严格 JSON；字段必须使用 phenomenon、analysis、advice；禁止使用旧版 cause 字段；不要给出绝对身份定论；所有判断应基于当前文本中的可见现象。必须遵守独立给出的 win_condition 和 has_sheriff。has_sheriff=false 时禁止输出上警、警下、警徽流、警徽归属或警长归票。"
+        },
+        {
+          "role": "user",
+          "content": "【任务】生成 WolfLens 复盘建议。\n【game_id】case_007\n【players】P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12\n【board_config】12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠边；有警长\n【win_condition】屠边\n【has_sheriff】有\n【current_phase】第一夜结束\n【selected_player】P8\n【perspective】postgame_public_replay\n【输出要求】请输出严格 JSON，字段使用 phenomenon、analysis、advice，不要添加旧版 cause 字段。个人建议后依次输出好人阵营建议、狼人阵营建议、复盘总结。\n\n【对局文本】\n第零夜平安夜。第一天竞选警长时，P2 跳预言家给 P9 金水，P5 对跳并说 P2 是查杀。P10 要求两边报警徽流。P2 当选警长。白天 P6 认 P2，P8 认 P5，P10 追问 P5 为什么没聊狼坑。P2 归票 P5。投票时 P1、P2、P3、P6、P9、P10、P11 投 P5，P4、P5、P7、P8、P12 投 P2，P5 出局。夜里 P7 死亡。"
+        }
+      ],
+      "expected_answer_checks": {
+        "issues": [],
+        "required_blocks": [
+          "selected_player_advice",
+          "good_faction_advice",
+          "wolf_faction_advice",
+          "review_summary"
+        ],
+        "required_fields": [
+          "phenomenon",
+          "analysis",
+          "advice"
+        ],
+        "forbidden_fields": [
+          "cause"
+        ]
+      },
+      "base": {
+        "status": "unavailable",
+        "runtime": {
+          "available": false,
+          "model": "",
+          "base_url": "",
+          "model_mode": "base",
+          "runtime": "rule_fallback",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": "OPENAI_API_KEY is not configured"
+        },
+        "output": null,
+        "issues": []
+      },
+      "sft_verified30": {
+        "status": "completed",
+        "runtime": {
+          "available": true,
+          "model": "wolflens_sft_verified30_lora",
+          "base_url": "",
+          "model_mode": "sft_verified30",
+          "runtime": "local_transformers_lora",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": ""
+        },
+        "output": {
+          "phenomenon": "P2 跳预言家给 P9 金水，P5 对跳并说 P2 是查杀。",
+          "analysis": "P2 跳预言家给 P9 金水，这可能暗示了某种阴谋或者不寻常的行为。P5 对跳并说 P2 是查杀，可能是为了保护自己免受威胁。",
+          "advice": {
+            "好人阵营建议": "P2 跳预言家给 P9 金水，这可能暗示了某种阴谋或者不寻常的行为。P5 对跳并说 P2 是查杀，可能是为了保护自己免受威胁。",
+            "狼人阵营建议": "P2 跳预言家给 P9 金水，这可能暗示了某种阴谋或者不寻常的行为。P5 对跳并说 P2 是查杀，可能是为了保护自己免受威胁。",
+            "复盘总结": "在这一轮选举中，P2 跳预言家给 P9 金水，这可能暗示了某种阴谋或者不寻常的行为。P5 对跳并说 P2 是查杀，可能是为了保护自己免受威胁。"
+          }
+        },
+        "issues": [
+          "missing block: selected_player_advice",
+          "missing block: good_faction_advice",
+          "missing block: wolf_faction_advice",
+          "missing block: review_summary",
+          "kill-side sample does not mention side exposure or kill value"
+        ]
+      }
+    },
+    {
+      "game_id": "case_011",
+      "selected_player": "P4",
+      "meta": {
+        "project": "WolfLens",
+        "task_type": "sft_review_advice",
+        "game_id": "case_011",
+        "selected_player": "P4",
+        "schema_version": "wolflens_sft_v0",
+        "board_config": "12人狼美人骑士局：3普通狼人、狼美人、预言家、女巫、猎人、骑士、4平民；屠边；有警长",
+        "win_condition": "kill_side",
+        "has_sheriff": true,
+        "truth_completeness": "complete",
+        "verification_ready": true,
+        "dataset_use": "reasoning_verification",
+        "hidden_truth_for_dataset_construction": {
+          "identities": {
+            "P1": "平民",
+            "P2": "预言家",
+            "P3": "狼人",
+            "P4": "平民",
+            "P5": "猎人",
+            "P6": "女巫",
+            "P7": "狼美人",
+            "P8": "狼人",
+            "P9": "骑士",
+            "P10": "平民",
+            "P11": "狼人",
+            "P12": "平民"
+          },
+          "night_actions": [
+            {
+              "phase": "第一夜",
+              "wolves_kill": "P6",
+              "witch_action": "未使用解药"
+            }
+          ],
+          "construction_method": "original_reconstruction_with_complete_hidden_truth",
+          "verification_note": "隐藏真相仅供数据构造和推理答案验证；模型输入只包含 public_game_text。"
+        }
+      },
+      "prompt": [
+        {
+          "role": "system",
+          "content": "你是 WolfLens 狼人杀复盘助手。你的任务是根据自然语言对局文本，输出 selected_player 的个人建议、好人阵营建议、狼人阵营建议和复盘总结。必须使用严格 JSON；字段必须使用 phenomenon、analysis、advice；禁止使用旧版 cause 字段；不要给出绝对身份定论；所有判断应基于当前文本中的可见现象。必须遵守独立给出的 win_condition 和 has_sheriff。has_sheriff=false 时禁止输出上警、警下、警徽流、警徽归属或警长归票。"
+        },
+        {
+          "role": "user",
+          "content": "【任务】生成 WolfLens 复盘建议。\n【game_id】case_011\n【players】P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12\n【board_config】12人狼美人骑士局：3普通狼人、狼美人、预言家、女巫、猎人、骑士、4平民；屠边；有警长\n【win_condition】屠边\n【has_sheriff】有\n【current_phase】第一夜结束\n【selected_player】P4\n【perspective】postgame_public_replay\n【输出要求】请输出严格 JSON，字段使用 phenomenon、analysis、advice，不要添加旧版 cause 字段。个人建议后依次输出好人阵营建议、狼人阵营建议、复盘总结。\n\n【对局文本】\n第零夜平安夜。第一天竞选警长时，P2 跳预言家给 P10 金水，P7 对跳并给 P4 查杀。P5 说想看警下 P4 的表水。P2 当选警长。白天 P4 表水说 P7 的查杀没有验人心路，P8 仍坚持先出 P4。P2 归票 P7。投票时 P1、P2、P3、P5、P6、P9、P10 投 P7，P4、P7、P8、P11、P12 投 P4，P7 出局。夜里 P6 死亡。"
+        }
+      ],
+      "expected_answer_checks": {
+        "issues": [],
+        "required_blocks": [
+          "selected_player_advice",
+          "good_faction_advice",
+          "wolf_faction_advice",
+          "review_summary"
+        ],
+        "required_fields": [
+          "phenomenon",
+          "analysis",
+          "advice"
+        ],
+        "forbidden_fields": [
+          "cause"
+        ]
+      },
+      "base": {
+        "status": "unavailable",
+        "runtime": {
+          "available": false,
+          "model": "",
+          "base_url": "",
+          "model_mode": "base",
+          "runtime": "rule_fallback",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": "OPENAI_API_KEY is not configured"
+        },
+        "output": null,
+        "issues": []
+      },
+      "sft_verified30": {
+        "status": "completed",
+        "runtime": {
+          "available": true,
+          "model": "wolflens_sft_verified30_lora",
+          "base_url": "",
+          "model_mode": "sft_verified30",
+          "runtime": "local_transformers_lora",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": ""
+        },
+        "output": {
+          "phenomenon": "P4 在第一夜中表现出色，成功当选为警长。",
+          "analysis": "P4 在第一夜中表现出了出色的领导能力，通过自己的努力赢得了选举，并且在接下来的比赛中表现得非常出色。",
+          "advice": {
+            "好人阵营建议": "P4 在第一夜中展现了卓越的能力和领导力，因此可以继续支持她。",
+            "狼人阵营建议": "虽然 P4 在第一夜中表现不佳，但她的领导能力和团队合作精神仍然值得肯定。",
+            "复盘总结": "尽管 P4 第一夜的表现不佳，但她依然展现出了一定的价值和潜力。她的领导能力以及团队协作精神使得她在接下来的比赛中有很大的机会。"
+          }
+        },
+        "issues": [
+          "missing block: selected_player_advice",
+          "missing block: good_faction_advice",
+          "missing block: wolf_faction_advice",
+          "missing block: review_summary",
+          "kill-side sample does not mention side exposure or kill value"
+        ]
+      }
+    },
+    {
+      "game_id": "case_008",
+      "selected_player": "P9",
+      "meta": {
+        "project": "WolfLens",
+        "task_type": "sft_review_advice",
+        "game_id": "case_008",
+        "selected_player": "P9",
+        "schema_version": "wolflens_sft_v0",
+        "board_config": "12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠城；有警长",
+        "win_condition": "kill_all",
+        "has_sheriff": true,
+        "truth_completeness": "complete",
+        "verification_ready": true,
+        "dataset_use": "reasoning_verification",
+        "hidden_truth_for_dataset_construction": {
+          "identities": {
+            "P1": "狼人",
+            "P2": "猎人",
+            "P3": "预言家",
+            "P4": "狼人",
+            "P5": "狼人",
+            "P6": "平民",
+            "P7": "平民",
+            "P8": "平民",
+            "P9": "女巫",
+            "P10": "守卫",
+            "P11": "狼人",
+            "P12": "平民"
+          },
+          "night_actions": [
+            {
+              "phase": "第一夜",
+              "wolves_kill": "P9",
+              "guard_protects": "P3",
+              "witch_action": "未使用解药"
+            }
+          ],
+          "construction_method": "original_reconstruction_with_complete_hidden_truth",
+          "verification_note": "隐藏真相仅供数据构造和推理答案验证；模型输入只包含 public_game_text。"
+        }
+      },
+      "prompt": [
+        {
+          "role": "system",
+          "content": "你是 WolfLens 狼人杀复盘助手。你的任务是根据自然语言对局文本，输出 selected_player 的个人建议、好人阵营建议、狼人阵营建议和复盘总结。必须使用严格 JSON；字段必须使用 phenomenon、analysis、advice；禁止使用旧版 cause 字段；不要给出绝对身份定论；所有判断应基于当前文本中的可见现象。必须遵守独立给出的 win_condition 和 has_sheriff。has_sheriff=false 时禁止输出上警、警下、警徽流、警徽归属或警长归票。"
+        },
+        {
+          "role": "user",
+          "content": "【任务】生成 WolfLens 复盘建议。\n【game_id】case_008\n【players】P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12\n【board_config】12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠城；有警长\n【win_condition】屠城\n【has_sheriff】有\n【current_phase】第一夜结束\n【selected_player】P9\n【perspective】postgame_public_replay\n【输出要求】请输出严格 JSON，字段使用 phenomenon、analysis、advice，不要添加旧版 cause 字段。个人建议后依次输出好人阵营建议、狼人阵营建议、复盘总结。\n\n【对局文本】\n第零夜平安夜。第一天竞选警长时，P3 跳预言家给 P12 金水，P7 退水后说更想听警下发言。P3 当选警长。白天 P4 怀疑 P8 聊得少，P6 认为 P4 把抗推位找得太早。P9 要求每个人给独立理由。P3 归票 P8。投票时 P1、P3、P4、P5、P10 投 P8，P2、P6、P7、P8、P9、P11、P12 投 P4，P4 出局。夜里 P9 死亡，警徽仍在 P3。"
+        }
+      ],
+      "expected_answer_checks": {
+        "issues": [],
+        "required_blocks": [
+          "selected_player_advice",
+          "good_faction_advice",
+          "wolf_faction_advice",
+          "review_summary"
+        ],
+        "required_fields": [
+          "phenomenon",
+          "analysis",
+          "advice"
+        ],
+        "forbidden_fields": [
+          "cause"
+        ]
+      },
+      "base": {
+        "status": "unavailable",
+        "runtime": {
+          "available": false,
+          "model": "",
+          "base_url": "",
+          "model_mode": "base",
+          "runtime": "rule_fallback",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": "OPENAI_API_KEY is not configured"
+        },
+        "output": null,
+        "issues": []
+      },
+      "sft_verified30": {
+        "status": "completed",
+        "runtime": {
+          "available": true,
+          "model": "wolflens_sft_verified30_lora",
+          "base_url": "",
+          "model_mode": "sft_verified30",
+          "runtime": "local_transformers_lora",
+          "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_sft_verified30_lora",
+          "adapter_exists": true,
+          "fallback_reason": ""
+        },
+        "output": {
+          "phenomenon": "P3 跳预言家给 P12 金水",
+          "analysis": "P3 跳预言家给 P12 金水，可能是因为他不想让 P12 想到 P3 的意图。",
+          "advice": "P3 可以考虑在投票前向 P12 提出独立的理由，或者在投票过程中保持冷静，避免因为 P12 的想法而影响自己的决策。",
+          "personality": {
+            "good_team": [
+              "P3",
+              "P4",
+              "P5"
+            ],
+            "wolf_team": [
+              "P6",
+              "P7",
+              "P8",
+              "P9",
+              "P10",
+              "P11",
+              "P12"
+            ]
+          },
+          "replay_summary": "P3 在投票中选择了 P8，这可能是由于他的独立立场和对 P8 的信任。",
+          "final_analysis": "P3 在投票中选择 P8，这可能是由于他的独立立场和对 P8 的信任。",
+          "compliment": "P3 在投票中选择 P8，这表明他在投票中表现出色，展现了他的独立性和责任感。",
+          "suggestion": "P3 在投票中选择 P8，这表明他在投票中表现出色，展现了他的独立性和责任感。",
+          "summary": "P3 在投票中选择 P8，这表明他在投票中表现出色，展现了他的独立性和责任感。"
+        },
+        "issues": [
+          "missing block: selected_player_advice",
+          "missing block: good_faction_advice",
+          "missing block: wolf_faction_advice",
+          "missing block: review_summary"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "report_path": "D:\\Github\\wolflens\\runs\\sft_verified30\\eval_report.json",
+    "samples": 5,
+    "expected_check_failures": 0,
+    "base_statuses": [
+      "unavailable"
+    ],
+    "sft_statuses": [
+      "completed"
+    ],
+    "sft_quality_passes": 0,
+    "sft_quality_failures": 5
+  }
+}
