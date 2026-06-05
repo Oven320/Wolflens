@@ -1,0 +1,22 @@
+{
+  "status": "ok",
+  "total": 81,
+  "train": 65,
+  "eval": 16,
+  "split": {
+    "rs_seed_12p_standard": {
+      "train": 29,
+      "eval": 7
+    },
+    "rs_seed_6p_standard": {
+      "train": 14,
+      "eval": 4
+    },
+    "rs_seed_9p_standard": {
+      "train": 22,
+      "eval": 5
+    }
+  },
+  "jsonl": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_agent_v1.jsonl",
+  "pretty": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_agent_v1.pretty.json"
+}

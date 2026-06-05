@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "cases": [
+    "case_12p_standard",
+    "case_6p_standard",
+    "case_9p_standard"
+  ],
+  "profile_rule_v1_rows": 27,
+  "sft_adapter_v2_rows": 27,
+  "prompt_rows": 6,
+  "run_dir": "D:\\Github\\wolflens\\runs\\workflow_compare_v1"
+}

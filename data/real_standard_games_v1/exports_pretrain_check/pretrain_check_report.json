@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "note": "Candidates are for human pretraining review only; usable_for_sft remains false.",
+  "game_records_total": 3,
+  "passed_game_records": 3,
+  "analysis_drafts_total": 27,
+  "blocked_analysis_drafts": 0,
+  "pretrain_candidates": 27,
+  "candidate_games": 3,
+  "drafts_by_game": {
+    "rs_seed_6p_standard": 6,
+    "rs_seed_9p_standard": 9,
+    "rs_seed_12p_standard": 12
+  },
+  "by_board_type": {
+    "6p_standard": 6,
+    "9p_standard": 9,
+    "12p_standard": 12
+  },
+  "by_source_level": {
+    "human_supervised_seed": 27
+  },
+  "truth_completeness": {
+    "partial": 27
+  },
+  "blocked_records_path": "data\\real_standard_games_v1\\exports_pretrain_check\\blocked_records.jsonl",
+  "pretrain_candidates_path": "data\\real_standard_games_v1\\exports_pretrain_check\\pretrain_candidates.jsonl",
+  "enough_for_human_review": true,
+  "enough_for_training": false,
+  "gaps": [
+    "No new externally verified complete 6p/9p/12p GameRecords yet.",
+    "Seed records are partial hidden-truth review cases, not formal full-gold reasoning records.",
+    "Need manual extraction from source leads before expanding beyond the three seeds."
+  ]
+}

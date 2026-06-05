@@ -2,7 +2,7 @@ import json
 
 from tools.verify_data_architecture import EXAMPLES_DIR, SFT_EXPORTS_DIR, validate_all
 from tools.verify_full_game_records import run as verify_full_games
-from wolflens.example_inputs import EXAMPLES_SIMULATED_V1_DIR, load_example_inputs
+from wolflens.example_inputs import EXAMPLES_HUMAN_STYLE_V1_DIR, EXAMPLES_SIMULATED_V1_DIR, load_example_inputs
 
 
 def test_data_architecture_boundaries_are_valid() -> None:
@@ -17,8 +17,8 @@ def test_ui_examples_are_public_only() -> None:
     examples, source = load_example_inputs()
 
     assert len(examples) >= 5
-    assert str(EXAMPLES_SIMULATED_V1_DIR) in source
-    for path in EXAMPLES_SIMULATED_V1_DIR.glob("*.json"):
+    assert str(EXAMPLES_HUMAN_STYLE_V1_DIR) in source
+    for path in EXAMPLES_HUMAN_STYLE_V1_DIR.glob("*.json"):
         if path.name == "example_cursor.json":
             continue
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -51,4 +51,4 @@ def test_full_game_records_are_valid_and_preferred_for_ui_examples() -> None:
 
     examples, source = load_example_inputs()
     assert len(examples) >= 10
-    assert "data\\examples_simulated_v1" in source or "data/examples_simulated_v1" in source
+    assert "data\\examples_human_style_v1" in source or "data/examples_human_style_v1" in source

@@ -1,0 +1,1353 @@
+{
+  "status": "ok",
+  "rows": 60,
+  "aggregate": {
+    "profile_rule_v1": {
+      "rows": 27,
+      "active_rows": 27,
+      "average_overall": 0.905,
+      "metrics": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.611,
+        "grounding": 0.533,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "statuses": [
+        "ok"
+      ]
+    },
+    "sft_adapter_v2": {
+      "rows": 27,
+      "active_rows": 0,
+      "average_overall": 0.528,
+      "metrics": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.352,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "statuses": [
+        "skipped_no_cached_base_model_or_reliable_free_generation"
+      ]
+    },
+    "structured_prompt_v1": {
+      "rows": 3,
+      "active_rows": 0,
+      "average_overall": 0.526,
+      "metrics": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.333,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "statuses": [
+        "skipped_no_provider"
+      ]
+    },
+    "critic_refine_prompt_v1": {
+      "rows": 3,
+      "active_rows": 0,
+      "average_overall": 0.526,
+      "metrics": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.333,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "statuses": [
+        "skipped_no_provider"
+      ]
+    }
+  },
+  "items": [
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.4,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.878,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P1 在 D4 用表达位给出态度，随后把票压到 P6；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P1 比较可取的一点是没有空喊立场，而是把问题落到 P6 身上；麻烦在于 P1 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；这张牌更像被点名、归票、反打，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P1 投票给 P8”。P1 下一轮先说明为什么票会落到 P6，别只说“我觉得他像”。如果压力来自 P4、P5、P7，先拆对方哪一句把焦点推到自己身上，收益是降低被抗推风险；想进攻就追问 P6 上一轮最含糊的点，收益是抢回主动权，风险在于"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P2",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 1.0,
+        "grounding": 0.0,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.889,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P2 已经成为放逐信息位，复盘重点要回到他生前和 P9、P8、P12、P11 相关的发言、票和遗留信息。 P2 比较可取的一点是没有空喊立场，而是把问题落到 P10 身上；麻烦在于 P2 这票落到 P5 后，如果理由没接上发言，会被当成顺票或借势压人；P9、P10、P12、P1 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、被点名、放逐，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P2 跳预言家”。P2 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P9、P"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P3",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.5,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.889,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P3 已经成为夜死信息位，复盘重点要回到他生前和 P2、P9、P12、P8 相关的发言、票和遗留信息。 P3 比较可取的一点是没有空喊立场，而是把问题落到 P6 身上；麻烦在于 P3 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、站边、追问，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P3 上警发言，说只听 P2 一边还...”。P3 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P2、P9、P12、P8、P6 的处理顺序留清楚。收益是接"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P4",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.2,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.856,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P4 在 D3 用反打自保位给出态度，随后把票压到 P6；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P4 比较可取的一点是没有空喊立场，而是把问题落到 P6 身上；麻烦在于 P4 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；这张牌更像被点名、预言家、站边，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P8 跳预言家”。P4 下一轮先别继续加码情绪，先把自己为什么反打和为什么投 P6 分成两段说。更稳一手是点出 P8、P1、P5 哪句话把压力推过来，收益是稳住身份，风险在于显得只顾自保；想抢主动就要求 P6 复述自己的第一理由，"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P5",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 1.0,
+        "grounding": 0.75,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.972,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P5 已经成为夜死信息位，复盘重点要回到他生前和 P10、P12、P2、P8 相关的发言、票和遗留信息。 P5 至少愿意先把态度放出来，后面玩家能接着问；麻烦在于 P5 这票落到 P2 后，如果理由没接上发言，会被当成顺票或借势压人；P2、P10 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像被点名、站边、夜死，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P1 投票给 P8”。P5 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P10、P12、P2、P8、P1 的处"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P6",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 1.0,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.944,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P6 已经成为放逐信息位，复盘重点要回到他生前和 P2、P9、P12、P10 相关的发言、票和遗留信息。 P6 比较可取的一点是没有空喊立场，而是把问题落到 P4 身上；麻烦在于 P6 这票落到 P7 后，如果理由没接上发言，会被当成顺票或借势压人；P7、P7、P10、P9 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、站边、被点名，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P6 上警说自己暂时听 P2 不算差...”。P6 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P7",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.75,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.917,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P7 在 D4 用表达位给出态度，随后把票压到 P6；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P7 比较可取的一点是没有空喊立场，而是把问题落到 P6 身上；麻烦在于 P7 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；P6、P6、P6 已经给到压力，狼队可以顺势把他包装成抗推位；这张牌更像被点名、站边、归票，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P1 投票给 P8”。P7 下一轮先处理 P6、P6、P6 给到的票压，再解释自己为什么还要投 P6。更稳一手可以先认自己上一轮没展开，收益是先止住票压；想反打就问 P6、P"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P8",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 1.0,
+        "grounding": 0.6666666666666666,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.963,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P8 已经成为夜死信息位，复盘重点要回到他生前和 P4、P2、P9、P10 相关的发言、票和遗留信息。 P8 比较可取的一点是没有空喊立场，而是把问题落到 P12 身上；麻烦在于 P8 这票落到 P12 后，如果理由没接上发言，会被当成顺票或借势压人；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、抗推、被点名，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P8 跳预言家”。P8 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P4、P2、P9、P10、P12 的处理顺序留清楚。收益是接警徽的人能沿着遗留信"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P9",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.4,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.878,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P9 在 D4 用表达位给出态度，随后把票压到 P6；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P9 比较可取的一点是没有空喊立场，而是把问题落到 P6 身上；麻烦在于 P9 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；这张牌更像被点名、预言家、追问，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P2 跳预言家”。P9 下一轮先说明为什么票会落到 P6，别只说“我觉得他像”。如果压力来自 P2、P3、P6，先拆对方哪一句把焦点推到自己身上，收益是降低被抗推风险；想进攻就追问 P6 上一轮最含糊的点，收益是抢回主动权，风险在于被"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P10",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.75,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.917,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P10 已经成为放逐信息位，复盘重点要回到他生前和 P2、P8、P11、P12 相关的发言、票和遗留信息。 P10 比较可取的一点是没有空喊立场，而是把问题落到 P4 身上；麻烦在于 P10 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；P1、P3、P4、P9 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像被点名、归票、表水，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P8 虽然也是金水开局，但警徽流直接...”。P10 已经倒牌，建议不要写他后面怎么聊，而是看他生前的"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P11",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 1.0,
+        "grounding": 0.75,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.972,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P11 已经成为夜死信息位，复盘重点要回到他生前和 P8、P2、P9、P10 相关的发言、票和遗留信息。 P11 比较可取的一点是没有空喊立场，而是把问题落到 P10 身上；麻烦在于 P11 这票落到 P10 后，如果理由没接上发言，会被当成顺票或借势压人；P2、P10、P12 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、被点名、反打，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P11 跳预言家”。P11 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P8"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_12p_standard",
+      "selected_player": "P12",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.5,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.889,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P12 已经成为放逐信息位，复盘重点要回到他生前和 P2、P11、P10、P8 相关的发言、票和遗留信息。 P12 比较可取的一点是没有空喊立场，而是把问题落到 P8 身上；麻烦在于 P12 这票落到 P11 后，如果理由没接上发言，会被当成顺票或借势压人；P1、P3、P4、P5 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像被点名、归票、站边，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P9 投票给 P2”。P12 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_6p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.3333333333333333,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.87,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P1 已经成为夜死信息位，复盘重点要回到他生前和 P5、P2、P4、P6 相关的发言、票和遗留信息。 P1 比较可取的一点是没有空喊立场，而是把问题落到 P5 身上；麻烦在于 P1 这票落到 P5 后，如果理由没接上发言，会被当成顺票或借势压人；P2、P5 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、归票、被点名，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P1 跳预言家”。P1 已经倒牌，复盘时先回看他最后压到 P5 的理由，再看谁在他倒牌后顺势拿这张票做文章。收益是能找出接"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_6p_standard",
+      "selected_player": "P2",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.6666666666666666,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.907,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P2 已经成为放逐信息位，复盘重点要回到他生前和 P1、P5、P6、P3 相关的发言、票和遗留信息。 P2 比较可取的一点是没有空喊立场，而是把问题落到 P6 身上；麻烦在于 P2 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；P3、P4、P6 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、被点名、放逐，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P2 查杀 P1”。P2 已经倒牌，复盘时先回看他最后压到 P6 的理由，再看谁在他倒牌后顺势拿这张票做文章。收益是"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_6p_standard",
+      "selected_player": "P3",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.6666666666666666,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.907,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P3 在 D3 用反打自保位给出态度，随后把票压到 P2；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P3 比较可取的一点是没有空喊立场，而是把问题落到 P2 身上；麻烦在于 P3 这票落到 P2 后，如果理由没接上发言，会被当成顺票或借势压人；这张牌更像被点名、追问、抗推，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P3 说平安夜没死人，信息不算多。”。P3 下一轮先别继续加码情绪，先把自己为什么反打和为什么投 P2 分成两段说。更稳一手是点出 P4、P5、P6 哪句话把压力推过来，收益是稳住身份，风险在于显得只顾自保；想抢主动就要求 P2 复"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_6p_standard",
+      "selected_player": "P4",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 1.0,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.944,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P4 在 D2 用反打自保位给出态度，随后把票压到 P2；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P4 比较可取的一点是没有空喊立场，而是把问题落到 P2 身上；麻烦在于 P4 这票落到 P2 后，如果理由没接上发言，会被当成顺票或借势压人；这张牌更像预言家、被点名、表水，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P4 说 P3 这轮聊得还行。”。P4 下一轮先别继续加码情绪，先把自己为什么反打和为什么投 P2 分成两段说。更稳一手是点出 P5、P6、P2 哪句话把压力推过来，收益是稳住身份，风险在于显得只顾自保；想抢主动就要求 P2 复述"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_6p_standard",
+      "selected_player": "P5",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.25,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.861,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P5 已经成为放逐信息位，复盘重点要回到他生前和 P3、P4、P1、P6 相关的发言、票和遗留信息。 P5 比较可取的一点是没有空喊立场，而是把问题落到 P4 身上；麻烦在于 P5 这票落到 P1 后，如果理由没接上发言，会被当成顺票或借势压人；P1、P3、P4、P6 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像站边、被点名、预言家，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P5 说平安夜对好人来说算好事，但好...”。P5 已经倒牌，复盘时先回看他最后压到 P1 的理由，再看谁在他"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_6p_standard",
+      "selected_player": "P6",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.5,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.889,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P6 在 D1 用表达位给出态度，随后把票压到 P2；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P6 比较可取的一点是没有空喊立场，而是把问题落到 P2 身上；麻烦在于 P6 这票落到 P2 后，如果理由没接上发言，会被当成顺票或借势压人；P2 已经给到压力，狼队可以顺势把他包装成抗推位；这张牌更像表水、被点名、预言家，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P6 说”。P6 下一轮先处理 P2 给到的票压，再解释自己为什么还要投 P2。更稳一手可以先认自己上一轮没展开，收益是先止住票压；想反打就问 P2 为什么把票压到自己身上，收益是把抗"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.5,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.889,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P1 在 D4 用表达位给出态度，随后把票压到 P9；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P1 比较可取的一点是没有空喊立场，而是把问题落到 P9 身上；麻烦在于 P1 这票落到 P9 后，如果理由没接上发言，会被当成顺票或借势压人；这张牌更像预言家、归票、被点名，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P1 投票给 P2”。P1 下一轮先说明为什么票会落到 P9，别只说“我觉得他像”。如果压力来自 P9，先拆对方哪一句把焦点推到自己身上，收益是降低被抗推风险；想进攻就追问 P9 上一轮最含糊的点，收益是抢回主动权，风险在于被说成强带"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P2",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 1.0,
+        "grounding": 0.0,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.889,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P2 已经成为放逐信息位，复盘重点要回到他生前和 P6、P7、P3、P4 相关的发言、票和遗留信息。 P2 比较可取的一点是没有空喊立场，而是把问题落到 P4 身上；麻烦在于 P2 这票落到 P5 后，如果理由没接上发言，会被当成顺票或借势压人；P1、P6、P1、P4 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、被点名、归票，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P2 跳预言家”。P2 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P6、P7、P3、"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P3",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 1.0,
+        "grounding": 0.5,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.944,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P3 已经成为夜死信息位，复盘重点要回到他生前和 P7、P2、P6、P8 相关的发言、票和遗留信息。 P3 比较可取的一点是没有空喊立场，而是把问题落到 P8 身上；麻烦在于 P3 这票落到 P8 后，如果理由没接上发言，会被当成顺票或借势压人；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像被点名、预言家、表水，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P7 跳预言家”。P3 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P7、P2、P6、P8、P5 的处理顺序留清楚。收益是接警徽的人能沿着遗留信息推进；风"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P4",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.6,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.9,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P4 已经成为夜死信息位，复盘重点要回到他生前和 P2、P7、P6、P8 相关的发言、票和遗留信息。 P4 比较可取的一点是没有空喊立场，而是把问题落到 P2 身上；麻烦在于 P4 这票落到 P2 后，如果理由没接上发言，会被当成顺票或借势压人；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、被点名、站边，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P4 查杀 P2”。P4 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P2、P7、P6、P8、P3 的处理顺序留清楚。收益是接警徽的人能沿着遗留信息推进；"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P5",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 1.0,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.944,
+      "p7_special": null,
+      "text_excerpt": "下一轮怎么说 P5 在 D4 用表达位给出态度，随后把票压到 P9；这会让后置位重点检查他的发言和票是不是同一条逻辑。 P5 比较可取的一点是没有空喊立场，而是把问题落到 P9 身上；麻烦在于 P5 这票落到 P9 后，如果理由没接上发言，会被当成顺票或借势压人；P2、P8、P2、P9 已经给到压力，狼队可以顺势把他包装成抗推位；这张牌更像被点名、归票、预言家，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P3 投票给 P7”。P5 下一轮先处理 P2、P8、P2 给到的票压，再解释自己为什么还要投 P9。更稳一手可以先认自己上一轮没展开，收益是先止住票压；想反打就问 "
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P6",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.833,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P6 已经成为放逐信息位，复盘重点要回到他生前和 P2、P8、P1、P3 相关的发言、票和遗留信息。 P6 比较可取的一点是没有空喊立场，而是把问题落到 P8 身上；麻烦在于 P6 这票落到 P2 后，如果理由没接上发言，会被当成顺票或借势压人；P1、P2、P3、P4 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像被点名、预言家、表水，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P2 跳预言家”。P6 已经倒牌，复盘时先回看他最后压到 P2 的理由，再看谁在他倒牌后顺势拿这张票做文章。收"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P7",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 1.0,
+        "grounding": 0.6,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.956,
+      "p7_special": {
+        "required_terms": [
+          "P3",
+          "P8",
+          "P6",
+          "P2",
+          "警徽流",
+          "夜死"
+        ],
+        "missing_terms": [],
+        "no_next_round": true,
+        "sheriff_vote_not_pressure": true
+      },
+      "text_excerpt": "倒牌后怎么复盘 P7 已经成为夜死信息位，复盘重点要回到他生前和 P3、P6、P2、P8 相关的发言、票和遗留信息。 P7 比较可取的一点是没有空喊立场，而是把问题落到 P6 身上；麻烦在于 P7 这票落到 P6 后，如果理由没接上发言，会被当成顺票或借势压人；出局/死亡结果是夜死，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、被点名、表水，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P7 跳预言家”。P7 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P3、P6、P2、P8、P9 的处理顺序留清楚。收益是接警徽的人能沿着遗留信息推进；风"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P8",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.6,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.9,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P8 已经成为放逐信息位，复盘重点要回到他生前和 P7、P3、P2、P6 相关的发言、票和遗留信息。 P8 比较可取的一点是没有空喊立场，而是把问题落到 P5 身上；麻烦在于 P8 这票落到 P5 后，如果理由没接上发言，会被当成顺票或借势压人；P5、P1、P3、P4 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、归票、被点名，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P8 查杀 P7”。P8 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P7、P3、P2"
+    },
+    {
+      "workflow": "profile_rule_v1",
+      "status": "ok",
+      "case_id": "case_9p_standard",
+      "selected_player": "P9",
+      "scores": {
+        "schema": 1.0,
+        "selected_player": 1.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.5,
+        "human_tone": 1.0,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.833,
+      "p7_special": null,
+      "text_excerpt": "倒牌后怎么复盘 P9 已经成为放逐信息位，复盘重点要回到他生前和 P7、P2、P6、P8 相关的发言、票和遗留信息。 P9 比较可取的一点是没有空喊立场，而是把问题落到 P1 身上；麻烦在于 P9 这票落到 P5 后，如果理由没接上发言，会被当成顺票或借势压人；P1、P5 已经给到压力，狼队可以顺势把他包装成抗推位；出局/死亡结果是放逐，复盘时要回看他倒牌前留下的票和质疑；这张牌更像预言家、表水、归票，复盘时要看这些动作前后能不能接上。复盘时可以回到这条发言或动作核对：“P9 上警后退水，说自己不抢警徽。”。P9 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 P7、P2、"
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P2",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P3",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P4",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P5",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P6",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P7",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P8",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P9",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P10",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P11",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_12p_standard",
+      "selected_player": "P12",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_6p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_6p_standard",
+      "selected_player": "P2",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_6p_standard",
+      "selected_player": "P3",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_6p_standard",
+      "selected_player": "P4",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_6p_standard",
+      "selected_player": "P5",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_6p_standard",
+      "selected_player": "P6",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P2",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P3",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P4",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P5",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P6",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P7",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": {
+        "required_terms": [
+          "P3",
+          "P8",
+          "P6",
+          "P2",
+          "警徽流",
+          "夜死"
+        ],
+        "missing_terms": [
+          "P3",
+          "P8",
+          "P6",
+          "P2",
+          "警徽流",
+          "夜死"
+        ],
+        "no_next_round": true,
+        "sheriff_vote_not_pressure": true
+      },
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P8",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "sft_adapter_v2",
+      "status": "skipped_no_cached_base_model_or_reliable_free_generation",
+      "case_id": "case_9p_standard",
+      "selected_player": "P9",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "structured_prompt_v1",
+      "status": "skipped_no_provider",
+      "case_id": "case_12p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "critic_refine_prompt_v1",
+      "status": "skipped_no_provider",
+      "case_id": "case_12p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "structured_prompt_v1",
+      "status": "skipped_no_provider",
+      "case_id": "case_6p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "critic_refine_prompt_v1",
+      "status": "skipped_no_provider",
+      "case_id": "case_6p_standard",
+      "selected_player": "P1",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.5,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.544,
+      "p7_special": null,
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "structured_prompt_v1",
+      "status": "skipped_no_provider",
+      "case_id": "case_9p_standard",
+      "selected_player": "P7",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": {
+        "required_terms": [
+          "P3",
+          "P8",
+          "P6",
+          "P2",
+          "警徽流",
+          "夜死"
+        ],
+        "missing_terms": [
+          "P3",
+          "P8",
+          "P6",
+          "P2",
+          "警徽流",
+          "夜死"
+        ],
+        "no_next_round": true,
+        "sheriff_vote_not_pressure": true
+      },
+      "text_excerpt": "  [] "
+    },
+    {
+      "workflow": "critic_refine_prompt_v1",
+      "status": "skipped_no_provider",
+      "case_id": "case_9p_standard",
+      "selected_player": "P7",
+      "scores": {
+        "schema": 0.0,
+        "selected_player": 0.0,
+        "sheriff_vote": 1.0,
+        "death_exile": 1.0,
+        "identity_action": 0.0,
+        "grounding": 0.0,
+        "human_tone": 0.4,
+        "template_free": 1.0,
+        "night_dead_no_next_round": 1.0
+      },
+      "overall": 0.489,
+      "p7_special": {
+        "required_terms": [
+          "P3",
+          "P8",
+          "P6",
+          "P2",
+          "警徽流",
+          "夜死"
+        ],
+        "missing_terms": [
+          "P3",
+          "P8",
+          "P6",
+          "P2",
+          "警徽流",
+          "夜死"
+        ],
+        "no_next_round": true,
+        "sheriff_vote_not_pressure": true
+      },
+      "text_excerpt": "  [] "
+    }
+  ]
+}

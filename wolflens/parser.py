@@ -340,13 +340,14 @@ class GameParser:
         return roles
 
     def _parse_event_line(self, line: str, idx: int, round_id: int, default_phase: str) -> GameEvent | None:
-        special_death = self._parse_special_death_line(line, idx, round_id)
+        is_player_speech_line = self._looks_like_player_speech_line(line)
+        special_death = None if is_player_speech_line else self._parse_special_death_line(line, idx, round_id)
         if special_death:
             return special_death
         night_action = self._parse_night_action_line(line, idx, round_id, default_phase)
         if night_action:
             return night_action
-        if any(token in line for token in ("白天被投出", "公投出局", "投票出局", "被投出", "放逐")):
+        if not is_player_speech_line and any(token in line for token in ("白天被投出", "公投出局", "投票出局", "被投出", "放逐")):
             explicit_exile = self._parse_special_death_line(line, idx, round_id, include_day_exile=True)
             if explicit_exile:
                 return explicit_exile
@@ -385,26 +386,27 @@ class GameParser:
                 metadata={"expanded_events": [event.model_dump() for event in grouped_votes]},
             )
 
+        freeform = self._parse_freeform_speech(line, idx, round_id, default_phase)
+        if freeform:
+            return freeform
+
         ordinary_death = self._parse_special_death_line(line, idx, round_id, include_day_exile=True)
         if ordinary_death:
             return ordinary_death
 
-        death = re.search(r"(?:death|dead|killed|死亡|出局)\s*[:：]?\s*(?P<target>P\d+|[A-Za-z0-9_\-\u4e00-\u9fff]+)", line, re.I)
+        death = re.search(r"(?:death|dead|killed|死亡|出局)\s*[:：]?\s*(?P<target>P\d+)", line, re.I)
         if death:
             return GameEvent(
                 event_id=f"E{idx}",
                 round_id=round_id,
                 phase="death",
-                target=death.group("target"),
+                target=death.group("target").upper(),
                 content=line,
                 public=True,
             )
 
         if line.lower().startswith(("day", "night", "d", "n")):
             return GameEvent(event_id=f"E{idx}", round_id=round_id, phase=default_phase, content=line, public=True)
-        freeform = self._parse_freeform_speech(line, idx, round_id, default_phase)
-        if freeform:
-            return freeform
         return None
 
     def _parse_night_action_line(self, line: str, idx: int, round_id: int, default_phase: str) -> GameEvent | None:
@@ -433,6 +435,9 @@ class GameParser:
                 metadata={"action": action, "bucket_phase": "night", "phase_id": f"N{round_id}"},
             )
         return None
+
+    def _looks_like_player_speech_line(self, line: str) -> bool:
+        return bool(re.match(r"^P\d+\s*(?:[:：]|说|觉得|认为|强推|跳|查杀|反跳)", line, re.I))
 
     def _parse_special_death_line(
         self,
@@ -681,13 +686,16 @@ class GameParser:
                 actor_raw = vote.group("actor")
                 actor_match = re.search(r"P\d+", actor_raw, re.I)
                 actor = actor_match.group(0).upper() if actor_match else actor_raw
+                target = vote.group("target").upper()
+                if not is_valid_player_label(actor) or not is_valid_player_label(target):
+                    return events
                 events.append(
                     GameEvent(
                         event_id=f"E{idx}",
                         round_id=round_id,
                         phase="vote",
                         actor=actor,
-                        target=vote.group("target").upper(),
+                        target=target,
                         content=line,
                         public=True,
                     )
@@ -707,7 +715,7 @@ class GameParser:
                 public=True,
                 metadata={"speech_function": self._speech_function(line), "exclude_from_advice": self._is_fragment_speech(line)},
             )
-        death_match = re.search(r"(?P<target>P\d+)\s*(?:出局|死亡|死了|died|was\s+eliminated|was\s+killed|eliminated)", line, re.I)
+        death_match = re.search(r"(?P<target>P\d+)\s*(?:被)?(?:放逐|公投出局|投票出局|被投出|死亡|死了|died|was\s+eliminated|was\s+killed|eliminated)", line, re.I)
         if death_match:
             return GameEvent(
                 event_id=f"E{idx}",
@@ -742,7 +750,11 @@ class GameParser:
         return "发言"
 
     def _parse_embedded_death(self, line: str, idx: int, round_id: int) -> GameEvent | None:
-        death_match = re.search(r"(?:最后|最终|then|finally)?\s*(?P<target>P\d+)\s*(?:出局|死亡|died|was\s+eliminated|eliminated)", line, re.I)
+        if self._looks_like_player_speech_line(line):
+            return None
+        if not any(token in line for token in ("最后", "最终", "公开结果", "投票结果", "票型", "被放逐", "被投出", "公投出局", "投票出局", "then", "finally")):
+            return None
+        death_match = re.search(r"(?P<target>P\d+)\s*(?:被)?(?:放逐|公投出局|投票出局|被投出|出局|死亡|died|was\s+eliminated|eliminated)", line, re.I)
         if not death_match:
             return None
         return GameEvent(

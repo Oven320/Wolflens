@@ -442,9 +442,14 @@ def main() -> None:
         .block-container {
             width: 96vw;
             max-width: 1680px;
-            padding-top: 0.8rem;
+            padding-top: 2.15rem;
             padding-left: 1.5rem;
             padding-right: 1.5rem;
+            overflow: visible;
+        }
+        div[data-testid="stHorizontalBlock"],
+        div[data-testid="column"] {
+            overflow: visible;
         }
         section[data-testid="stSidebar"] { display: none; }
         </style>
@@ -696,14 +701,21 @@ def _render_step_input(lang: Language) -> None:
     left, right = st.columns([2.5, 1])
 
     with left:
-        with st.container(border=True):
-            mascot, copy = st.columns([0.78, 2.8])
-            with mascot:
-                st.markdown(get_wolf_mascot_svg(118), unsafe_allow_html=True)
-            with copy:
-                st.markdown(f"### {'拖拽聊天记录到这里' if zh else 'Drop chat logs here'}")
-                st.caption("也可直接粘贴文本开始" if zh else "Or paste text directly below")
-                st.caption("支持文本、CSV、JSON、YAML" if zh else "Text, CSV, JSON, and YAML are supported")
+        st.markdown(
+            f"""
+            <div class="wl-upload-card" style="margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:24px;">
+                <div style="width:128px;flex:0 0 auto;">{get_wolf_mascot_svg(118)}</div>
+                <div>
+                  <div style="font-size:1.38rem;font-weight:900;color:#21315f;">{"拖拽聊天记录到这里" if zh else "Drop chat logs here"}</div>
+                  <div style="margin-top:8px;color:#7180a6;font-weight:650;">{"也可直接粘贴文本开始" if zh else "Or paste text directly below"}</div>
+                  <div style="margin-top:10px;color:#8a96b8;font-size:.86rem;">{"支持文本、CSV、JSON、YAML" if zh else "Text, CSV, JSON, and YAML are supported"}</div>
+                </div>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
         # ── Action buttons row ──
         c1, c2, c3 = st.columns(3)
@@ -886,12 +898,24 @@ def _render_ready_check(lang: Language) -> None:
         ("准备解析" if zh else "Ready to parse", is_ready),
     ]
 
-    with st.container(border=True):
-        st.markdown(f"### {'就绪检查' if zh else 'Ready Check'}")
-        for label, ok in checks:
-            st.write(f"{'✓' if ok else '○'} {label}")
-        if has_players:
-            st.caption(" · ".join(players[:12]) + (f" +{len(players) - 12}" if len(players) > 12 else ""))
+    rows = "".join(
+        f"""<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;border-radius:16px;background:#fbfdff;border:1px solid #e7eeff;">
+        <span style="width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:{'#51cc83' if ok else '#edf2ff'};color:{'white' if ok else '#8aa0d6'};font-weight:900;">{'✓' if ok else '○'}</span>
+        <span style="font-weight:800;color:#324067;">{label}</span>
+        </div>"""
+        for label, ok in checks
+    )
+    player_line = ""
+    if has_players:
+        player_line = f"""<div style="margin-top:10px;color:#7b87a7;font-size:.8rem;">{" · ".join(players[:12])}{f" +{len(players) - 12}" if len(players) > 12 else ""}</div>"""
+    st.markdown(
+        f"""<div class="wl-card-soft">
+        <div style="font-size:1.06rem;font-weight:900;color:#24345f;margin-bottom:8px;">{"就绪检查" if zh else "Ready Check"}</div>
+        {rows}
+        {player_line}
+        </div>""",
+        unsafe_allow_html=True,
+    )
 
 
 def _current_arrow_toggles(key_prefix: str = "corr_main") -> dict[str, bool]:
@@ -1415,6 +1439,11 @@ def _render_flat_diagnostics(result, structured: dict, lang: Language, llm_statu
             st.write(f"LLM：{'启用' if llm_status.get('available') else '未配置，使用本地 fallback'}")
             st.write(f"Model：{llm_status.get('model') or '-'}")
             st.write(f"Mode：{llm_status.get('model_mode') or 'base'}")
+            if llm_status.get("model_mode") == "agent_v1":
+                agent_mode = llm_status.get("agent_mode") or "local_profile"
+                st.info(f"Agent v1 实验模式。当前使用：{agent_mode}，本地结构化复盘，不依赖 LoRA。默认稳定报告仍保留 profile_rule_v1。")
+                if agent_mode != "local_profile":
+                    st.warning("当前非 local_profile 模式会优先回退本地结构化复盘；agent_v1_sft 尚未训练成功，不会接管主推理。")
             if llm_status.get("fallback_reason"):
                 st.caption(f"Fallback：{llm_status['fallback_reason']}")
             if llm_status.get("model_mode") in {"sft_verified30", "bootstrap_v1_sft"}:

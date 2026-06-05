@@ -1,5 +1,295 @@
 # WolfLens Version Log
 
+## 2026-06-05 - agent_v1 Product Path And Training Memory Triage
+
+- 按用户要求暂停继续运行 1.5B 训练；本轮只做训练环境止损、memory-safe 配置、Windows 页面文件说明、agent_v1 local_profile 产品 smoke。
+- 新增 `tools/diagnose_training_memory.py`：
+  - 输出 `runs/wolflens_agent_v1_sft/memory_diagnosis.json`
+  - 输出 `runs/wolflens_agent_v1_sft/memory_diagnosis.md`
+  - 默认不加载 1.5B 权重；只检查 Python/package/CUDA/GPU/RAM/pagefile、tokenizer/config 和已知 OSError 1455 失败记录。
+- 新增 `docs/windows_pagefile_training_fix.md`，说明 `OSError 1455` 是 Windows 虚拟内存/页面文件问题，不是 WolfLens 数据问题，并给出 32768-65536 MB 页面文件设置建议。
+- `configs/sft_agent_v1_smoke.json` 新增 memory-safe 字段：
+  - `memory_safe_mode`
+  - `torch_dtype`
+  - `low_cpu_mem_usage`
+  - `dataloader_num_workers`
+  - `max_seq_length_fallbacks`
+  - `allow_cpu_offload`
+  - `clear_cuda_cache_before_load`
+- `tools/train_wolflens_sft.py` 支持读取 `max_seq_length_fallbacks`、`torch_dtype`、`low_cpu_mem_usage`、`dataloader_num_workers`，并将 Windows `OSError 1455` 识别为内存/页面文件类失败。
+- 新增 `tools/run_agent_v1_ui_smoke.py`，使用 6/9/12 三条标准输入检查 agent_v1 local_profile：
+  - 玩家数正确。
+  - selected_player 均为真实玩家。
+  - P7 是人类复盘表达，不是证据堆叠。
+  - 死亡玩家不写后续行动。
+  - 好人/狼人建议不同。
+  - 四块 JSON schema 正确。
+- 输出：
+  - `runs/agent_v1_ui_smoke/case_6p_report.md`
+  - `runs/agent_v1_ui_smoke/case_9p_report.md`
+  - `runs/agent_v1_ui_smoke/case_12p_report.md`
+  - `runs/agent_v1_ui_smoke/ui_smoke_summary.json`
+- Streamlit 诊断区在 `WOLFLENS_MODEL_MODE=agent_v1` 时显示：`Agent v1 实验模式。当前使用：local_profile，本地结构化复盘，不依赖 LoRA。`
+- 验证：
+  - `python tools\diagnose_training_memory.py` 通过。
+  - `python tools\evaluate_agent_v1.py --cases data\eval_cases_human_style_v1 --out runs\agent_v1_eval` 通过。
+  - `python tools\run_agent_v1_ui_smoke.py` 通过。
+  - `python tools\validate_standard_v1_sft.py --input data\sft\exports\wolflens_sft_agent_v1.jsonl` 通过。
+  - `python tools\train_wolflens_sft.py --config configs\sft_agent_v1_smoke.json` validate-only 通过；未运行 `--train`。
+
+## 2026-06-05 - agent_v1 Expansion And 1.5B Smoke Attempt
+
+- 继续停止使用 `standard_v1` 0.5B 作为推理方案；本轮围绕 agent_v1 做语言质量修复、数据扩写、SFT 导出和本地 1.5B LoRA smoke 尝试。
+- `advisor_agent_v1.py` 重新调整个人建议文案：
+  - `phenomenon` 不再输出标签堆叠和证据拼接。
+  - P7 9人局输出改为人类复盘段落：警长/预言家对跳、P3 金水、出 P6 验 P2 查杀线、第一夜倒牌、警徽给 P3、P8 进入第二天处理位。
+  - 死亡/出局玩家建议改为“生前哪里可以更清楚、后续玩家如何继承遗留信息”，不写继续行动。
+- `tools/evaluate_agent_v1.py` 新增：
+  - `human_judge_sheet_v2.md`
+  - `manual_review_pack_v2.md`
+  - `not_evidence_dump` 与 `human_review_like` 指标。
+- agent_v1 评估结果：
+  - local_profile / style_rewriter_adapter fallback / llm_prompt_only 均为 schema、个性化、模板、死亡遗留、P7 特例、非证据堆叠、人类复盘口径 `27/27`。
+- 新增 agent_v1 扩写与导出工具：
+  - `tools/expand_agent_v1_analysis_records.py`
+  - `tools/validate_agent_v1_expansion.py`
+  - `tools/export_agent_v1_sft.py`
+- 生成 `data/agent_v1_expansion_v1/`：
+  - `analysis_records.agent_v1_expanded.jsonl`：81 条。
+  - `analysis_records.agent_v1_expanded.approved.jsonl`：81 条。
+  - `manual_review_pack.md`
+  - `expansion_report.json`
+  - `validation_report.json`：通过，0 issues。
+- 导出 agent_v1 SFT：
+  - `data/sft/exports/wolflens_sft_agent_v1.jsonl`：81 条。
+  - `data/sft/exports/wolflens_sft_agent_v1.pretty.json`
+  - `data/sft/exports/wolflens_sft_agent_v1_train.jsonl`：65 条。
+  - `data/sft/exports/wolflens_sft_agent_v1_eval.jsonl`：16 条。
+  - `data/sft/exports/wolflens_sft_agent_v1_split_report.json`
+- 新增 `configs/sft_agent_v1_smoke.json`，明确使用本地 `Qwen2.5-1.5B-Instruct` snapshot，`fallback_base_models=[]`，不允许回退 0.5B。
+- 1.5B LoRA smoke 已实际尝试，但未完成训练：
+  - 2048 与 512 seq_len 训练入口均在加载阶段退出。
+  - 最小 `device_map=cuda` 加载报错：`OSError 1455: 页面文件太小，无法完成操作。`
+  - `runs/wolflens_agent_v1_sft/training_status.json` 记录为 `failed_before_training`。
+  - 未生成 agent_v1 adapter，未运行训练后 inference smoke / adapter 对比。
+- 验证：
+  - `python tools/evaluate_agent_v1.py --cases data/eval_cases_human_style_v1 --out runs/agent_v1_eval` 通过。
+  - `python tools/expand_agent_v1_analysis_records.py` 通过。
+  - `python tools/validate_agent_v1_expansion.py` 通过。
+  - `python tools/export_agent_v1_sft.py` 通过。
+  - `python tools/validate_standard_v1_sft.py --input data/sft/exports/wolflens_sft_agent_v1.jsonl` 通过。
+  - `python tools/train_wolflens_sft.py --config configs/sft_agent_v1_smoke.json --train` 失败于本地 1.5B 加载，未 fallback 0.5B。
+  - `pytest -q` 为 `132 passed, 3 warnings`。
+  - `git diff --check` 通过，仅有 Windows LF/CRLF 提示。
+
+## 2026-06-05 - agent_v1 Fact-First Advisor Pipeline
+
+- 停止继续盲训 `standard_v1` 0.5B adapter；本轮未导出新 SFT，未启动 LoRA/QLoRA，未把任何 adapter 设为默认。
+- 新增 `tools/analyze_standard_v1_inference_failures.py`，复盘 `standard_v1` smoke 输出：
+  - adapter 样本 3 条，base 样本 3 条。
+  - adapter 命中：missing_fields=2、faction_advice_too_similar=2、json_unparseable=1、repetitive_output=1。
+  - 结论：adapter 不推荐承担推理；最多作为短输入风格改写器，并必须有 schema repair 与 fallback。
+- 新增 agent_v1 事实优先链路：
+  - `wolflens/player_profile_v2.py`
+  - `wolflens/review_planner.py`
+  - `wolflens/advisor_agent_v1.py`
+  - `wolflens/schema_repair.py`
+  - `configs/prompts/agent_v1/*.md`
+- `PlayerProfile v2` 明确区分警长票、放逐票、被投、夜死/出局、警徽流遗留信息和核心冲突；修复 9 人标准局 P7 被误写成压力票、漏写第一夜死亡与警徽移交的问题。
+- `ReviewPlan` 在生成建议前先列 must_mention / must_not_mention，阻止已死亡玩家收到“下一轮发言”建议。
+- `SchemaRepair` 负责 JSON 提取、补齐四个建议块、删除 `cause` 字段、阻断 selected_player mismatch、模板句和死亡玩家后续行动建议。
+- 更新 `data/style_corpus/bad_ai_phrases.json` 与 `tools/audit_analysis_template_errors.py`，加入本轮发现的新模板句。
+- `LLMClient` 新增可选 `WOLFLENS_MODEL_MODE=agent_v1` 与 `WOLFLENS_AGENT_MODE=local_profile|llm_prompt_only|llm_critic_refine|style_rewriter_adapter`；默认模式仍不变。
+- 新增评估脚本 `tools/evaluate_agent_v1.py`，输出：
+  - `runs/agent_v1_eval/eval_report.json`
+  - `runs/agent_v1_eval/eval_compare_report.md`
+  - `runs/agent_v1_eval/p7_case_detail.md`
+  - `runs/agent_v1_eval/human_judge_sheet.md`
+- agent_v1 当前评估：local_profile / style_rewriter_adapter fallback / llm_prompt_only 三种模式均达到 schema_pass、selected_player_specificity、no_template_phrases、death_legacy_correctness、P7 special case、human_tone `27/27`。
+- 新增测试：
+  - `tests/test_player_profile_v2_9p_p7.py`
+  - `tests/test_player_profile_v2_vote_types.py`
+  - `tests/test_player_profile_v2_death_legacy.py`
+- 验证结果：
+  - `python tools\analyze_standard_v1_inference_failures.py` 通过。
+  - `python tools\evaluate_agent_v1.py --cases data\eval_cases_human_style_v1 --out runs\agent_v1_eval` 通过。
+  - `python tools\audit_analysis_template_errors.py --input data\real_standard_games_v1\analysis_drafts\analysis_records.standard_v1.approved.jsonl --out data\real_standard_games_v1\audits\standard_v1_template_audit_after_agent.json` 通过，27/27。
+  - `python tools\verify_full_game_records.py --games-dir data\games_bootstrap_v2 --examples-dir data\examples_bootstrap_v2 --require-balanced-winners` 通过。
+  - `pytest -q` 为 `132 passed, 3 warnings`。
+
+## 2026-06-05 - standard_v1 SFT Smoke From Human-Supervised Seeds
+
+- 基于 3 条 human-supervised standard seed 与 27 条 pretrain candidate，生成 `standard_v1` 小型可训练 smoke 数据集；不标记为 gold，不伪装为真实节目 A0。
+- 新增/修改工具：
+  - `tools/build_standard_v1_dataset.py`
+  - `tools/validate_standard_v1_sft.py`
+  - `tools/compare_standard_v1_outputs.py`
+  - `tools/train_wolflens_sft.py`：训练尝试加入 768/512 序列长度 fallback，并支持 `local_files_only`。
+  - `wolflens/llm_client.py`：新增可选 `standard_v1_sft` adapter mode；默认不变。
+- 新增配置与文档：
+  - `configs/sft_standard_v1_smoke.json`
+  - `docs/standard_v1_training_decision.md`
+- standard_v1 审查与数据：
+  - `analysis_drafts.standard_v1.reviewed.jsonl`：27 条。
+  - `analysis_records.standard_v1.approved.jsonl`：27 条。
+  - `standard_v1_review_report.json/md`：approved=27, blocked=0。
+  - 所有记录均标记 `source_level=human_supervised_seed`、`dataset_status=standard_v1_smoke`、`not_gold=true`。
+- SFT 导出：
+  - `data/sft/exports/wolflens_sft_standard_v1.jsonl`：27 条。
+  - `data/sft/exports/wolflens_sft_standard_v1.pretty.json`
+  - `data/sft/exports/wolflens_sft_standard_v1_train.jsonl`：21 条。
+  - `data/sft/exports/wolflens_sft_standard_v1_eval.jsonl`：6 条。
+  - `data/sft/exports/wolflens_sft_standard_v1_split_report.json`
+- 训练：
+  - `python tools\train_wolflens_sft.py --config configs\sft_standard_v1_smoke.json --train` 已实际运行。
+  - 1.5B 未本地缓存且不能联网，fallback 到 `Qwen/Qwen2.5-0.5B-Instruct`。
+  - 0.5B 在 2048/1536/1024/768 OOM，512 seq_len 训练完成。
+  - Adapter 输出：`models/wolflens_standard_v1_lora/`。
+  - final_train_loss=1.6330465806855097，final_eval_loss=0.8651794791221619。
+- 推理 smoke：
+  - `run_bootstrap_inference_smoke.py` 已运行，但结果失败。
+  - base：3 条过 2 条。
+  - standard_v1 adapter：3 条过 0 条，P7 样例出现重复生成/非 JSON。
+  - 因此 standard_v1 不建议接默认，只能保留为可选实验 adapter。
+- 对比报告：
+  - `runs/wolflens_standard_v1_sft/eval_report_base.json`
+  - `runs/wolflens_standard_v1_sft/eval_report_profile_rule.json`
+  - `runs/wolflens_standard_v1_sft/eval_report_bootstrap_v2.json`
+  - `runs/wolflens_standard_v1_sft/eval_report_standard_v1.json`
+  - `runs/wolflens_standard_v1_sft/eval_compare_report.md`
+- 验证：
+  - `python tools\audit_analysis_template_errors.py --input data\real_standard_games_v1\analysis_drafts\analysis_drafts.standard_v1.reviewed.jsonl --out data\real_standard_games_v1\audits\standard_v1_template_audit.json` 通过。
+  - `python tools\validate_standard_v1_sft.py --input data\sft\exports\wolflens_sft_standard_v1.jsonl` 通过。
+  - `python tools\train_wolflens_sft.py --config configs\sft_standard_v1_smoke.json --train` 完成 fallback training。
+  - `python tools\run_bootstrap_inference_smoke.py --config configs\sft_standard_v1_smoke.json` 运行但 status=failed。
+  - `python tools\compare_standard_v1_outputs.py` 通过。
+  - `pytest -q`：129 passed, 3 warnings。
+  - `git diff --check`：仅 CRLF/LF warning。
+
+## 2026-06-05 - Real Standard Games Pretrain Check Pipeline
+
+- 暂停训练与正式 SFT 导出；新增 `data/real_standard_games_v1/`，用于 6/9/12 标准局真实/可信来源的保守收集、seed GameRecord 构建、AnalysisDraft 审计和 pretrain 人工审核候选导出。
+- 新增工具：
+  - `tools/collect_real_standard_sources.py`
+  - `tools/build_real_standard_game_records.py`
+  - `tools/audit_real_standard_games.py`
+  - `tools/audit_analysis_template_errors.py`
+  - `tools/validate_pretrain_dataset.py`
+- 新增数据目录：
+  - `data/real_standard_games_v1/sources/`
+  - `data/real_standard_games_v1/raw_notes/`
+  - `data/real_standard_games_v1/seed_cases/`
+  - `data/real_standard_games_v1/game_records/`
+  - `data/real_standard_games_v1/analysis_drafts/`
+  - `data/real_standard_games_v1/audits/`
+  - `data/real_standard_games_v1/exports_pretrain_check/`
+- 三条 human-supervised seed 已保留并连接：
+  - `case_6p_standard`
+  - `case_9p_standard`
+  - `case_12p_standard`
+- 来源收集结果：
+  - `sources_real_standard_v1.jsonl` 共 18 条来源索引。
+  - 3 条为本地 human-supervised seed。
+  - 15 条为外部待人工核查 source lead，因未在本地验证完整身份、票型、夜间行动和胜负，全部进入 blocked/needs manual verification，不冒充真实 gold。
+- GameRecord 与 AnalysisDraft：
+  - 生成 3 条 seed GameRecord，覆盖 6p/9p/12p standard。
+  - 生成 27 条 `ReferenceAnalysisDraft`，均 `human_reviewed=false`、`usable_for_sft=false`。
+  - 3 条 GameRecord 仅为 `truth_completeness=partial`，适合 pretrain 人工审核，不是 full gold 推理数据。
+- 审计与导出：
+  - `audits/source_audit_report.json`
+  - `audits/game_audit_report.json`
+  - `audits/analysis_template_audit.json`
+  - `exports_pretrain_check/pretrain_candidates.jsonl`
+  - `exports_pretrain_check/pretrain_check_report.json`
+  - `exports_pretrain_check/blocked_records.jsonl`
+  - `pretrain_candidates.jsonl` 生成 27 条玩家级候选，全部 `candidate_status=needs_human_review`、`usable_for_sft=false`。
+- 验证：
+  - `python tools\collect_real_standard_sources.py` 通过。
+  - `python tools\build_real_standard_game_records.py` 通过。
+  - `python tools\audit_real_standard_games.py --root data\real_standard_games_v1 --out data\real_standard_games_v1\audits\game_audit_report.json` 通过。
+  - `python tools\audit_analysis_template_errors.py --input data\real_standard_games_v1\analysis_drafts\analysis_drafts.jsonl --out data\real_standard_games_v1\audits\analysis_template_audit.json` 通过。
+  - `python tools\validate_pretrain_dataset.py --root data\real_standard_games_v1 --out data\real_standard_games_v1\exports_pretrain_check\pretrain_check_report.json` 通过。
+  - `python tools\verify_full_game_records.py --games-dir data\games_bootstrap_v2 --examples-dir data\examples_bootstrap_v2 --require-balanced-winners` 通过。
+  - `pytest -q`：129 passed, 3 warnings。
+
+## 2026-06-05 - Human Style Eval Cases And Workflow Selection
+
+- 本轮不训练、不导出 SFT；读取人工放置的 `WolfLens 输入样例.docx` 与 `wolflens_three_cases_analysis_advice.md`，建立三条 human style evaluation cases。
+- 新增工具：
+  - `tools/build_eval_cases_human_style.py`
+  - `tools/build_expected_player_focus.py`
+  - `tools/run_workflow_compare.py`
+  - `tools/evaluate_wolflens_workflows.py`
+- 新增评测 case：
+  - `data/eval_cases_human_style_v1/case_6p_standard/`
+  - `data/eval_cases_human_style_v1/case_9p_standard/`
+  - `data/eval_cases_human_style_v1/case_12p_standard/`
+  - 每条包含 `input.txt`、`expected_key_facts.json`、`reference_analysis.md`、`expected_player_focus.json`。
+- 新增方法选择报告：
+  - `docs/wolflens_method_selection_report.md`
+- 新增 workflow 对比输出：
+  - `runs/workflow_compare_v1/eval_report.json`
+  - `runs/workflow_compare_v1/eval_compare_report.md`
+  - `runs/workflow_compare_v1/human_judge_sheet.md`
+  - `runs/workflow_compare_v1/p7_focus_audit.md`
+  - prompt 文件位于 `runs/workflow_compare_v1/prompts/`。
+- P7 特检修复：
+  - `wolflens/player_profile.py` 不再把“警长投票结果：P3、P5 投 P7”当成 P7 压力票。
+  - 夜死玩家输出改成“倒牌后怎么复盘”，不再写“下一轮 P7 怎么说”。
+  - `wolflens/style_realizer.py` 支持根据倒牌 profile 改标题。
+- workflow 结果：
+  - `profile_rule_v1` 实际运行 27 个玩家输出，overall=0.905，schema=1.0，selected_player=1.0，sheriff_vote=1.0，death_exile=1.0，human_tone=1.0。
+  - `sft_adapter_v2` 标记 `skipped_no_cached_base_model_or_reliable_free_generation`，不作为默认。
+  - `structured_prompt_v1` 与 `critic_refine_prompt_v1` 生成 prompt，但因无外部 provider 标记 `skipped_no_provider`。
+- 推荐结论：
+  - 产品默认仍用 `profile_rule_v1`。
+  - 下一步不要马上训练，优先继续修 profile/workflow，并把强模型 generator/critic/refiner 放进人工监督闭环。
+- 验证：
+  - `python tools/build_eval_cases_human_style.py` 通过。
+  - `python tools/build_expected_player_focus.py` 通过。
+  - `python tools/run_workflow_compare.py --cases data/eval_cases_human_style_v1` 通过。
+  - `python tools/evaluate_wolflens_workflows.py --runs runs/workflow_compare_v1` 通过。
+  - `python tools/verify_full_game_records.py --games-dir data/games_bootstrap_v2 --examples-dir data/examples_bootstrap_v2 --require-balanced-winners` 通过。
+  - `pytest -q`：129 passed, 3 warnings。
+
+## 2026-06-04 - Human Style Corpus And Rewrite Module
+
+- 暂停训练、暂停 SFT 扩写，仅新增狼人杀自然表达语料库、public-only 样例改写器和个人建议话术降 AI 味。
+- 新增 `data/style_corpus/`：
+  - `sources_style_index.jsonl`：15 条公开来源索引，只记录链接、标题、平台、用途和版权备注，不复制长文。
+  - `werewolf_terms.json`：22 个常用狼人杀术语解释。
+  - `natural_phrase_bank.json`：15 个场景、60 条原创短语。
+  - `bad_ai_phrases.json`：禁用 AI 味表达表。
+  - `rewrite_examples.jsonl`：6 条 “AI 味句子 -> 人类话感句子” 改写样例。
+- 新增工具：
+  - `tools/collect_werewolf_style_sources.py`
+  - `tools/build_werewolf_phrase_bank.py`
+  - `tools/rewrite_examples_human_style.py`
+- 新增 `data/examples_human_style_v1/`：
+  - 从 `data/games_bootstrap_v2/` 正向导出 10 条 public-only ExampleInput。
+  - `example_6p_standard_full_game.txt` 可直接作为 6 人标准局网页输入样例。
+  - 改写只动公开发言表达，不改玩家、阶段、投票、死亡、遗言或胜负。
+- `wolflens/example_inputs.py`：
+  - UI 输入样例优先读取 `data/examples_human_style_v1/`。
+  - 仍然只接收 `ExampleInput`，拒绝 hidden truth、assistant answer 和 SFT messages。
+- `wolflens/player_profile.py` / `wolflens/style_realizer.py`：
+  - 清理 “做得好的地方是/在于”“风险是”“稳妥选择是”“看票型” 等模板句。
+  - 个人建议改为围绕玩家自己的发言、投票、被打点和下一轮怎么聊展开。
+- 新增/更新测试：
+  - `tests/test_style_corpus_exists.py`
+  - `tests/test_human_style_rewrite_preserves_facts.py`
+  - `tests/test_human_style_no_ai_phrases.py`
+  - `tests/test_human_style_phrase_diversity.py`
+  - `tests/test_advice_human_tone_v4.py`
+  - `tests/test_advice_not_evidence_dump.py`
+  - `tests/test_data_architecture.py`
+- 验证：
+  - `python tools/collect_werewolf_style_sources.py`：sources=15。
+  - `python tools/build_werewolf_phrase_bank.py`：terms=22, scenes=15, phrases=60, rewrite_examples=6。
+  - `python tools/rewrite_examples_human_style.py`：examples=10。
+  - `python tools/verify_full_game_records.py --games-dir data/games_bootstrap_v2 --examples-dir data/examples_bootstrap_v2 --require-balanced-winners` 通过。
+  - `pytest -q`：117 passed, 3 warnings。
+
 ## 2026-06-04 - Speech Parser, Authoritative Players, Advice v3
 
 - 暂停训练、暂停扩数据、未改 SFT，仅修复输入解析、可视化玩家列表和个人建议可信度。

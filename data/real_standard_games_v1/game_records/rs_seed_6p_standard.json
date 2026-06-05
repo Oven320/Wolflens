@@ -1,0 +1,288 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "real_standard_games_v1",
+  "game_id": "rs_seed_6p_standard",
+  "source_level": "human_supervised_seed",
+  "source_ids": [
+    "seed_case_6p_standard"
+  ],
+  "source_case_id": "case_6p_standard",
+  "board_type": "6p_standard",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长。",
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "player_count": 6,
+  "public_text": "WolfLens 输入样例：6人标准局完整对局\n6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长。\n玩家：P1、P2、P3、P4、P5、P6。\n第零夜\n第零夜平安夜。\n第一天\n因为前一夜是平安夜，随机从 P3 开始顺时针发言。\nP3 先发言。P3 说平安夜没死人，信息不算多。预言家要跳也可以，但报完查验后要把后面几晚的查验说一下，不然大家也不好站边。\nP4 说 P3 这轮聊得还行。P4 现在认不出谁好谁坏，先看后面有没有人跳预言家。\nP5 说平安夜对好人来说算好事，但好人也别划水。P5 觉得 P3 和 P4 前面都没聊出太硬的东西，尤其 P4 一边说先不站边，一边又轻轻点了 P3 一下，这种话有点给自己留后路。P5 轻踩一下P4，然后想重点听后面 P6、P1、P2 发言。\nP6 说第一天信息少，暂时不知道投谁，希望预言家能跳出来带队。\nP1 发言时跳预言家，说昨晚验了 P5，结果是狼。P1 说自己验 P5，是因为平时 P5 比较会带节奏，第一晚想摸一个发言影响力大的位置。P1 认为今天可以先出 P5，如果自己晚上倒牌，明天再看谁在帮 P5 洗白，或者谁强行和 P1 对跳预言家。\nP2 最后发言。P2 说 P1 这个预言家起跳有点干，查杀是有力度，但后续查验没提。P2 也觉得 P5 前面那段发言确实有点开视角，可是还没到“必须今天直接出”的程度。P2 说如果有第二轮，他一定要听 P5 表水；但现在只能在 P1 和 P5 里选，他更不放心 P1 这张突然起跳的牌。\n第一天投票\nP1 投 P5。P1 觉得自己验到 P5 是狼，这票不用改。\nP2 投 P1。P2 觉得P1 跳预言家太干，力度不够，验人理由像是临时补的。\nP3 投 P5。P3 觉得先按单边预言家信息走。\nP4 投 P5。P4 觉得 P5 前面铺得太宽，谁都点一点，但怀疑的逻辑不通。\nP5 投 P1。P5 觉得 P1 是悍跳狼，想用一张查杀把自己直接打出局。\nP6 投 P5。P6 觉得 P5 的表水没把前面同时点 P3、P4 的动机讲清楚。\n第一天公开结果：P5 4 票，P1 2 票，P5 被放逐。\nP5 遗言说自己是好人，P1 这个预言家跳得太轻松了，大家不要因为一张查杀就把他完全认死。P5 还说 P4 和 P6 这两票绑的太死，明天如果 P1 没死，P1就是悍跳狼，且P4、P6里开另外一匹狼；如果 P1 死了， P4、P6 也要进狼坑。\n第一夜\n第一夜，P1 死亡。\n第二天\n因为前一夜 P1 死亡，从 P1 顺时针方向下一个存活玩家 P2 开始发言。\n当前存活玩家：P2、P3、P4、P6。\nP2 先发言。P2 说 P1 死了以后，P1 的预言家面肯定上来了，但也不能完全不盘狼刀做身份。P2 觉得昨天 P6 从前半轮就开始踩 P5，后面P1跳预言家后又很顺地跟到 P5 票上，这张牌像是提前把位置站好了。P2 今天更想先看 P6，至少要让 P6 把昨天为什么那么早踩 P5 的原因讲清楚。\nP3 说 P1 死亡以后，最直接的信息就是 P5 大概率有问题。P3 觉得今天压力最大的其实是 P2，因为 P2 昨天在末置位，听完整轮以后还是投了 P1。P3 说 P2 可以怀疑 P1 起跳不完整，但你把票落在单边预身上，今天就必须上抗推位。P3 现在更想先出 P2。\nP4 说自己昨天投 P5，不是因为想无脑站 P1，而是 P1 单边跳预言家，P5 表水又没有把前面的逻辑解释清楚。P4 觉得 P2 今天一上来就打 P6，有点像不想聊自己昨天那张投给 P1 的票，狼面很大。\nP6 说自己昨天确实很早就觉得 P5 有问题，但那是因为 P5 前面谁都点一点，像在铺垫狼坑，不是因为自己提前知道 P5 会接到P1查杀。P6 反问 P2：你昨天说 P1 跳得干，所以投 P1；今天 P1 死了，你第一反应不是解释自己那张 P1 票，而是直接把焦点打到我身上，这转变得太快了。P6 最后归票说今天最好出P2。\n第二天投票\nP2 投 P6。P2 觉得 P6 昨天踩 P5 太早，后面跟票也太顺，像提前站好位置。\nP3 投 P2。P3 觉得 P2 昨天投 P1，今天又急着把焦点转到 P6，因此P2最需要处理。\nP4 投 P2。P4 觉得 P2 没解释清楚第一天为什么投单边预，现在又想转移焦点。\nP6 投 P2。P6 觉得 P2 在 P1 死后没有正面盘 P1 和 P5 的关系，而是先打自己，像是在转移压力。\n第二天公开结果：P2 3 票，P6 1 票，P2 被放逐。\nP2 遗言说自己是好人，P6 很会接话，P3 和 P4 不该这么快把 P1 认下。P2 说自己昨天投错了可以认，但不代表今天 P6 就能被放下。不过场上已经没有继续发言机会。\n游戏结束\n游戏结束。两名狼人均已出局，好人阵营获胜。\n",
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "public_summary": "N0"
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "public_summary": "D1"
+    },
+    {
+      "phase_id": "VOTE_D1",
+      "phase_type": "vote",
+      "public_summary": "VOTE_D1"
+    },
+    {
+      "phase_id": "LW_P5",
+      "phase_type": "last_words",
+      "public_summary": "LW_P5"
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "public_summary": "N1"
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "public_summary": "D2"
+    },
+    {
+      "phase_id": "VOTE_D2",
+      "phase_type": "vote",
+      "public_summary": "VOTE_D2"
+    },
+    {
+      "phase_id": "LW_P2",
+      "phase_type": "last_words",
+      "public_summary": "LW_P2"
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "public_summary": "END"
+    }
+  ],
+  "public_facts": {
+    "phase_order": [
+      "N0",
+      "D1",
+      "VOTE_D1",
+      "LW_P5",
+      "N1",
+      "D2",
+      "VOTE_D2",
+      "LW_P2",
+      "END"
+    ],
+    "sheriff_election": {},
+    "sheriff_transfers": [],
+    "prophet_claims": [
+      {
+        "player": "P1",
+        "check": {
+          "target": "P5",
+          "result": "wolf"
+        },
+        "phase": "D1"
+      }
+    ],
+    "exiles": [
+      {
+        "phase": "D1",
+        "player": "P5",
+        "death_type": "day_exile"
+      },
+      {
+        "phase": "D2",
+        "player": "P2",
+        "death_type": "day_exile"
+      }
+    ],
+    "deaths": [
+      {
+        "phase": "N1",
+        "player": "P1",
+        "death_type": "night_kill"
+      }
+    ],
+    "hunter_shots": [],
+    "key_votes": [
+      {
+        "phase": "D1",
+        "votes": {
+          "P1": "P5",
+          "P2": "P1",
+          "P3": "P5",
+          "P4": "P5",
+          "P5": "P1",
+          "P6": "P5"
+        }
+      },
+      {
+        "phase": "D2",
+        "votes": {
+          "P2": "P6",
+          "P3": "P2",
+          "P4": "P2",
+          "P6": "P2"
+        }
+      }
+    ]
+  },
+  "reference_assets": {
+    "input_path": "data\\real_standard_games_v1\\seed_cases\\case_6p_standard\\input.txt",
+    "expected_key_facts_path": "data\\real_standard_games_v1\\seed_cases\\case_6p_standard\\expected_key_facts.json",
+    "expected_player_focus_path": "data\\real_standard_games_v1\\seed_cases\\case_6p_standard\\expected_player_focus.json",
+    "reference_analysis_path": "data\\real_standard_games_v1\\seed_cases\\case_6p_standard\\reference_analysis.md",
+    "reference_analysis_excerpt": "**现象**\nP1 是本局的单边预言家位，第一天末段跳预言家查杀 P5，并把票投给 P5。P5 出局后，第一夜 P1 死亡，等于把自己第一天的查杀和倒牌信息一起留给场上。\n**分析**\nP1 做得比较有效的是：没有只说“我是预言家”，而是第一天发言很有底气，认定出 P5 。问题在于，P1 的起跳略干，后续查验没有展开；P2 也正是抓住这一点反投 P1。6人局轮次短，单边预如果只报查杀、不讲后面怎么验，容易被说成悍跳狼。\n**建议**\nP1 以后如果要跳预言家，最好多补两句话：第一，验人的心路历程；第二，如果自己夜里倒牌，第二天要关注哪些人，比如这局里，“先看反投我的 P2，再看 P5 遗言里点的 P4/P6”。这样好人第二天不会只知道“P1 死了更像真预”，而是有更清楚的执行顺序。\n**现象**\nP2 第一天末置位不认 P1，投了 P1；第二天 P1 死亡后，P2 没先解释自己那张 P1 票，而是把焦点转到 P6，最后被 P3、P4、P6 三票放逐。"
+  },
+  "expected_player_focus": {
+    "P1": {
+      "focus_type": [
+        "单边预言家位",
+        "第一夜死亡位"
+      ],
+      "core_actions": [
+        "D1 跳预言家查杀 P5",
+        "D1 投 P5",
+        "N1 死亡"
+      ],
+      "good_points": [
+        "敢在 D1 给出查杀并留下倒牌信息"
+      ],
+      "risks": [
+        "起跳略干，验人心路和倒牌后路线不够完整"
+      ],
+      "should_not_say": [
+        "下一轮 P1 怎么说"
+      ],
+      "advice_focus": "评价其生前查杀、验人心路和夜死后留给好人的执行顺序。",
+      "human_tone_reference": "P1 这张预言家牌重点不是继续发言，而是查杀和夜死有没有把 P2/P4/P6 的回看顺序留清楚。",
+      "player_id": "P1"
+    },
+    "P2": {
+      "focus_type": [
+        "反投预言家位",
+        "第二天抗推位"
+      ],
+      "core_actions": [
+        "D1 投 P1",
+        "D2 先打 P6",
+        "D2 被放逐"
+      ],
+      "good_points": [
+        "敢质疑 P1 起跳干"
+      ],
+      "risks": [
+        "P1 夜死后先转打 P6，像躲自己的 P1 票"
+      ],
+      "should_not_say": [],
+      "advice_focus": "先解释 D1 为什么投 P1，再决定是否反打 P6。",
+      "human_tone_reference": "P2 最大断点是 P1 死后没先处理自己那张 P1 票。",
+      "player_id": "P2"
+    },
+    "P3": {
+      "focus_type": [
+        "首置规则位",
+        "回查票型位"
+      ],
+      "core_actions": [
+        "D1 要求预言家补查验路线",
+        "D1 投 P5",
+        "D2 投 P2"
+      ],
+      "good_points": [
+        "能从 P1 夜死回查 P2 的反预言家票"
+      ],
+      "risks": [
+        "力度太满时容易被说成带票过快"
+      ],
+      "should_not_say": [],
+      "advice_focus": "继续先问票再定人，给被打位解释窗口。",
+      "human_tone_reference": "P3 要把 P2 放进焦点，但别一开口就说死。",
+      "player_id": "P3"
+    },
+    "P4": {
+      "focus_type": [
+        "跟查杀票位",
+        "第二天回压 P2 位"
+      ],
+      "core_actions": [
+        "D1 投 P5",
+        "D2 要 P2 解释投 P1",
+        "D2 投 P2"
+      ],
+      "good_points": [
+        "能接住 P1 夜死后的信息变化"
+      ],
+      "risks": [
+        "D1 轻点 P3 和跟 P5 票可能被遗言绑定"
+      ],
+      "should_not_say": [],
+      "advice_focus": "补清投 P5 是因为单边预加 P5 表水不过，而不是无脑站边。",
+      "human_tone_reference": "P4 要拆掉 P5 遗言里把他和 P6 绑在一起的说法。",
+      "player_id": "P4"
+    },
+    "P5": {
+      "focus_type": [
+        "接查杀放逐位",
+        "遗言反打位"
+      ],
+      "core_actions": [
+        "D1 轻踩 P4",
+        "D1 接 P1 查杀",
+        "D1 被放逐",
+        "遗言点 P4/P6"
+      ],
+      "good_points": [
+        "遗言能制造后续回看点"
+      ],
+      "risks": [
+        "白天表水没有解释为什么铺面宽"
+      ],
+      "should_not_say": [],
+      "advice_focus": "接查杀时先解释自己前置发言，再反打 P1 验人心路。",
+      "human_tone_reference": "P5 不能只靠遗言撒狼坑，白天就要把自己为什么点 P4 讲透。",
+      "player_id": "P5"
+    },
+    "P6": {
+      "focus_type": [
+        "跟查杀票位",
+        "被 P2 转打位"
+      ],
+      "core_actions": [
+        "D1 早踩 P5",
+        "D1 投 P5",
+        "D2 被 P2 打",
+        "D2 投 P2"
+      ],
+      "good_points": [
+        "能抓住 P2 转移焦点的问题"
+      ],
+      "risks": [
+        "D1 踩 P5 早，容易被说提前站位"
+      ],
+      "should_not_say": [],
+      "advice_focus": "补清自己踩 P5 早于查杀，不是顺着 P1 票走。",
+      "human_tone_reference": "P6 的反打要先处理自己的 P5 票，才有底气打 P2 转焦点。",
+      "player_id": "P6"
+    }
+  },
+  "truth_completeness": "partial",
+  "complete_hidden_truth_available": false,
+  "human_reviewed": true,
+  "usable_for_pretrain_check": true,
+  "usable_for_sft": false,
+  "dataset_use": "pretrain_human_review_seed",
+  "known_limitations": [
+    "Seed is human supervised and useful for output review, but does not include complete hidden night actions or full role table.",
+    "Do not treat as real full gold reasoning data without further hidden-truth reconstruction."
+  ],
+  "created_at": "2026-06-05T05:02:06+00:00"
+}

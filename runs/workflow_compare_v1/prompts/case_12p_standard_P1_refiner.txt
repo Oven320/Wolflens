@@ -1,0 +1,2 @@
+请根据 generator 草稿和 critic 意见，重写 P1 的 WolfLens 复盘建议。
+要求保持 JSON schema，不新增现实人格推断，不偷看隐藏身份，只用公开信息。

@@ -1,0 +1,184 @@
+请作为 WolfLens critic 审查下面的复盘建议草稿。
+
+重点检查：
+1. 是否围绕 P7。
+2. 是否误读警长票/放逐票。
+3. 是否对夜死玩家写了“下一轮”。
+4. 是否引用具体发言、投票、死亡、警徽流。
+5. 是否出现模板句。
+
+【参考关键事实】
+{
+  "case_id": "case_9p_standard",
+  "board_config": "9人标准局：预言家、女巫、猎人、3狼人、3平民；屠边；有警长。",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "phase_order": [
+    "N0",
+    "SHERIFF_D1",
+    "D1",
+    "VOTE_D1",
+    "LW_P6",
+    "N1",
+    "D2",
+    "VOTE_D2",
+    "LW_P8",
+    "N2",
+    "D3",
+    "VOTE_D3",
+    "LW_P2",
+    "N3",
+    "D4",
+    "VOTE_D4",
+    "LW_P9",
+    "END"
+  ],
+  "final_winner": "good",
+  "sheriff_election": {
+    "winner": "P7",
+    "votes": {
+      "P3": "P7",
+      "P5": "P7",
+      "P1": "P2"
+    }
+  },
+  "sheriff_transfers": [
+    {
+      "phase": "N1",
+      "from": "P7",
+      "to": "P3"
+    },
+    {
+      "phase": "N2",
+      "from": "P3",
+      "to": "P4"
+    },
+    {
+      "phase": "N3",
+      "from": "P4",
+      "to": "P1"
+    }
+  ],
+  "prophet_claims": [
+    {
+      "player": "P7",
+      "check": {
+        "target": "P3",
+        "result": "good"
+      },
+      "phase": "SHERIFF_D1",
+      "badge_flow": [
+        "P8"
+      ]
+    },
+    {
+      "player": "P2",
+      "check": {
+        "target": "P6",
+        "result": "wolf"
+      },
+      "phase": "SHERIFF_D1",
+      "badge_flow": [
+        "P5",
+        "P4"
+      ]
+    },
+    {
+      "player": "P2",
+      "check": {
+        "target": "P5",
+        "result": "wolf"
+      },
+      "phase": "D2"
+    }
+  ],
+  "exiles": [
+    {
+      "phase": "D1",
+      "player": "P6",
+      "death_type": "day_exile"
+    },
+    {
+      "phase": "D2",
+      "player": "P8",
+      "death_type": "day_exile"
+    },
+    {
+      "phase": "D3",
+      "player": "P2",
+      "death_type": "day_exile"
+    },
+    {
+      "phase": "D4",
+      "player": "P9",
+      "death_type": "day_exile"
+    }
+  ],
+  "deaths": [
+    {
+      "phase": "N1",
+      "player": "P7",
+      "death_type": "night_kill"
+    },
+    {
+      "phase": "N2",
+      "player": "P3",
+      "death_type": "night_kill"
+    },
+    {
+      "phase": "N3",
+      "player": "P4",
+      "death_type": "night_kill"
+    }
+  ],
+  "hunter_shots": [],
+  "key_votes": [
+    {
+      "phase": "D1",
+      "exile": "P6"
+    },
+    {
+      "phase": "D2",
+      "exile": "P8"
+    },
+    {
+      "phase": "D3",
+      "exile": "P2"
+    },
+    {
+      "phase": "D4",
+      "exile": "P9"
+    }
+  ],
+  "selected_player_focus": {
+    "P7": [
+      "预言家对跳位",
+      "警长位",
+      "夜死信息位",
+      "警徽流遗留位"
+    ],
+    "P8": [
+      "被警徽流打到位",
+      "第二天放逐位"
+    ],
+    "P9": [
+      "退水位",
+      "后期倒钩嫌疑位",
+      "最终放逐位"
+    ]
+  }
+}
+
+【草稿】
+<generator output here>

@@ -1,0 +1,205 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "data" / "style_corpus"
+OUT_PATH = OUT_DIR / "sources_style_index.jsonl"
+
+
+SOURCES = [
+    {
+        "source_id": "style_term_zh_wiki_werewolf",
+        "url": "https://zh.wikipedia.org/wiki/%E7%8B%BC%E4%BA%BA%E6%AE%BA",
+        "title": "狼人杀 / Mafia party game overview",
+        "platform": "Wikipedia",
+        "source_type": "term",
+        "language": "zh",
+        "use_for": ["term_bank", "data_reference"],
+        "copyright_note": "只作为公开规则和术语索引；不复制正文进语料库。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_term_en_wiki_mafia",
+        "url": "https://en.wikipedia.org/wiki/Mafia_(party_game)",
+        "title": "Mafia / Werewolf social deduction game",
+        "platform": "Wikipedia",
+        "source_type": "term",
+        "language": "en",
+        "use_for": ["term_bank", "data_reference"],
+        "copyright_note": "只作规则结构参考；不复制正文。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_term_langrensha_rules",
+        "url": "https://www.langrensha.net/",
+        "title": "狼人杀规则与术语索引",
+        "platform": "langrensha.net",
+        "source_type": "term",
+        "language": "zh",
+        "use_for": ["term_bank", "phrase_style"],
+        "copyright_note": "只记录站点索引和人工归纳短语，不抓取或复制长文。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_review_douban_pandakill_search",
+        "url": "https://www.douban.com/search?q=PandaKill%20%E7%8B%BC%E4%BA%BA%E6%9D%80%20%E5%A4%8D%E7%9B%98",
+        "title": "豆瓣 PandaKill 狼人杀复盘长评搜索索引",
+        "platform": "Douban",
+        "source_type": "review",
+        "language": "zh",
+        "use_for": ["phrase_style", "dialogue_rhythm"],
+        "copyright_note": "只保留搜索入口；不复制长评原文。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_review_douban_godlie_search",
+        "url": "https://www.douban.com/search?q=GodLie%20%E7%8B%BC%E4%BA%BA%E6%9D%80%20%E5%A4%8D%E7%9B%98",
+        "title": "豆瓣 GodLie 狼人杀复盘搜索索引",
+        "platform": "Douban",
+        "source_type": "review",
+        "language": "zh",
+        "use_for": ["phrase_style", "dialogue_rhythm"],
+        "copyright_note": "只保留公开索引和人工摘要；不复制正文。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_review_zhihu_werewolf_replay_search",
+        "url": "https://www.zhihu.com/search?type=content&q=%E7%8B%BC%E4%BA%BA%E6%9D%80%20%E5%A4%8D%E7%9B%98",
+        "title": "知乎狼人杀复盘与技巧回答搜索索引",
+        "platform": "Zhihu",
+        "source_type": "review",
+        "language": "zh",
+        "use_for": ["phrase_style", "dialogue_rhythm"],
+        "copyright_note": "只记录索引；不绕过登录、不复制回答正文。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_forum_tieba_werewolf_replay_search",
+        "url": "https://tieba.baidu.com/f/search/res?ie=utf-8&kw=%E7%8B%BC%E4%BA%BA%E6%9D%80&qw=%E5%A4%8D%E7%9B%98",
+        "title": "贴吧狼人杀复盘 / 战报搜索索引",
+        "platform": "Tieba",
+        "source_type": "forum",
+        "language": "zh",
+        "use_for": ["phrase_style", "dialogue_rhythm"],
+        "copyright_note": "只保留搜索入口；不抓取帖子全文。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_video_bilibili_pandakill_search",
+        "url": "https://search.bilibili.com/all?keyword=PandaKill%20%E5%A4%8D%E7%9B%98%20%E7%8B%BC%E4%BA%BA%E6%9D%80",
+        "title": "B站 PandaKill 狼人杀复盘视频索引",
+        "platform": "Bilibili",
+        "source_type": "video_index",
+        "language": "zh",
+        "use_for": ["dialogue_rhythm", "data_reference"],
+        "copyright_note": "只记录视频索引；不下载视频、不抓字幕。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_video_bilibili_godlie_search",
+        "url": "https://search.bilibili.com/all?keyword=GodLie%20%E5%A4%8D%E7%9B%98%20%E7%8B%BC%E4%BA%BA%E6%9D%80",
+        "title": "B站 GodLie 狼人杀复盘视频索引",
+        "platform": "Bilibili",
+        "source_type": "video_index",
+        "language": "zh",
+        "use_for": ["dialogue_rhythm", "data_reference"],
+        "copyright_note": "只记录视频索引；不下载视频、不抓字幕。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_video_bilibili_lyingman_search",
+        "url": "https://search.bilibili.com/all?keyword=LyingMan%20%E5%A4%8D%E7%9B%98%20%E7%8B%BC%E4%BA%BA%E6%9D%80",
+        "title": "B站 LyingMan 狼人杀复盘视频索引",
+        "platform": "Bilibili",
+        "source_type": "video_index",
+        "language": "zh",
+        "use_for": ["dialogue_rhythm", "data_reference"],
+        "copyright_note": "只记录视频索引；不下载视频、不抓字幕。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_review_jingcheng_master_search",
+        "url": "https://search.bilibili.com/all?keyword=%E4%BA%AC%E5%9F%8E%E5%A4%A7%E5%B8%88%E8%B5%9B%20%E7%8B%BC%E4%BA%BA%E6%9D%80%20%E5%A4%8D%E7%9B%98",
+        "title": "京城大师赛狼人杀复盘视频/专栏索引",
+        "platform": "Bilibili",
+        "source_type": "video_index",
+        "language": "zh",
+        "use_for": ["dialogue_rhythm", "data_reference"],
+        "copyright_note": "只保留公开索引，不自动转写视频。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_dataset_aiwolf_home",
+        "url": "https://aiwolf.org/en/",
+        "title": "AIWolf project",
+        "platform": "AIWolf",
+        "source_type": "dataset",
+        "language": "en",
+        "use_for": ["data_reference"],
+        "copyright_note": "只作 AIWolf 数据/协议方向参考。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_dataset_aiwolfpy",
+        "url": "https://github.com/aiwolf/AIWolfPy",
+        "title": "AIWolfPy repository",
+        "platform": "GitHub",
+        "source_type": "dataset",
+        "language": "en",
+        "use_for": ["data_reference"],
+        "copyright_note": "只作公开代码/日志生态索引，遵守仓库许可证。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_dataset_hf_werewolf_search",
+        "url": "https://huggingface.co/datasets?search=werewolf",
+        "title": "Hugging Face Werewolf dataset search",
+        "platform": "Hugging Face",
+        "source_type": "dataset",
+        "language": "mixed",
+        "use_for": ["data_reference"],
+        "copyright_note": "只记录数据集索引，具体许可单独审查后才可使用。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+    {
+        "source_id": "style_paper_aiwolf_arxiv_search",
+        "url": "https://arxiv.org/search/cs?query=AIWolf&searchtype=all",
+        "title": "AIWolf papers on arXiv",
+        "platform": "arXiv",
+        "source_type": "paper",
+        "language": "en",
+        "use_for": ["data_reference"],
+        "copyright_note": "只作研究结构参考，不直接进入中文训练文本。",
+        "usable_for_training_text": False,
+        "usable_for_style_reference": True,
+    },
+]
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    with OUT_PATH.open("w", encoding="utf-8") as handle:
+        for row in SOURCES:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(json.dumps({"status": "ok", "sources": len(SOURCES), "out": str(OUT_PATH)}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

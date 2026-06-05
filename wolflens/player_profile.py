@@ -41,7 +41,7 @@ def build_player_profile(events: list[Any], player: str) -> dict[str, Any]:
         text = str(data.get("content") or "")
         ref = str(data.get("event_id") or f"event_{index + 1}")
 
-        if phase == "vote" and actor and target:
+        if phase == "vote" and actor and target and not _is_sheriff_vote(text):
             vote = {
                 "event_id": ref,
                 "phase": _phase_id(data),
@@ -139,7 +139,9 @@ def summarize_player_profile(profile: dict[str, Any]) -> dict[str, str]:
     style_tags = profile.get("style_tags") or profile.get("action_tags") or []
     phase_roles = profile.get("phase_roles") or []
 
-    if speeches and votes_cast:
+    if deaths:
+        phenomenon = _phenomenon_with_death(player, profile, speeches, votes_cast)
+    elif speeches and votes_cast:
         phenomenon = _phenomenon_with_speech_and_vote(player, speeches, votes_cast)
     elif speeches:
         phenomenon = _phenomenon_with_speech(player, speeches)
@@ -159,15 +161,17 @@ def summarize_player_profile(profile: dict[str, Any]) -> dict[str, str]:
         parts.append(_vote_risk_line(player, votes_cast[-1]))
     if votes_received:
         voters = "、".join(vote.get("actor", "") for vote in votes_received[:4])
-        parts.append(f"{voters} 已经给到压力，狼队可以顺势把他包装成抗推位")
+        parts.append(f"{voters} 已经把票压过来，复盘要看这些票是先有发言理由，还是等局势成型后补上去")
     if deaths:
         death = deaths[-1]
         parts.append(f"出局/死亡结果是{death.get('label') or death.get('death_type')}，复盘时要回看他倒牌前留下的票和质疑")
     if style_tags:
-        parts.append(f"打法画像更接近{_join_short(style_tags)}")
+        parts.append(f"{player} 身上能看到{_join_short(style_tags)}这些动作，重点是前后理由能不能连起来")
     analysis = "；".join(part for part in parts if part) or "当前没有足够公开动作，不适合套用站边模板。"
 
-    if speeches and votes_cast:
+    if deaths:
+        advice = _death_advice(player, profile, speeches, votes_cast)
+    elif speeches and votes_cast:
         vote_target = votes_cast[-1].get("target")
         pressure = _pressure_names(profile) or vote_target
         last_function = str(speeches[-1].get("function") or "")
@@ -175,38 +179,38 @@ def summarize_player_profile(profile: dict[str, Any]) -> dict[str, str]:
             voters = "、".join(vote.get("actor", "") for vote in votes_received[:3])
             advice = (
                 f"{player} 下一轮先处理 {voters} 给到的票压，再解释自己为什么还要投 {vote_target}。"
-                f"防守打法是承认自己上一轮理由没展开，收益是先止血；反打打法是追问 {voters} 为什么把票压到自己身上，"
-                "收益是把抗推压力打回去，但风险是被说成只顾自保。"
+                f"更稳一手可以先认自己上一轮没展开，收益是先止住票压；想反打就问 {voters} 为什么把票压到自己身上，"
+                "收益是把抗推压力打回去，风险在于会被说成只顾自保。"
             )
         elif "反打" in last_function:
             advice = (
                 f"{player} 下一轮先别继续加码情绪，先把自己为什么反打和为什么投 {vote_target} 分成两段说。"
-                f"防守打法是点出 {pressure} 哪句话把压力推过来，收益是稳住身份，风险是显得只顾自保；"
-                f"进攻打法是要求 {vote_target} 复述自己的第一理由，收益是逼对方暴露空心站边，风险是被说成反咬。"
+                f"更稳一手是点出 {pressure} 哪句话把压力推过来，收益是稳住身份，风险在于显得只顾自保；"
+                f"想抢主动就要求 {vote_target} 复述自己的第一理由，收益是逼对方暴露空心站边，风险在于被说成反咬。"
             )
         elif "收束" in last_function:
             advice = (
                 f"{player} 下一轮要为自己收票负责，先说明为什么最终压到 {vote_target}，再说明谁只是跟着自己走。"
-                f"稳局打法是把归票理由压缩成一句可验证标准，收益是避免散票；强攻打法是继续追 {vote_target}，"
-                "收益是保持节奏，但风险是被好人盘成控票位。"
+                f"更稳一手是把归票理由压缩成一句可验证标准，收益是避免散票；强攻就继续追 {vote_target}，"
+                "收益是保持节奏，风险在于被好人盘成控票位。"
             )
         elif "身份声明" in last_function:
             advice = (
                 f"{player} 下一轮先把自己为什么敢把票压到 {vote_target} 讲成验人链，而不是只重复查杀结论。"
-                f"稳局打法是要求 {vote_target} 按时间线表水，收益是让好人能比较两边视角；"
-                f"强攻打法是点名 {pressure} 是否在帮 {vote_target} 拖轮次，风险是被反打成悍跳带票。"
+                f"更稳一手是要求 {vote_target} 按时间线表水，收益是让好人能比较两边视角；"
+                f"强攻就点名 {pressure} 是否在帮 {vote_target} 拖轮次，风险在于被反打成悍跳带票。"
             )
         else:
             advice = (
                 f"{player} 下一轮先说明为什么票会落到 {vote_target}，别只说“我觉得他像”。"
-                f"如果压力来自 {pressure}，可以先拆对方哪一句把焦点推到自己身上，收益是降低被抗推风险；"
-                f"如果想进攻，就追问 {vote_target} 上一轮最含糊的点，收益是抢回主动权，但风险是被说成强带票。"
+                f"如果压力来自 {pressure}，先拆对方哪一句把焦点推到自己身上，收益是降低被抗推风险；"
+                f"想进攻就追问 {vote_target} 上一轮最含糊的点，收益是抢回主动权，风险在于被说成强带票。"
             )
     elif speeches:
         focus = _first_mentioned_player(speeches[-1].get("content", ""), exclude=player) or "当前焦点位"
         advice = (
-            f"{player} 下一轮别只延续上一段态度，可以二选一：稳一点就先补自己为什么暂时认好谁；"
-            f"想进攻就追问 {focus} 的关键理由。前者收益是稳身份，后者收益是拿主动，但要承担被反打带票的风险。"
+            f"{player} 下一轮别只延续上一段态度：更稳一手先补自己为什么暂时认好谁；"
+            f"想拿主动就追问 {focus} 的关键理由。前者收益是稳身份，后者收益是拿主动，但要承担被反打带票的风险。"
         )
     elif votes_received:
         voters = "、".join(vote.get("actor", "") for vote in votes_received[:3])
@@ -218,17 +222,17 @@ def summarize_player_profile(profile: dict[str, Any]) -> dict[str, str]:
         source = mentions[-1].get("actor") or "点名他的人"
         advice = (
             f"{player} 这种位置要围绕 {source} 的点名来处理：稳一点就先还原自己被点名前后的发言顺序，"
-            f"收益是避免被别人借题推进；想反打就追问 {source} 为什么只抓这个点，风险是被说成防守过重。"
+            f"收益是避免被别人借题推进；想反打就追问 {source} 为什么只抓这个点，风险在于被说成防守过重。"
         )
     elif deaths:
         advice = (
             f"{player} 已经成为倒牌信息位，复盘时别只说他死了，要回看谁在他倒牌后获得话语权。"
-            "稳妥做法是先对照他生前票型，收益是找出顺势收票的人；进攻做法是追问淡化这张倒牌的人，风险是夜死信息被过度放大。"
+            "更稳一手是先对照他生前票型，收益是找出顺势收票的人；想进攻就追问淡化这张倒牌的人，风险在于夜死信息被过度放大。"
         )
     else:
         advice = (
             f"{player} 下次至少补三件事：暂时认好谁、准备追问谁、票会优先压到谁。"
-            "稳妥做法是先表水，收益是避免白白吃抗推；进攻做法是点一个具体玩家，风险是信息不足时容易被反咬。"
+            "更稳一手是先表水，收益是避免白白吃抗推；想进攻就点一个具体玩家，风险在于信息不足时容易被反咬。"
         )
 
     return {"phenomenon": phenomenon, "analysis": analysis, "advice": advice}
@@ -255,6 +259,11 @@ def _is_fragment_speech(content: str) -> bool:
     if re.fullmatch(r"P\d+在?", compact, re.I):
         return True
     return compact in {"自己上", "补充表水", "直接表水", "补充", "在"}
+
+
+def _is_sheriff_vote(content: str) -> bool:
+    text = str(content or "")
+    return "警长投票" in text or "当选警长" in text or "投警长" in text
 
 
 def _mentions_player(text: str, player: str) -> bool:
@@ -350,8 +359,8 @@ def _finalize_strategy_profile(profile: dict[str, Any]) -> None:
     if votes_received:
         profile["risks"].append("已经承受票压，容易被顺势推进抗推位。")
     profile["next_options"] = [
-        {"type": "稳妥选择", "benefit": "降低被抗推风险", "risk": "主动性偏弱"},
-        {"type": "进攻选择", "benefit": "把压力打回具体玩家", "risk": "容易被说成强带票"},
+        {"type": "更稳一手", "benefit": "降低被抗推风险", "risk": "主动性偏弱"},
+        {"type": "主动压迫", "benefit": "把压力打回具体玩家", "risk": "容易被说成强带票"},
     ]
 
 
@@ -398,15 +407,80 @@ def _phenomenon_with_speech(player: str, speeches: list[dict[str, Any]]) -> str:
     return f"{player} 在 {speech.get('phase')} 有发言动作，但还缺一个能让别人判断站边的明确对象。"
 
 
+def _phenomenon_with_death(
+    player: str,
+    profile: dict[str, Any],
+    speeches: list[dict[str, Any]],
+    votes: list[dict[str, Any]],
+) -> str:
+    death = (profile.get("deaths") or [{}])[-1]
+    label = death.get("label") or death.get("death_type") or "倒牌"
+    related = _related_players(profile, exclude=player)
+    if related:
+        return f"{player} 已经成为{label}信息位，复盘重点要回到他生前和 {'、'.join(related[:4])} 相关的发言、票和遗留信息。"
+    if votes:
+        return f"{player} 已经成为{label}信息位，复盘重点不是让他继续发言，而是回看他倒牌前那张 {votes[-1].get('target')} 票。"
+    if speeches:
+        return f"{player} 已经成为{label}信息位，复盘重点不是让他继续发言，而是回看他倒牌前留下的判断。"
+    return f"{player} 已经倒牌，当前只能复盘他生前留下的公开信息。"
+
+
 def _strength_line(player: str, speech: dict[str, Any]) -> str:
     focus = _first_mentioned_player(speech.get("content", ""), exclude=player)
     if focus:
-        return f"做得好的地方在于 {player} 没有空喊立场，而是把问题落到 {focus} 身上"
-    return f"做得好的地方在于 {player} 愿意先把自己的态度放出来，方便后面玩家回应"
+        return f"{player} 比较可取的一点是没有空喊立场，而是把问题落到 {focus} 身上"
+    return f"{player} 至少愿意先把态度放出来，后面玩家能接着问"
 
 
 def _vote_risk_line(player: str, vote: dict[str, Any]) -> str:
-    return f"隐患是 {player} 的票落到 {vote.get('target')} 后，如果理由没接上发言，会被当成顺票或借势压人"
+    return f"{player} 这票落到 {vote.get('target')} 后，要补清自己先抓到哪句话、哪一票，否则容易被回看成跟着局势补票"
+
+
+def _death_advice(
+    player: str,
+    profile: dict[str, Any],
+    speeches: list[dict[str, Any]],
+    votes: list[dict[str, Any]],
+) -> str:
+    joined = " ".join(
+        [str(item.get("content", "")) for item in speeches]
+        + [str(item.get("content", "")) for item in profile.get("mentions_by_others") or []]
+    )
+    related = _related_players(profile, exclude=player)
+    focus = "、".join(related[:5]) if related else "他生前点过和投过的位置"
+    if "警徽流" in joined or "警徽" in joined or "警长" in joined:
+        return (
+            f"{player} 已经倒牌，建议不要写他后面怎么聊，而是看他生前的警徽流和票有没有把 {focus} 的处理顺序留清楚。"
+            "收益是接警徽的人能沿着遗留信息推进；风险在于只机械执行警徽，忽略被打位置自己的表水。"
+        )
+    if votes:
+        target = votes[-1].get("target")
+        return (
+            f"{player} 已经倒牌，复盘时先回看他最后压到 {target} 的理由，再看谁在他倒牌后顺势拿这张票做文章。"
+            "收益是能找出接力带票的人；风险在于把夜死信息放得过大。"
+        )
+    return (
+        f"{player} 已经倒牌，复盘时先整理他生前留下的怀疑顺序和被谁回应过。"
+        "收益是能把倒牌信息变成可追问对象；风险在于事后倒推太重。"
+    )
+
+
+def _related_players(profile: dict[str, Any], exclude: str = "") -> list[str]:
+    names: list[str] = []
+    blobs: list[str] = []
+    for key in ("speeches", "votes_cast", "votes_received", "mentions_by_others"):
+        for item in profile.get(key) or []:
+            blobs.append(str(item.get("content", "")))
+            if item.get("target"):
+                blobs.append(str(item.get("target")))
+            if item.get("actor"):
+                blobs.append(str(item.get("actor")))
+    for text in blobs:
+        for player in _PLAYER_RE.findall(text):
+            normalized = player.upper()
+            if normalized != exclude and normalized not in names:
+                names.append(normalized)
+    return names
 
 
 def _pressure_names(profile: dict[str, Any]) -> str:

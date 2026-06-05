@@ -15,6 +15,7 @@ DEFAULT_ADAPTER_PATH = ROOT / "models" / "wolflens_sft_verified30_lora"
 SIMULATED_V1_ADAPTER_PATH = ROOT / "models" / "wolflens_simulated_v1_lora"
 BOOTSTRAP_V1_ADAPTER_PATH = ROOT / "models" / "wolflens_bootstrap_v1_lora"
 BOOTSTRAP_V2_ADAPTER_PATH = ROOT / "models" / "wolflens_bootstrap_v2_lora"
+STANDARD_V1_ADAPTER_PATH = ROOT / "models" / "wolflens_standard_v1_lora"
 _LOCAL_RUNTIME: dict[str, Any] = {}
 _LOCAL_RUNTIME_LOCK = Lock()
 
@@ -27,6 +28,7 @@ class LLMClient:
         self.base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         self.model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
         self.model_mode = os.getenv("WOLFLENS_MODEL_MODE", "base").strip().lower() or "base"
+        self.agent_mode = os.getenv("WOLFLENS_AGENT_MODE", "local_profile").strip().lower() or "local_profile"
         configured_adapter = os.getenv("WOLFLENS_ADAPTER_PATH") or os.getenv("WOLFLENS_MODEL_ADAPTER_PATH")
         default_adapter = DEFAULT_ADAPTER_PATH
         if self.model_mode == "simulated_v1_sft":
@@ -35,20 +37,22 @@ class LLMClient:
             default_adapter = BOOTSTRAP_V1_ADAPTER_PATH
         elif self.model_mode == "bootstrap_v2_sft":
             default_adapter = BOOTSTRAP_V2_ADAPTER_PATH
+        elif self.model_mode == "standard_v1_sft":
+            default_adapter = STANDARD_V1_ADAPTER_PATH
         self.adapter_path = Path(configured_adapter or str(default_adapter)).expanduser()
         self.local_max_new_tokens = int(os.getenv("WOLFLENS_LOCAL_MAX_NEW_TOKENS", "512"))
-        if self.model_mode not in {"base", "sft_verified30", "simulated_v1_sft", "bootstrap_v1_sft", "bootstrap_v2_sft"}:
+        adapter_modes = {"sft_verified30", "simulated_v1_sft", "bootstrap_v1_sft", "bootstrap_v2_sft", "standard_v1_sft"}
+        if self.model_mode not in {"base", "agent_v1", *adapter_modes}:
             self.model_mode = "base"
+        self._adapter_modes = adapter_modes
 
     @property
     def available(self) -> bool:
-        return self.local_adapter_available or bool(self.api_key)
+        return self.model_mode == "agent_v1" or self.local_adapter_available or bool(self.api_key)
 
     @property
     def local_adapter_available(self) -> bool:
-        return self.model_mode in {"sft_verified30", "simulated_v1_sft", "bootstrap_v1_sft", "bootstrap_v2_sft"} and (
-            self.adapter_path / "adapter_config.json"
-        ).exists()
+        return self.model_mode in self._adapter_modes and (self.adapter_path / "adapter_config.json").exists()
 
     def status(self) -> dict[str, str | bool]:
         adapter_exists = (self.adapter_path / "adapter_config.json").exists()
@@ -56,7 +60,11 @@ class LLMClient:
             runtime = "local_transformers_lora"
             model = self.adapter_path.name
             fallback_reason = ""
-        elif self.model_mode in {"sft_verified30", "simulated_v1_sft", "bootstrap_v1_sft", "bootstrap_v2_sft"}:
+        elif self.model_mode == "agent_v1":
+            runtime = f"agent_v1:{self.agent_mode}"
+            model = "profile_rule_v1 + agent_v1 local pipeline"
+            fallback_reason = "" if self.agent_mode == "local_profile" else "non-local agent modes fall back unless provider/adapter succeeds"
+        elif self.model_mode in self._adapter_modes:
             runtime = "openai_compatible" if self.api_key else "rule_fallback"
             model = self.model if self.api_key else ""
             fallback_reason = f"adapter missing: {self.adapter_path}"
@@ -69,6 +77,7 @@ class LLMClient:
             "model": model,
             "base_url": self.base_url if self.api_key else "",
             "model_mode": self.model_mode,
+            "agent_mode": self.agent_mode,
             "runtime": runtime,
             "adapter_path": str(self.adapter_path),
             "adapter_exists": adapter_exists,

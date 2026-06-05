@@ -1,0 +1,577 @@
+{
+  "record_type": "GameRecord",
+  "schema_version": "real_standard_games_v1",
+  "game_id": "rs_seed_12p_standard",
+  "source_level": "human_supervised_seed",
+  "source_ids": [
+    "seed_case_12p_standard"
+  ],
+  "source_case_id": "case_12p_standard",
+  "board_type": "12p_standard",
+  "board_config": "12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠边；有警长。",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12"
+  ],
+  "player_count": 12,
+  "public_text": "WolfLens 输入样例：12人标准局完整对局\n12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠边；有警长。\n玩家：P1、P2、P3、P4、P5、P6、P7、P8、P9、P10、P11、P12。\n第零夜\n第零夜平安夜。\n第一天警长竞选\n第一天警长竞选。因为警长竞选在公布夜晚死亡情况之前，本轮随机从 P2 开始，按顺时针顺序由上警玩家发言。\nP2 上警跳预言家，说昨晚验了 P9，P9 是金水。P2 说自己验 P9，是因为 P9 平时发言比较会藏，第一晚摸这种位置，后面比较好盘票型。P2 觉得如果后面有人对跳，要看对方的验人是不是太安全。P2 警徽流先验 P6，再验 P11。\nP3 上警发言，说只听 P2 一边还不能定。P3 觉得 P2 给 P9 金水不算特别有力度，但 P2 的警徽流至少敢往中后置位压。P3 先不站死，等听完后面的对跳再看。\nP6 上警说自己暂时听 P2 不算差，但也没有特别想直接认下。P6 觉得 P2 给 P9 金水有点平淡，如果后面预言家跳得更完整，自己可能会再改站边。\nP8 上警对跳预言家，说昨晚验了 P4，P4 是金水。P8 说自己验 P4，是因为 P4 平时发言比较稳，如果是好人，后面能帮场上压一压节奏。P8 觉得 P2 给 P9 金水像是在警上先拉一张不容易被打的牌。P8 警徽流先验 P2，再验 P10。\nP11 上警发言，说两个预言家听完以后，自己更偏 P8。P11 觉得 P2 给 P9 金水这点有点软，P9 还没发言，这张金水不太能验场上关系；P8 虽然也是金水开局，但警徽流直接压 P2 和 P10，至少敢打对跳和外置位。\n警长投票结果：P1、P4、P5、P7 投 P8；P9、P10、P12 投 P2。P8 当选警长。\n第一天\nP8 当警长，决定从 P9 开始顺时针发言，自己最后发言。\nP9 说自己接了 P2 的金水，但不会因为接金水就闭眼站 P2。P9 觉得 P2 给自己金水有点像拉票，P8 拿到警徽以后，P2 这边压力肯定更大。P9 现在最想听 P10 和 P12，因为这两张牌投 P2 投得比较坚决。\nP10 说自己投 P2，是因为 P8 警上聊得太稳，给自己感觉不好。P10 觉得 P8 拿到警徽以后，很多人会不敢打 P8。P10 现在不想出 P2，反而觉得 P11 这种站 P8 又打 P10、P12 的位置要先听一听。\nP11 说自己警上就觉得 P2 的金水发得不好。P11 现在偏 P8，但也不想把 P2 一票打死。P11 觉得今天可以先在 P10、P12 里面出一个，因为这两张对 P2 的保护都比较明显。\nP12 说自己投 P2，不代表自己和 P2 一边，只是觉得 P2 警上更敢打。P12 说 P11 一上来就把 P10、P12 放一起，很像在替 P8 清外置位。P12 不认 P11 这个逻辑，觉得 P11 狼面也不低。\nP1 说自己警下投 P8，是因为 P8 的警徽流更敢压对跳位。P1 觉得 P12 这轮有点急，别人刚点到他，他就马上反打 P11，像是不想进视野。P1 暂时更想听 P12 表水。\nP2 说自己是真预言家，P9 是金水。P2 觉得 P8 拿到警徽以后，场上已经开始顺着 P8 的方向走了。P2 说 P12 未必是狼，反而 P11 很像借 P8 的警长面在带外置位。P2 今天不想出 P12，更想出 P11 或 P10。\nP3 说自己不太认 P2 这轮保 P12。P3 觉得如果 P2 是真预，应该先解释自己为什么比 P8 更像真预，但P2一直急着帮 P12 分散压力。P3 今天想在 P10、P12 里面投，倾向于出 P12。\nP4 说自己接 P8 金水，但不会无脑帮 P8 带队。P4 觉得 P12 的发言有点像“我不是站 P2，但我觉得 P2 更好”，这话听着不太舒服。P4 今天更想出 P12。\nP5 说 P10 和 P12 都在自己的狼坑里，但 P12 更像今天该出的那张。P5 觉得 P10 是明着站 P2，P12 是嘴上不认站边，动作上一直在帮 P2 留位置。\nP6 说自己警上偏 P8，但现在不想投得太死。P6 觉得 P12 的反打有点急，但 P10 的站边也很重。P6 如果今天跟警长归票，会先投 P12。\nP7 说自己今天最不喜欢 P12。P7 觉得 P12 不敢把话说死。P7 说 P10 至少站边站得明，P12 是想站又不敢站。\nP8 最后发言。P8 说今天先出 P12。P8 认为 P12 表面上说自己不是站 P2，但一直在替 P2 暗中分散压力；P10 可以留到明天继续看。P8 归票 P12。\n第一天投票\nP1 投 P12。P1 觉得 P12 反打太快。\nP2 投 P11。P2 觉得 P11 借 P8 的警长面带外置位。\nP3 投 P12。P3 觉得 P12 和 P2 的关系没拆开。\nP4 投 P12。P4 觉得 P12 嘴上不站边，动作上在帮 P2。\nP5 投 P12。P5 说 P12 是今天最像狼的位置。\nP6 投 P12。P6 说跟警长归票，但明天要看 P10。\nP7 投 P12。P7 觉得 P12 不敢把话说死。\nP8 投 P12。P8 归票 P12。\nP9 投 P12。P9 说自己接 P2 金水，但 P12 保 P2 保得太明显。\nP10 投 P11。P10 觉得 P11 在替 P8 带票。\nP11 投 P12。P11 说 P12 的反打不成立。\nP12 投 P11。P12 说 P11 是借警长带票。\n第一天公开结果：P12 9 票，P11 3 票，P12 被放逐。\nP12 遗言说自己是好人，P8 这个警长太强势了。P12 说 P4、P5、P7 这几张票跟得太顺，有狼人冲票嫌疑；P10 不一定是狼，狼可能就在一堆投自己的票里藏着。P12 还说如果明天 P8 死了，不要只顺着 P8 的票型走。\n第一夜\n第一夜，P8 死亡。\nP8 死亡后移交警徽给 P4。\n第二天\nP4 成为警长，决定从 P5 开始顺时针发言，自己最后发言。\n当前存活玩家：P1、P2、P3、P4、P5、P6、P7、P9、P10、P11。\nP5 说 P8 死了以后，P8 的预言家面已经很高了。P5 还是想先处理 P10，因为 P10 从警上开始就一直在保 P2。\nP6 说 P8 死亡确实让 P2 很难聊，但自己不想直接被 P5 带到 P10。P6 觉得 P7 昨天投 P12 投得太自然了，今天又没被点到，反而没人注意，有倒钩狼嫌疑。P6 想听 P7 怎么解释昨天那张 P12 票。\nP7 说自己昨天投 P12，是因为 P12 的发言确实差，不是因为跟票。P7 觉得 P6 今天突然点自己，很像不敢碰 P2，又不敢碰 P10，只能挑一个中间位置打。P7 认为今天可以先看 P6。\nP9 说自己接 P2 金水，现在压力也很大。P9 觉得 P2 如果是真预，昨晚应该很容易吃刀，结果死的是 P8，这一点很难解释。P9 今天会投 P2，但 P10 也不能放。\nP10 说 P8 死了不代表 P2 一定是狼，狼队也可以故意刀 P8 做身份。P10 觉得 P5 今天一上来就压自己，是因为 P5 昨天投 P12 投得太顺，现在想找新抗推。P10 想出 P5。\nP11 说 P10 这段还是在帮 P2 找活口。P11 觉得 P2、P10 大概率出一狼，甚至可能是两狼。P11 今天优先出 P10，因为 P10 的发言更像在继续保 P2。\nP1 说 P2 今天必须上抗推位。P1 不太接受“狼刀做身份”这个说法，因为 P8 是警长又是预言家面最高的牌，狼队刀他收益太直接。P1 今天想出 P2。\nP2 发言说自己不是狼。P2 报验人，说昨晚验了 P6，P6 是好人。P2 说狼队刀 P8 就是为了把自己打死，P10 不一定是狼，P5 一直在强行带节奏。P2 今天想出 P5。\nP3 说 P2 这个 P6 金水来得太安全了。P3 觉得 P2 如果真预，昨天已经被打成那样，晚上不死，今天还报了一个不痛不痒的金水，这个真预面太低。P3 倾向出 P2。\nP4 最后发言。P4 说自己接 P8 金水和警徽，现在必须先处理预言家。P4 觉得 P2 这轮验 P6 好人，确实像在拉票。P4 归票 P2。\n第二天投票\nP1 投 P2。P1 说 P2 的真预面太低。\nP2 投 P5。P2 说 P5 强带自己出局。\nP3 投 P2。P3 说 P2 的验人太软。\nP4 投 P2。P4 归票 P2。\nP5 投 P2。P5 说先把预言家处理干净。\nP6 投 P7。P6 觉得 P7 有倒钩嫌疑。\nP7 投 P6。P7 说 P6 在躲 P2 这个主要矛盾。\nP9 投 P2。P9 说 P2 不死逻辑解释不通。\nP10 投 P5。P10 说 P5 一直在带节奏。\nP11 投 P2。P11 说 P2 和 P10 像狼队友见面关系。\n第二天公开结果：P2 6 票，P5 2 票，P6 1 票，P7 1 票，P2 被放逐。\nP2 遗言说自己是真预言家，P5、P11 两张牌一定要看。P2 说 P10 不一定是狼，不要把所有站过自己边的人都打死。\n第二夜\n第二夜，P5 死亡。\n第三天\nP4 仍是警长，决定从 P6 开始顺时针发言，自己最后发言。\n当前存活玩家：P1、P3、P4、P6、P7、P9、P10、P11。\nP6 说 P5 死了以后，场上不能只顺着 P5 的遗言去打 P10。P6 觉得 P7 昨天那张投 P6 的票问题很大，像是在 P2 出局已经拦不住的时候，提前给自己找下一天的抗推位。P6 今天继续打 P7。\nP7 说 P6 打自己打得太早。P7 觉得 P6 昨天不投 P2，反而投自己，这张票更像在躲预言家的冲突。P7 说如果今天不出 P6，明天一定还要回头看 P6。\nP9 说自己现在最不放心 P10。P9 觉得 P10 从警上到现在一直在给 P2 留活口，昨天还投 P5。P9 说 P10 如果是好人，至少要解释为什么一直不愿意出 P2。\nP10 表水说自己昨天不出 P2，是因为怕狼刀做身份，不是因为自己和 P2 一边。P10 觉得 P9 现在拿自己站过 P2 这件事一直打，是在偷懒。P10 说今天应该出 P6 或 P7，不该只盯着自己。\nP11 说 P10 的解释听着还是不够。P11 觉得 P10 不是单纯站错边，而是每一轮都在给 P2 找余地。P11 今天优先出 P10。\nP1 说 P6、P7 这组互打很激烈，但自己更想先处理 P10。P1 认为 P10 昨天那张 P5 票太差，P5 夜里死了以后，这张票更难放下。\nP3 说 P10 是今天最该处理的位置。P3 觉得 P6 和 P7 可能有一张狼，但那是后面的事。今天先把 P2 这条对跳预言家里的外置位 P10 处理掉，信息最清楚。\nP4 最后发言。P4 说自己听完以后还是归 P10。P4 认为 P10 不是站错一次边，而是从警上到第二天一直在帮 P2 留空间。P4 归票 P10。\n第三天投票\nP1 投 P10。P1 说 P10 昨天那张 P5 票解释不了。\nP3 投 P10。P3 说先清 P2 这条边上的人。\nP4 投 P10。P4 归票 P10。\nP6 投 P7。P6 说 P7 一直在找自己当抗推。\nP7 投 P6。P7 说 P6 昨天投票不对。\nP9 投 P10。P9 说 P10 一直保 P2。\nP10 投 P6。P10 说 P6 和 P7 里面一定有狼，先出 P6。\nP11 投 P10。P11 说 P10 没解释清楚自己和 P2 的关系。\n第三天公开结果：P10 5 票，P6 2 票，P7 1 票，P10 被放逐。\nP10 遗言说自己是好人，P6、P7 一定要开，P11 一直在踩自己做身份。P10 说好人如果只顺着 P4 归票走，很容易被狼混到最后。\n第三夜\n第三夜，P11 死亡。\n第四天\nP4 仍是警长，决定从 P6 开始顺时针发言，自己最后发言。\n当前存活玩家：P1、P3、P4、P6、P7、P9。\nP6 说 P11 死了以后，不能只看 P11 生前打过谁。P6 觉得 P7 前两天一直在和自己互打，但每次都是在大票型快形成的时候把自己推出来。P6 今天还是想出 P7。\nP7 说 P6 这张牌太会把自己包装成被打的人。P7 觉得 P6 第二天不投 P2，第三天不投 P10，一直在 P7 身上打。P7 今天出 P6。\nP9 说 P6 和 P7 这组肯定要开，但自己更想先看 P6。P9 觉得 P6 连续两天没跟主线，解释得都像是在找理由。P9 投 P6 的概率更高。\nP1 说自己前面一直跟 P4 的方向走，现在也不能完全靠警长。P1 觉得 P7 虽然一直打 P6，但至少打得连贯；P6 的票更像在避开 P2、P10 两个出局位。P1 偏出 P6。\nP3 说 P6 的问题比 P7 大。P3 觉得 P6 第二天投 P7，第三天又投 P7，表面上是逻辑连贯，但实际上正好避开了 P2、P10 两个关键位置。P3 认为今天出 P6。\nP4 最后发言。P4 说今天就处理 P6。P4 认为 P6 连续两天不进主票型，且一直用 P7 当抗推位，这张牌很难放。P4 归票 P6。\n第四天投票\nP1 投 P6。P1 说 P6 连续避开关键票。\nP3 投 P6。P3 说 P6 的票型问题最大。\nP4 投 P6。P4 归票 P6。\nP6 投 P7。P6 说 P7 才是一直拿自己做抗推的人。\nP7 投 P6。P7 说 P6 两天都在躲主线。\nP9 投 P6。P9 说 P6 今天必须出。\n第四天公开结果：P6 5 票，P7 1 票，P6 被放逐。\nP6 遗言说自己是好人，P7 和 P9 里面一定有狼。P6 说如果今天出错，明天不要只听 P4 归票。\n第四夜\n第四夜，P3 死亡。\nP3 翻牌猎人，开枪带走 P7。\n游戏结束。四名狼人均已出局，好人阵营获胜。\n",
+  "phases": [
+    {
+      "phase_id": "N0",
+      "phase_type": "night",
+      "public_summary": "N0"
+    },
+    {
+      "phase_id": "SHERIFF_D1",
+      "phase_type": "sheriff_election",
+      "public_summary": "SHERIFF_D1"
+    },
+    {
+      "phase_id": "D1",
+      "phase_type": "day",
+      "public_summary": "D1"
+    },
+    {
+      "phase_id": "VOTE_D1",
+      "phase_type": "vote",
+      "public_summary": "VOTE_D1"
+    },
+    {
+      "phase_id": "LW_P12",
+      "phase_type": "last_words",
+      "public_summary": "LW_P12"
+    },
+    {
+      "phase_id": "N1",
+      "phase_type": "night",
+      "public_summary": "N1"
+    },
+    {
+      "phase_id": "D2",
+      "phase_type": "day",
+      "public_summary": "D2"
+    },
+    {
+      "phase_id": "VOTE_D2",
+      "phase_type": "vote",
+      "public_summary": "VOTE_D2"
+    },
+    {
+      "phase_id": "LW_P2",
+      "phase_type": "last_words",
+      "public_summary": "LW_P2"
+    },
+    {
+      "phase_id": "N2",
+      "phase_type": "night",
+      "public_summary": "N2"
+    },
+    {
+      "phase_id": "D3",
+      "phase_type": "day",
+      "public_summary": "D3"
+    },
+    {
+      "phase_id": "VOTE_D3",
+      "phase_type": "vote",
+      "public_summary": "VOTE_D3"
+    },
+    {
+      "phase_id": "LW_P10",
+      "phase_type": "last_words",
+      "public_summary": "LW_P10"
+    },
+    {
+      "phase_id": "N3",
+      "phase_type": "night",
+      "public_summary": "N3"
+    },
+    {
+      "phase_id": "D4",
+      "phase_type": "day",
+      "public_summary": "D4"
+    },
+    {
+      "phase_id": "VOTE_D4",
+      "phase_type": "vote",
+      "public_summary": "VOTE_D4"
+    },
+    {
+      "phase_id": "LW_P6",
+      "phase_type": "last_words",
+      "public_summary": "LW_P6"
+    },
+    {
+      "phase_id": "N4",
+      "phase_type": "night",
+      "public_summary": "N4"
+    },
+    {
+      "phase_id": "HUNTER_SHOT_P3_P7",
+      "phase_type": "skill",
+      "public_summary": "HUNTER_SHOT_P3_P7"
+    },
+    {
+      "phase_id": "END",
+      "phase_type": "game_end",
+      "public_summary": "END"
+    }
+  ],
+  "public_facts": {
+    "phase_order": [
+      "N0",
+      "SHERIFF_D1",
+      "D1",
+      "VOTE_D1",
+      "LW_P12",
+      "N1",
+      "D2",
+      "VOTE_D2",
+      "LW_P2",
+      "N2",
+      "D3",
+      "VOTE_D3",
+      "LW_P10",
+      "N3",
+      "D4",
+      "VOTE_D4",
+      "LW_P6",
+      "N4",
+      "HUNTER_SHOT_P3_P7",
+      "END"
+    ],
+    "sheriff_election": {
+      "winner": "P8",
+      "votes": {
+        "P1": "P8",
+        "P4": "P8",
+        "P5": "P8",
+        "P7": "P8",
+        "P9": "P2",
+        "P10": "P2",
+        "P12": "P2"
+      }
+    },
+    "sheriff_transfers": [
+      {
+        "phase": "N1",
+        "from": "P8",
+        "to": "P4"
+      }
+    ],
+    "prophet_claims": [
+      {
+        "player": "P2",
+        "check": {
+          "target": "P9",
+          "result": "good"
+        },
+        "phase": "SHERIFF_D1",
+        "badge_flow": [
+          "P6",
+          "P11"
+        ]
+      },
+      {
+        "player": "P8",
+        "check": {
+          "target": "P4",
+          "result": "good"
+        },
+        "phase": "SHERIFF_D1",
+        "badge_flow": [
+          "P2",
+          "P10"
+        ]
+      },
+      {
+        "player": "P2",
+        "check": {
+          "target": "P6",
+          "result": "good"
+        },
+        "phase": "D2"
+      }
+    ],
+    "exiles": [
+      {
+        "phase": "D1",
+        "player": "P12",
+        "death_type": "day_exile"
+      },
+      {
+        "phase": "D2",
+        "player": "P2",
+        "death_type": "day_exile"
+      },
+      {
+        "phase": "D3",
+        "player": "P10",
+        "death_type": "day_exile"
+      },
+      {
+        "phase": "D4",
+        "player": "P6",
+        "death_type": "day_exile"
+      }
+    ],
+    "deaths": [
+      {
+        "phase": "N1",
+        "player": "P8",
+        "death_type": "night_kill"
+      },
+      {
+        "phase": "N2",
+        "player": "P5",
+        "death_type": "night_kill"
+      },
+      {
+        "phase": "N3",
+        "player": "P11",
+        "death_type": "night_kill"
+      },
+      {
+        "phase": "N4",
+        "player": "P3",
+        "death_type": "night_kill"
+      }
+    ],
+    "hunter_shots": [
+      {
+        "phase": "N4",
+        "hunter": "P3",
+        "target": "P7",
+        "death_type": "hunter_shot"
+      }
+    ],
+    "key_votes": [
+      {
+        "phase": "D1",
+        "exile": "P12"
+      },
+      {
+        "phase": "D2",
+        "exile": "P2"
+      },
+      {
+        "phase": "D3",
+        "exile": "P10"
+      },
+      {
+        "phase": "D4",
+        "exile": "P6"
+      }
+    ]
+  },
+  "reference_assets": {
+    "input_path": "data\\real_standard_games_v1\\seed_cases\\case_12p_standard\\input.txt",
+    "expected_key_facts_path": "data\\real_standard_games_v1\\seed_cases\\case_12p_standard\\expected_key_facts.json",
+    "expected_player_focus_path": "data\\real_standard_games_v1\\seed_cases\\case_12p_standard\\expected_player_focus.json",
+    "reference_analysis_path": "data\\real_standard_games_v1\\seed_cases\\case_12p_standard\\reference_analysis.md",
+    "reference_analysis_excerpt": "**现象**\nP1 警下投 P8，第一天投 P12，第二天投 P2，第三天投 P10，第四天投 P6。整体上 P1 一直跟着 P8/P4 这条警长线推进。\n**分析**\nP1 的优点是没有乱飞票，几个关键轮次都站在主推进方向上。问题是 P1 自己思考不多，更多是跟着警长和场上共识走。长局里这种打法安全，但如果好人打错几轮，P1 会缺少纠错能力，也容易被人说成“只是在跟归票”。\n**建议**\nP1 以后可以继续跟主线，但每轮要留下一个自己的第一理由。比如投 P10 时，不只说 P10 的 P5 票解释不了，还要说 P10 为什么和 P2关系重；投 P6 时，也要说明 P6 连续避开 P2/P10 是关键问题。这样后期即使警长倒牌，P1也能接住局势。\n**现象**\nP2 警上跳预言家给 P9 金水，与 P8 对跳。P8 死后，P2 第二天报 P6 金水，继续说狼队刀 P8 是为了做身份，最后被放逐。"
+  },
+  "expected_player_focus": {
+    "P1": {
+      "focus_type": [
+        "警下站 P8 位",
+        "长线跟主线投票位"
+      ],
+      "core_actions": [
+        "警下投 P8",
+        "D1 投 P12",
+        "D2 投 P2",
+        "D3 投 P10",
+        "D4 投 P6"
+      ],
+      "good_points": [
+        "关键轮次没有乱飞票"
+      ],
+      "risks": [
+        "独立判断留得少，容易被说成跟警长归票"
+      ],
+      "should_not_say": [],
+      "advice_focus": "每轮补自己的第一理由，尤其是 P10/P6 为什么比旁支更急。",
+      "human_tone_reference": "P1 不能只说跟警长，要说哪一句、哪一票让自己跟得下去。",
+      "player_id": "P1"
+    },
+    "P2": {
+      "focus_type": [
+        "预言家对跳位",
+        "第二天放逐位"
+      ],
+      "core_actions": [
+        "警上给 P9 金水",
+        "D2 报 P6 金水",
+        "D2 被放逐"
+      ],
+      "good_points": [
+        "警上敢起跳并给警徽流"
+      ],
+      "risks": [
+        "解释不了 P8 夜死，P6 金水听起来像续命安全结果"
+      ],
+      "should_not_say": [],
+      "advice_focus": "先解释 P8 为什么死，再解释 P6 为什么值得验。",
+      "human_tone_reference": "P2 第二天不能只说狼刀做身份，要把 P8 死、P6 金水、P10 留活口一起讲。",
+      "player_id": "P2"
+    },
+    "P3": {
+      "focus_type": [
+        "后期猎人位",
+        "关键投票位",
+        "猎人开枪位"
+      ],
+      "core_actions": [
+        "D2 投 P2",
+        "D3 投 P10",
+        "D4 投 P6",
+        "N4 翻猎人开枪 P7"
+      ],
+      "good_points": [
+        "最后猎人枪带走 P7 结束游戏"
+      ],
+      "risks": [
+        "前半局存在感不强，枪人前铺垫不足"
+      ],
+      "should_not_say": [
+        "下一轮 P3 怎么说"
+      ],
+      "advice_focus": "分析猎人枪是否有前置发言铺垫，以及 P7 为什么比其他人更该带。",
+      "human_tone_reference": "P3 已死亡并开枪，建议要复盘枪的依据，不写下一轮发言。",
+      "player_id": "P3"
+    },
+    "P4": {
+      "focus_type": [
+        "金水接警徽位",
+        "连续归票警长位"
+      ],
+      "core_actions": [
+        "接 P8 金水",
+        "N1 接 P8 警徽",
+        "D2 归票 P2",
+        "D3 归票 P10",
+        "D4 前把局势推向 P6/P7/P9"
+      ],
+      "good_points": [
+        "能承接 P8 遗留信息连续带队"
+      ],
+      "risks": [
+        "警长归票若只按流程，会被说成机械"
+      ],
+      "should_not_say": [],
+      "advice_focus": "归票前说明为什么不是另一张焦点牌。",
+      "human_tone_reference": "P4 带队时要把 P2/P10/P6/P7 的优先级讲清，不只靠警徽压票。",
+      "player_id": "P4"
+    },
+    "P5": {
+      "focus_type": [
+        "打 P10/P2 关系位",
+        "夜死信息位"
+      ],
+      "core_actions": [
+        "D1 投 P12",
+        "D2 强压 P2",
+        "持续打 P10 和 P2 关系",
+        "N2 死亡"
+      ],
+      "good_points": [
+        "能提前指出 P10 给 P2 留活口"
+      ],
+      "risks": [
+        "D1 投 P12 太顺，可能被说成站大票型做身份"
+      ],
+      "should_not_say": [
+        "下一轮 P5 怎么说"
+      ],
+      "advice_focus": "复盘其生前打 P10/P2 关系是否具体，夜死后如何继承这条线。",
+      "human_tone_reference": "P5 死后重点是他生前打过 P10，不是让 P5 下一轮继续发言。",
+      "player_id": "P5"
+    },
+    "P6": {
+      "focus_type": [
+        "长期单点互打位",
+        "避开主线票位"
+      ],
+      "core_actions": [
+        "D2 投 P7",
+        "D3 投 P7",
+        "D4 继续打 P7 并被放逐"
+      ],
+      "good_points": [
+        "怀疑 P7 有连续性"
+      ],
+      "risks": [
+        "连续避开 P2、P10 主线，像旁开抗推线"
+      ],
+      "should_not_say": [],
+      "advice_focus": "解释为什么 P7 比 P2/P10 更急，否则像旁开抗推线。",
+      "human_tone_reference": "P6 连打 P7 可以，但要先回答为什么避开 P2、P10。",
+      "player_id": "P6"
+    },
+    "P7": {
+      "focus_type": [
+        "长期单点互打位",
+        "猎人带走位"
+      ],
+      "core_actions": [
+        "D2 投 P6",
+        "D3 投 P6",
+        "D4 继续投 P6",
+        "N4 被 P3 猎人带走"
+      ],
+      "good_points": [
+        "打 P6 的线很连贯"
+      ],
+      "risks": [
+        "长期只咬 P6，没处理 P2/P10 主线"
+      ],
+      "should_not_say": [
+        "下一轮 P7 怎么说"
+      ],
+      "advice_focus": "解释为什么长期只打 P6，而不是处理 P2/P10 主线。",
+      "human_tone_reference": "P7 单点 P6 的连贯性不能直接洗白，重点看是否借 P6 躲主线。",
+      "player_id": "P7"
+    },
+    "P8": {
+      "focus_type": [
+        "预言家对跳位",
+        "第一任警长",
+        "夜死信息位"
+      ],
+      "core_actions": [
+        "警上给 P4 金水并当选警长",
+        "D1 归票 P12",
+        "N1 死亡后警徽给 P4"
+      ],
+      "good_points": [
+        "警徽流和警徽移交比较清楚"
+      ],
+      "risks": [
+        "第一天大票型出 P12，容易让狼混票做身份"
+      ],
+      "should_not_say": [
+        "下一轮 P8 怎么说"
+      ],
+      "advice_focus": "第一天归票时要拆大票型风险，并给 P4 留下后续回查顺序。",
+      "human_tone_reference": "P8 死后建议不能写下一轮发言，要看 P4 如何继承警徽和 P8 遗留信息。",
+      "player_id": "P8"
+    },
+    "P9": {
+      "focus_type": [
+        "接 P2 金水位",
+        "回头打 P2 位"
+      ],
+      "core_actions": [
+        "接 P2 金水",
+        "D1 投 P12",
+        "D2 投 P2",
+        "D3 投 P10",
+        "D4 投 P6"
+      ],
+      "good_points": [
+        "没有被 P2 金水绑死，能回头投 P2"
+      ],
+      "risks": [
+        "接过 P2 金水，转向必须讲清楚"
+      ],
+      "should_not_say": [],
+      "advice_focus": "主动拆和 P2 的关系，说明接金水不代表认 P2 真预。",
+      "human_tone_reference": "P9 要提前说清：我接你金水，但你解释不了 P8 死我就会回头打你。",
+      "player_id": "P9"
+    },
+    "P10": {
+      "focus_type": [
+        "替 P2 留活口位",
+        "第三天放逐位"
+      ],
+      "core_actions": [
+        "警下投 P2",
+        "D2 投 P5",
+        "多轮给 P2 留空间",
+        "D3 被放逐"
+      ],
+      "good_points": [
+        "敢表达不同站边"
+      ],
+      "risks": [
+        "P8 夜死后仍替 P2 留活口，和 P2 关系过重"
+      ],
+      "should_not_say": [],
+      "advice_focus": "第二天先承认 P2 压力，再单独解释为什么 P5 像狼。",
+      "human_tone_reference": "P10 最大问题是一直把 P2 往外摘，不能只说自己怕站错边。",
+      "player_id": "P10"
+    },
+    "P11": {
+      "focus_type": [
+        "警上偏 P8 位",
+        "持续追 P10 位",
+        "夜死信息位"
+      ],
+      "core_actions": [
+        "警上偏 P8",
+        "D2 投 P2",
+        "D3 打 P10",
+        "N3 死亡"
+      ],
+      "good_points": [
+        "判断线清楚，持续追 P10/P2 关系"
+      ],
+      "risks": [
+        "D1 过早把 P10/P12 放一起，容易被遗言反打扫外置位"
+      ],
+      "should_not_say": [
+        "下一轮 P11 怎么说"
+      ],
+      "advice_focus": "区分 P10 和 P12 的不同问题，夜死后继承其打 P10 的信息。",
+      "human_tone_reference": "P11 不是只靠站 P8，要把 P10 站 P2 过重和 P12 反打太快分开说。",
+      "player_id": "P11"
+    },
+    "P12": {
+      "focus_type": [
+        "第一天放逐位",
+        "嘴上不站边但动作偏 P2 位",
+        "遗言提示大票型位"
+      ],
+      "core_actions": [
+        "警下投 P2",
+        "D1 反打 P11",
+        "D1 被大票型放逐",
+        "遗言提醒 P4/P5/P7 跟得顺"
+      ],
+      "good_points": [
+        "遗言提醒大票型里可能藏狼"
+      ],
+      "risks": [
+        "白天没把自己和 P2 拆开，反打过快"
+      ],
+      "should_not_say": [],
+      "advice_focus": "解释为什么投 P2 不等于和 P2 一边，以及如果 P2 聊差如何改站边。",
+      "human_tone_reference": "P12 不能只说我没站边，要讲清自己为什么觉得 P2 更像真预。",
+      "player_id": "P12"
+    }
+  },
+  "truth_completeness": "partial",
+  "complete_hidden_truth_available": false,
+  "human_reviewed": true,
+  "usable_for_pretrain_check": true,
+  "usable_for_sft": false,
+  "dataset_use": "pretrain_human_review_seed",
+  "known_limitations": [
+    "Seed is human supervised and useful for output review, but does not include complete hidden night actions or full role table.",
+    "Do not treat as real full gold reasoning data without further hidden-truth reconstruction."
+  ],
+  "created_at": "2026-06-05T05:02:06+00:00"
+}

@@ -1,0 +1,83 @@
+{
+  "status": "ok",
+  "eval_rows": 6,
+  "adapter_rows": 3,
+  "base_rows": 3,
+  "counts": {
+    "adapter:missing_fields": 2,
+    "adapter:faction_advice_too_similar": 2,
+    "adapter:json_unparseable": 1,
+    "adapter:repetitive_output": 1,
+    "base:repetitive_output": 3,
+    "base:faction_advice_too_similar": 2,
+    "base:selected_player_inconsistent": 1,
+    "base:json_unparseable": 1
+  },
+  "rows": [
+    {
+      "source": "adapter",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P2",
+      "labels": [
+        "missing_fields",
+        "faction_advice_too_similar"
+      ]
+    },
+    {
+      "source": "adapter",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P5",
+      "labels": [
+        "missing_fields",
+        "faction_advice_too_similar"
+      ]
+    },
+    {
+      "source": "adapter",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P7",
+      "labels": [
+        "json_unparseable",
+        "repetitive_output"
+      ]
+    },
+    {
+      "source": "base",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P2",
+      "labels": [
+        "repetitive_output",
+        "faction_advice_too_similar"
+      ]
+    },
+    {
+      "source": "base",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P5",
+      "labels": [
+        "selected_player_inconsistent",
+        "repetitive_output",
+        "faction_advice_too_similar"
+      ]
+    },
+    {
+      "source": "base",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P7",
+      "labels": [
+        "json_unparseable",
+        "repetitive_output"
+      ]
+    }
+  ],
+  "conclusion": {
+    "adapter_for_reasoning": "not_recommended",
+    "adapter_for_style_rewriter": "possible_only_with_short_structured_input_and_schema_repair",
+    "needs_constrained_decoding_or_repair": true,
+    "notes": [
+      "standard_v1 adapter smoke did not reliably produce WolfLens schema.",
+      "P7 case repeated text and failed JSON parsing.",
+      "Use profile_rule/agent_v1 for facts; adapter may only be tested as a short style rewriter with fallback."
+    ]
+  }
+}

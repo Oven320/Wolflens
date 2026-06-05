@@ -1,0 +1,132 @@
+{
+  "P1": {
+    "focus_type": [
+      "单边预言家位",
+      "第一夜死亡位"
+    ],
+    "core_actions": [
+      "D1 跳预言家查杀 P5",
+      "D1 投 P5",
+      "N1 死亡"
+    ],
+    "good_points": [
+      "敢在 D1 给出查杀并留下倒牌信息"
+    ],
+    "risks": [
+      "起跳略干，验人心路和倒牌后路线不够完整"
+    ],
+    "should_not_say": [
+      "下一轮 P1 怎么说"
+    ],
+    "advice_focus": "评价其生前查杀、验人心路和夜死后留给好人的执行顺序。",
+    "human_tone_reference": "P1 这张预言家牌重点不是继续发言，而是查杀和夜死有没有把 P2/P4/P6 的回看顺序留清楚。",
+    "player_id": "P1"
+  },
+  "P2": {
+    "focus_type": [
+      "反投预言家位",
+      "第二天抗推位"
+    ],
+    "core_actions": [
+      "D1 投 P1",
+      "D2 先打 P6",
+      "D2 被放逐"
+    ],
+    "good_points": [
+      "敢质疑 P1 起跳干"
+    ],
+    "risks": [
+      "P1 夜死后先转打 P6，像躲自己的 P1 票"
+    ],
+    "should_not_say": [],
+    "advice_focus": "先解释 D1 为什么投 P1，再决定是否反打 P6。",
+    "human_tone_reference": "P2 最大断点是 P1 死后没先处理自己那张 P1 票。",
+    "player_id": "P2"
+  },
+  "P3": {
+    "focus_type": [
+      "首置规则位",
+      "回查票型位"
+    ],
+    "core_actions": [
+      "D1 要求预言家补查验路线",
+      "D1 投 P5",
+      "D2 投 P2"
+    ],
+    "good_points": [
+      "能从 P1 夜死回查 P2 的反预言家票"
+    ],
+    "risks": [
+      "力度太满时容易被说成带票过快"
+    ],
+    "should_not_say": [],
+    "advice_focus": "继续先问票再定人，给被打位解释窗口。",
+    "human_tone_reference": "P3 要把 P2 放进焦点，但别一开口就说死。",
+    "player_id": "P3"
+  },
+  "P4": {
+    "focus_type": [
+      "跟查杀票位",
+      "第二天回压 P2 位"
+    ],
+    "core_actions": [
+      "D1 投 P5",
+      "D2 要 P2 解释投 P1",
+      "D2 投 P2"
+    ],
+    "good_points": [
+      "能接住 P1 夜死后的信息变化"
+    ],
+    "risks": [
+      "D1 轻点 P3 和跟 P5 票可能被遗言绑定"
+    ],
+    "should_not_say": [],
+    "advice_focus": "补清投 P5 是因为单边预加 P5 表水不过，而不是无脑站边。",
+    "human_tone_reference": "P4 要拆掉 P5 遗言里把他和 P6 绑在一起的说法。",
+    "player_id": "P4"
+  },
+  "P5": {
+    "focus_type": [
+      "接查杀放逐位",
+      "遗言反打位"
+    ],
+    "core_actions": [
+      "D1 轻踩 P4",
+      "D1 接 P1 查杀",
+      "D1 被放逐",
+      "遗言点 P4/P6"
+    ],
+    "good_points": [
+      "遗言能制造后续回看点"
+    ],
+    "risks": [
+      "白天表水没有解释为什么铺面宽"
+    ],
+    "should_not_say": [],
+    "advice_focus": "接查杀时先解释自己前置发言，再反打 P1 验人心路。",
+    "human_tone_reference": "P5 不能只靠遗言撒狼坑，白天就要把自己为什么点 P4 讲透。",
+    "player_id": "P5"
+  },
+  "P6": {
+    "focus_type": [
+      "跟查杀票位",
+      "被 P2 转打位"
+    ],
+    "core_actions": [
+      "D1 早踩 P5",
+      "D1 投 P5",
+      "D2 被 P2 打",
+      "D2 投 P2"
+    ],
+    "good_points": [
+      "能抓住 P2 转移焦点的问题"
+    ],
+    "risks": [
+      "D1 踩 P5 早，容易被说提前站位"
+    ],
+    "should_not_say": [],
+    "advice_focus": "补清自己踩 P5 早于查杀，不是顺着 P1 票走。",
+    "human_tone_reference": "P6 的反打要先处理自己的 P5 票，才有底气打 P2 转焦点。",
+    "player_id": "P6"
+  }
+}

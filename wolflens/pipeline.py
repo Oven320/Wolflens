@@ -15,7 +15,7 @@ from .evidence_builder import EvidenceBuilder
 from .input_normalizer import InputNormalizer
 from .missing_info import MissingInfoAgent
 from .parser import GameParser
-from .player_registry import get_authoritative_players
+from .player_registry import get_authoritative_players, is_valid_player_label
 from .report_writer import ReportWriterAgent
 from .reviewer import MetaReviewerAgent
 from .rule_agent import RuleAgent
@@ -101,6 +101,7 @@ class WolfLensPipeline:
         This skips the InputNormalizer and GameParser steps, using the provided
         (possibly user-corrected) events directly.
         """
+        events = self._sanitize_events(config, events)
         missing_info = self.missing_info_agent.inspect_from_config_and_events(config, events)
         assumptions = self.assumption_manager.build(missing_info, language=language)
         rule_check = self.rule_agent.validate(config, events)
@@ -238,6 +239,8 @@ class WolfLensPipeline:
         if authoritative["players"] != config.players:
             config = config.model_copy(update={"players": authoritative["players"]})
             parse_result.config = config
+        events = self._sanitize_events(config, events)
+        parse_result.events = events
         missing_info = self.missing_info_agent.inspect(parse_result)
         assumptions = self.assumption_manager.build(missing_info, language=language)
         rule_check = self.rule_agent.validate(config, events)
@@ -372,6 +375,66 @@ class WolfLensPipeline:
             "win_condition": config.win_condition,
             "has_sheriff": config.has_sheriff,
         }
+
+    def _sanitize_events(self, config: GameConfig, events: list[GameEvent]) -> list[GameEvent]:
+        """Null invalid actor/target values while keeping raw text for review."""
+        known_players = {str(player) for player in config.players}
+        sanitized: list[GameEvent] = []
+        for event in events:
+            updates: dict = {}
+            metadata = dict(event.metadata or {})
+            invalid_fields = list(metadata.get("invalid_player_fields") or [])
+
+            actor = self._sanitize_player_ref(event.actor, known_players)
+            if event.actor and actor is None:
+                updates["actor"] = None
+                metadata.setdefault("raw_actor", event.actor)
+                invalid_fields.append("actor")
+
+            target = self._sanitize_player_ref(event.target, known_players)
+            if event.target and target is None:
+                updates["target"] = None
+                metadata.setdefault("raw_target", event.target)
+                invalid_fields.append("target")
+
+            death_records = metadata.get("death_records")
+            if isinstance(death_records, list):
+                clean_records = []
+                raw_records = []
+                for record in death_records:
+                    if not isinstance(record, dict):
+                        continue
+                    player = self._sanitize_player_ref(record.get("player"), known_players)
+                    if player is None:
+                        raw_records.append(record)
+                        continue
+                    clean_record = dict(record)
+                    clean_record["player"] = player
+                    clean_records.append(clean_record)
+                if raw_records:
+                    metadata["death_records"] = clean_records
+                    metadata["raw_death_records"] = raw_records
+                    invalid_fields.append("death_records")
+
+            if invalid_fields:
+                metadata["invalid_player_fields"] = list(dict.fromkeys(invalid_fields))
+                metadata["needs_review"] = True
+                metadata.setdefault("parse_warning", "invalid_actor_or_target")
+                updates["metadata"] = metadata
+
+            sanitized.append(event.model_copy(update=updates) if updates else event)
+        return sanitized
+
+    def _sanitize_player_ref(self, value: str | None, known_players: set[str]) -> str | None:
+        if not value:
+            return None
+        text = str(value).strip()
+        if text in known_players and is_valid_player_label(text):
+            return text
+        normalized = text.upper()
+        if normalized in known_players and is_valid_player_label(normalized):
+            return normalized
+        return None
 
     @staticmethod
     def _natural_conflict_label(label: str) -> str:

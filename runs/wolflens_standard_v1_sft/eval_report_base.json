@@ -1,0 +1,5 @@
+{
+  "status": "see_inference_report",
+  "note": "Base generation is only available when run_bootstrap_inference_smoke completes.",
+  "inference_report": "D:\\Github\\wolflens\\runs\\wolflens_standard_v1_sft\\inference_smoke_report.json"
+}

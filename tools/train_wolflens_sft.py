@@ -133,7 +133,7 @@ def get_lora_config(config: dict[str, Any]) -> dict[str, Any]:
 
 def is_oom_error(exc: BaseException) -> bool:
     text = f"{type(exc).__name__}: {exc}".lower()
-    return "out of memory" in text or "cuda oom" in text or "cublas" in text and "alloc" in text
+    return "out of memory" in text or "cuda oom" in text or "页面文件太小" in text or "os error 1455" in text or "cublas" in text and "alloc" in text
 
 
 def clear_cuda_cache() -> None:
@@ -152,7 +152,9 @@ def model_attempts(config: dict[str, Any]) -> list[tuple[str, int]]:
     models = [str(config["base_model"])] + [str(item) for item in config.get("fallback_base_models", [])]
     first_seq = int(config.get("max_seq_length", config.get("max_length", 2048)))
     seqs = [first_seq]
-    for value in (1536, 1024):
+    fallback_values = config.get("max_seq_length_fallbacks") or [1536, 1024, 768, 512]
+    for value in fallback_values:
+        value = int(value)
         if value < first_seq and value not in seqs:
             seqs.append(value)
     attempts: list[tuple[str, int]] = []
@@ -194,13 +196,21 @@ def train_once(
     set_seed(seed)
     output_dir = resolve_path(str(config["output_dir"]))
     output_dir.mkdir(parents=True, exist_ok=True)
-    tokenizer = AutoTokenizer.from_pretrained(base_model)
+    if config.get("clear_cuda_cache_before_load", True):
+        clear_cuda_cache()
+    from_pretrained_kwargs = {"trust_remote_code": False}
+    if config.get("local_files_only"):
+        from_pretrained_kwargs["local_files_only"] = True
+    tokenizer = AutoTokenizer.from_pretrained(base_model, **from_pretrained_kwargs)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
+    dtype_name = str(config.get("torch_dtype") or ("float16" if config.get("fp16", True) else "float32"))
+    dtype = torch.float16 if dtype_name in {"float16", "fp16", "torch.float16"} else torch.float32
     model = AutoModelForCausalLM.from_pretrained(
         base_model,
-        torch_dtype=torch.float16 if bool(config.get("fp16", True)) else torch.float32,
-        low_cpu_mem_usage=True,
+        dtype=dtype,
+        low_cpu_mem_usage=bool(config.get("low_cpu_mem_usage", True)),
+        **from_pretrained_kwargs,
     )
     model.config.use_cache = False
     if config.get("gradient_checkpointing", True):
@@ -251,6 +261,7 @@ def train_once(
         report_to=[],
         remove_unused_columns=False,
         optim=str(config.get("optim", "adamw_torch")),
+        dataloader_num_workers=int(config.get("dataloader_num_workers", 0)),
         seed=seed,
     )
     trainer = Trainer(
@@ -301,6 +312,9 @@ def train(config: dict[str, Any], rows: list[dict[str, Any]], eval_rows: list[di
             attempt["status"] = "failed"
             attempt["error"] = str(exc)
             attempt["is_oom"] = is_oom_error(exc)
+            if "1455" in str(exc) or "页面文件太小" in str(exc):
+                attempt["failure_stage"] = "model_load_or_tensor_mapping"
+                status.setdefault("recommendations", []).append("Windows page file is too small. Increase virtual memory or use WSL2/Linux/cloud GPU.")
             status["error"] = str(exc)
             status["traceback"] = traceback.format_exc()
             write_status(resolve_path(str(config["run_dir"])), status, "training_status.json")

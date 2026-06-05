@@ -1,0 +1,225 @@
+{
+  "status": "ok",
+  "total_rows": 27,
+  "passed_rows": 27,
+  "blocked_rows": 0,
+  "matches_by_type": {},
+  "rows": [
+    {
+      "line": 1,
+      "draft_id": "rs_seed_6p_standard_P1",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P1",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 2,
+      "draft_id": "rs_seed_6p_standard_P2",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P2",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 3,
+      "draft_id": "rs_seed_6p_standard_P3",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P3",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 4,
+      "draft_id": "rs_seed_6p_standard_P4",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P4",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 5,
+      "draft_id": "rs_seed_6p_standard_P5",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P5",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 6,
+      "draft_id": "rs_seed_6p_standard_P6",
+      "game_id": "rs_seed_6p_standard",
+      "selected_player": "P6",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 7,
+      "draft_id": "rs_seed_9p_standard_P1",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P1",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 8,
+      "draft_id": "rs_seed_9p_standard_P2",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P2",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 9,
+      "draft_id": "rs_seed_9p_standard_P3",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P3",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 10,
+      "draft_id": "rs_seed_9p_standard_P4",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P4",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 11,
+      "draft_id": "rs_seed_9p_standard_P5",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P5",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 12,
+      "draft_id": "rs_seed_9p_standard_P6",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P6",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 13,
+      "draft_id": "rs_seed_9p_standard_P7",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P7",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 14,
+      "draft_id": "rs_seed_9p_standard_P8",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P8",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 15,
+      "draft_id": "rs_seed_9p_standard_P9",
+      "game_id": "rs_seed_9p_standard",
+      "selected_player": "P9",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 16,
+      "draft_id": "rs_seed_12p_standard_P1",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P1",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 17,
+      "draft_id": "rs_seed_12p_standard_P2",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P2",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 18,
+      "draft_id": "rs_seed_12p_standard_P3",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P3",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 19,
+      "draft_id": "rs_seed_12p_standard_P4",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P4",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 20,
+      "draft_id": "rs_seed_12p_standard_P5",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P5",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 21,
+      "draft_id": "rs_seed_12p_standard_P6",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P6",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 22,
+      "draft_id": "rs_seed_12p_standard_P7",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P7",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 23,
+      "draft_id": "rs_seed_12p_standard_P8",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P8",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 24,
+      "draft_id": "rs_seed_12p_standard_P9",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P9",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 25,
+      "draft_id": "rs_seed_12p_standard_P10",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P10",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 26,
+      "draft_id": "rs_seed_12p_standard_P11",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P11",
+      "passed": true,
+      "matches": []
+    },
+    {
+      "line": 27,
+      "draft_id": "rs_seed_12p_standard_P12",
+      "game_id": "rs_seed_12p_standard",
+      "selected_player": "P12",
+      "passed": true,
+      "matches": []
+    }
+  ]
+}

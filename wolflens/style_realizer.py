@@ -15,7 +15,7 @@ WEREWOLF_TERMS = {
         "先别急着打死",
         "这个点要追问",
         "让他补一层逻辑",
-        "先看票型，不要只听发言",
+        "拆清楚谁先投、谁补票、谁收票",
         "如果解释不出来，再考虑进抗推位",
         "这个位置不像铁狼，但不能直接放掉",
     ],
@@ -47,7 +47,7 @@ class StyleRealizer:
         natural = self._realize_player_plan(plan, style)
         script = self._player_script(plan)
         return {
-            "title": "下一轮怎么说",
+            "title": plan.get("title", "下一轮怎么说"),
             "short_chain": [plan["phenomenon"], plan["analysis"], plan["next_action"]],
             "natural_text": natural,
             "detail_steps": [
@@ -112,13 +112,13 @@ class StyleRealizer:
                 "uncertainty": "强推可能是狼队带节奏，也可能是好人着急站边",
                 "phenomenon": "场上有对跳和推票压力",
                 "analysis": f"{rule_line}只听谁声音大容易被带节奏",
-                "next_action": f"先问 {target} 的第一理由，再看票型，不要直接打死",
+                "next_action": f"先问 {target} 的第一理由，再拆谁先投、谁补票、谁收票",
             }
             natural = (
                 f"好人这轮先别急着把 {target} 打死。让焦点位把站边的第一理由说清楚，"
                 "再看谁在归票、谁只是跟票。解释不出来，再考虑放进抗推位。"
             )
-            script = f"{target}，你先说站边的第一理由。是认身份、看发言漏洞，还是看票型？别只说感觉。"
+            script = f"{target}，你把这轮站边摊开说：认的是身份，抓的是发言漏洞，还是哪一票最不对？别只说感觉。"
 
         return {
             "title": {"good": "好人这轮怎么打", "wolf": "狼队复盘提醒", "reviewer": "整局怎么复盘"}.get(perspective, "阵营建议"),
@@ -234,7 +234,10 @@ class StyleRealizer:
         profile_summary = context.get("player_profile_summary") or {}
         profile = context.get("player_profile") or {}
         if profile_summary and profile.get("evidence_refs"):
+            death = profile.get("death_or_exit") or {}
+            title = "倒牌后怎么复盘" if death.get("reason") and death.get("reason") != "none" else "下一轮怎么说"
             return {
+                "title": title,
                 "target": target,
                 "claim": "基于本局公开动作给建议",
                 "evidence": profile.get("evidence_refs", []),
@@ -259,7 +262,7 @@ class StyleRealizer:
                 "uncertainty": "神职信息可能是真的，也可能被悍跳或藏身份干扰",
                 "phenomenon": f"{target} 的{role_line or '神职信息需要核对'}",
                 "analysis": "神职信息不能脱离轮次和刀口单独使用",
-                "next_action": f"让 {target} 补清楚轮次，再看票型怎么落",
+                "next_action": f"让 {target} 补清楚轮次，再拆投票落点怎么走",
             }
         if self._has(tags, "跳预言家", "反跳", "查杀", "预言家"):
             follow_up = "验人链和警徽流" if context.get("has_sheriff") else "验人链和后续验人顺序"
@@ -336,7 +339,7 @@ class StyleRealizer:
             return f"{target}，你把银水、毒口、守人或者开枪的轮次讲清楚，别只报结论。"
         if "抗推位" in plan["phenomenon"]:
             return f"{target}，你先别只喊冤。报一下狼坑、好人坑，还有你最想改掉哪一票。"
-        return f"{target}，你先说站边的第一理由。是认身份、看发言漏洞，还是看票型？什么情况你会改票？"
+        return f"{target}，你把这轮站边摊开说：认的是身份，抓的是发言漏洞，还是哪一票最不对？什么情况你会改票？"
 
     def _tokens(self, advice: dict[str, Any], context: dict[str, Any]) -> list[str]:
         player_advice = {
@@ -439,7 +442,7 @@ class StyleRealizer:
         if len(summary) > 36:
             summary = summary[:36] + "..."
         updated = dict(plan)
-        updated["analysis"] = f"{plan['analysis']}。复盘时可以回到这条发言或动作核对：“{summary}”"
+        updated["analysis"] = f"{plan['analysis']}。这段要和原话一起看：“{summary}”"
         return updated
 
     def _extract_terms(self, text: str) -> list[str]:

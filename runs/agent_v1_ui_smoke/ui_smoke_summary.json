@@ -1,0 +1,328 @@
+{
+  "status": "ok",
+  "cases": [
+    {
+      "case_id": "case_6p",
+      "input": "D:\\Github\\wolflens\\data\\eval_cases_human_style_v1\\case_6p_standard\\input.txt",
+      "events": 53,
+      "phase_keys": [
+        1,
+        2,
+        3
+      ],
+      "player_count": 6,
+      "players": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "selected_players_valid": true,
+      "rows": [
+        {
+          "selected_player": "P1",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P2",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P3",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P4",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P5",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P6",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case_id": "case_9p",
+      "input": "D:\\Github\\wolflens\\data\\eval_cases_human_style_v1\\case_9p_standard\\input.txt",
+      "events": 155,
+      "phase_keys": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "player_count": 9,
+      "players": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9"
+      ],
+      "selected_players_valid": true,
+      "rows": [
+        {
+          "selected_player": "P1",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P2",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P3",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P4",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P5",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P6",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P7",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P8",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P9",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case_id": "case_12p",
+      "input": "D:\\Github\\wolflens\\data\\eval_cases_human_style_v1\\case_12p_standard\\input.txt",
+      "events": 191,
+      "phase_keys": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "player_count": 12,
+      "players": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "selected_players_valid": true,
+      "rows": [
+        {
+          "selected_player": "P1",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P2",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P3",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P4",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P5",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P6",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P7",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P8",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P9",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P10",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P11",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        },
+        {
+          "selected_player": "P12",
+          "schema_ok": true,
+          "p7_human_review": true,
+          "dead_player_no_next_round": true,
+          "not_evidence_dump": true,
+          "good_wolf_different": true,
+          "status": "ok"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

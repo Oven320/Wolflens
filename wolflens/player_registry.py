@@ -17,6 +17,10 @@ _FAKE_PLAYER_TOKENS = (
     "遗言",
     "投票时",
     "归票",
+    "今天",
+    "自己",
+    "票",
+    "号票",
 )
 
 
@@ -28,7 +32,9 @@ def is_valid_player_label(value: Any) -> bool:
         return True
     if any(token in text for token in _FAKE_PLAYER_TOKENS):
         return False
-    if re.search(r"第\s*[0-9零一二三四五六七八九十]+\s*[天夜晚轮]", text):
+    if re.search(r"第\s*[0-9零一二三四五六七八九十]+\s*[天夜晚轮号]", text):
+        return False
+    if re.fullmatch(r"(?:今天|自己|票|号票|第?[0-9零一二三四五六七八九十]+号)", text):
         return False
     if len(text) > 12:
         return False

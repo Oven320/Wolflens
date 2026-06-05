@@ -48,9 +48,10 @@ def inject_light_theme() -> None:
         .block-container {
             width: 96vw;
             max-width: 1680px;
-            padding-top: 1rem;
+            padding-top: 2.15rem;
             padding-left: 1.5rem;
             padding-right: 1.5rem;
+            overflow: visible;
         }
         h1 {
             font-size: 1.62rem;
@@ -86,19 +87,24 @@ def inject_light_theme() -> None:
             transition: all 0.15s;
             background: #ffffff;
             color: #48619d;
+            min-height: 44px;
+            line-height: 1.2;
+            padding: 0.62rem 1rem;
+            overflow: visible;
+            box-shadow: 0 8px 18px rgba(86,112,180,0.08);
         }
         .stButton > button:hover {
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
         .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #55d98b, #38c978);
+            background: linear-gradient(135deg, #5f88ff, #3f72f4);
             color: white;
             border: none;
-            box-shadow: 0 10px 24px rgba(67, 201, 120, 0.22);
+            box-shadow: 0 12px 26px rgba(64, 116, 244, 0.22);
         }
         .stButton > button[kind="primary"]:hover {
-            background: linear-gradient(135deg, #49cb80, #2fb76b);
+            background: linear-gradient(135deg, #537cff, #3268e7);
         }
         /* ── Text area ── */
         div[data-testid="stTextArea"] textarea {
@@ -145,7 +151,7 @@ def inject_light_theme() -> None:
         /* ── Card containers ── */
         .wl-card {
             background: white;
-            border-radius: 22px;
+            border-radius: 26px;
             padding: 20px;
             margin: 8px 0;
             box-shadow: 0 14px 34px rgba(78,105,165,0.10);
@@ -165,6 +171,32 @@ def inject_light_theme() -> None:
             border-radius: 28px;
             padding: 30px 28px;
             box-shadow: 0 16px 36px rgba(86,112,180,0.12);
+        }
+        .wl-top-shell {
+            min-height: 74px;
+            display: flex;
+            align-items: center;
+            overflow: visible;
+            padding-top: 4px;
+        }
+        .wl-brand-title {
+            font-size: 1.92rem;
+            line-height: 1.05;
+            font-weight: 900;
+            color: #20305d;
+            letter-spacing: 0;
+        }
+        .wl-brand-subtitle {
+            margin-top: 5px;
+            color: #7b87a7;
+            font-size: .86rem;
+            font-weight: 650;
+        }
+        div[data-testid="stHorizontalBlock"] {
+            overflow: visible;
+        }
+        div[data-testid="column"] {
+            overflow: visible;
         }
         .wl-mini-card {
             background: rgba(255,255,255,0.88);
@@ -232,26 +264,43 @@ def get_wolf_mascot_svg(size: int = 72) -> str:
     svg = f"""
     <svg width="{s}" height="{s}" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#53627f"/>
-          <stop offset="1" stop-color="#2f3a55"/>
+        <linearGradient id="badge" x1="10" y1="8" x2="86" y2="88" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#f8fbff"/>
+          <stop offset="1" stop-color="#eaf2ff"/>
         </linearGradient>
+        <linearGradient id="fur" x1="24" y1="15" x2="76" y2="82" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#7f8da9"/>
+          <stop offset="1" stop-color="#4a5873"/>
+        </linearGradient>
+        <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7d95c8" flood-opacity=".18"/>
+        </filter>
       </defs>
-      <circle cx="48" cy="52" r="33" fill="url(#fur)" stroke="#24304a" stroke-width="2"/>
-      <path d="M22 35 L16 10 L38 28 Z" fill="#46546f" stroke="#24304a" stroke-width="2"/>
-      <path d="M74 35 L80 10 L58 28 Z" fill="#46546f" stroke="#24304a" stroke-width="2"/>
-      <path d="M24 30 L21 18 L33 29 Z" fill="#ffc8c8"/>
-      <path d="M72 30 L75 18 L63 29 Z" fill="#ffc8c8"/>
-      <ellipse cx="48" cy="60" rx="22" ry="17" fill="#fff1e8"/>
-      <circle cx="35" cy="47" r="5" fill="#111827"/>
-      <circle cx="61" cy="47" r="5" fill="#111827"/>
-      <circle cx="37" cy="45" r="1.6" fill="#fff"/>
-      <circle cx="63" cy="45" r="1.6" fill="#fff"/>
-      <path d="M44 57 Q48 61 52 57" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M38 66 Q48 73 58 66" stroke="#c48377" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <circle cx="25" cy="59" r="3" fill="#ffc8c8" opacity="0.6"/>
-      <circle cx="71" cy="59" r="3" fill="#ffc8c8" opacity="0.6"/>
-      <path d="M76 72 q10 3 9-8 q-1-7-8-4" fill="none" stroke="#46546f" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="48" cy="49" r="42" fill="url(#badge)" stroke="#d8e5ff" stroke-width="2" filter="url(#softShadow)"/>
+      <g filter="url(#softShadow)">
+        <path d="M25 38 L20 15 Q20 10 25 13 L41 27 Z" fill="#566782" stroke="#2f3b55" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M71 38 L76 15 Q76 10 71 13 L55 27 Z" fill="#566782" stroke="#2f3b55" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M26 32 L24 19 L36 29 Z" fill="#ffc9d0" opacity=".95"/>
+        <path d="M70 32 L72 19 L60 29 Z" fill="#ffc9d0" opacity=".95"/>
+        <path d="M21 49 Q22 28 38 22 Q48 18 58 22 Q74 28 75 49 Q75 74 48 78 Q21 74 21 49 Z" fill="url(#fur)" stroke="#2f3b55" stroke-width="2"/>
+        <path d="M30 55 Q33 38 43 35 L39 53 Z" fill="#edf4ff" opacity=".96"/>
+        <path d="M66 55 Q63 38 53 35 L57 53 Z" fill="#edf4ff" opacity=".96"/>
+        <ellipse cx="48" cy="60" rx="21" ry="16" fill="#fff3ea"/>
+        <circle cx="36" cy="48" r="6.4" fill="#172033"/>
+        <circle cx="60" cy="48" r="6.4" fill="#172033"/>
+        <circle cx="38.2" cy="45.8" r="2" fill="#ffffff"/>
+        <circle cx="62.2" cy="45.8" r="2" fill="#ffffff"/>
+        <path d="M44 57 Q48 61 52 57" stroke="#172033" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M39 66 Q48 72 57 66" stroke="#c78678" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+        <circle cx="28" cy="58" r="4" fill="#ffb6c2" opacity=".42"/>
+        <circle cx="68" cy="58" r="4" fill="#ffb6c2" opacity=".42"/>
+      </g>
+      <g transform="translate(61 62)">
+        <circle cx="9" cy="9" r="8" fill="none" stroke="#6d8cff" stroke-width="3"/>
+        <path d="M15 15 L22 22" stroke="#6d8cff" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <path d="M15 72 C9 63 14 57 23 61" fill="none" stroke="#ffcc68" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+      <path d="M81 28 l3 5 5 1 -4 3 1 5 -5-3 -5 3 1-5 -4-3 5-1z" fill="#ffd66b" opacity=".9"/>
     </svg>
     """
     return svg_to_data_img(svg, size=size, alt="WolfLens mascot")
@@ -262,10 +311,9 @@ def render_brand_header(language: str = "zh") -> None:
     subtitle = "狼人杀复盘与下一步策略辅助工具" if language == "zh" else "Replay review and next-move coaching"
     logo, text = st.columns([0.42, 3.6])
     with logo:
-        st.markdown(get_wolf_mascot_svg(58), unsafe_allow_html=True)
+        st.markdown(get_wolf_mascot_svg(64), unsafe_allow_html=True)
     with text:
-        st.markdown("## WolfLens")
-        st.caption(subtitle)
+        st.markdown(f'<div class="wl-brand-title">WolfLens</div><div class="wl-brand-subtitle">{subtitle}</div>', unsafe_allow_html=True)
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -1103,6 +1151,12 @@ def _get_arrow_type(ev) -> str | None:
         return "check"
     if action in ("kill", "death", "eliminate") or ev.phase == "death":
         return "death"
+
+    # Speech content may mention votes, exile, protection, or checks as
+    # hypotheticals. It should not become a structural table relation unless
+    # the parser has already classified the event as a relation/action.
+    if ev.phase == "speech":
+        return None
 
     # Fallback: check content keywords
     content = (ev.content or "").lower()

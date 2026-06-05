@@ -1,0 +1,42 @@
+{
+  "run_name": "wolflens_agent_v1_sft_smoke",
+  "requested_action": "train",
+  "config_path": "configs\\sft_agent_v1_smoke.json",
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_agent_v1_train.jsonl",
+  "eval_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_agent_v1_eval.jsonl",
+  "base_model": "D:/Github/wolflens/.hf-cache/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "fallback_base_models": [],
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_agent_v1_lora",
+  "base_model_used": null,
+  "train_samples": 65,
+  "eval_samples": 16,
+  "epochs": 1,
+  "max_seq_length_requested": 512,
+  "final_train_loss": null,
+  "final_eval_loss": null,
+  "status": "failed_before_training",
+  "reason": "Local Qwen2.5-1.5B model could not be loaded on this Windows environment. Minimal CUDA load failed with OSError 1455: 页面文件太小，无法完成操作. No fallback to 0.5B was used.",
+  "attempts": [
+    {
+      "attempt": 1,
+      "base_model": "D:/Github/wolflens/.hf-cache/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "max_seq_length": 2048,
+      "status": "process_exited_before_error_capture"
+    },
+    {
+      "attempt": 2,
+      "base_model": "D:/Github/wolflens/.hf-cache/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "max_seq_length": 512,
+      "status": "process_exited_before_error_capture"
+    },
+    {
+      "attempt": 3,
+      "base_model": "D:/Github/wolflens/.hf-cache/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "load_mode": "device_map=cuda",
+      "status": "failed",
+      "error": "OSError 1455: 页面文件太小，无法完成操作。"
+    }
+  ],
+  "no_0_5b_fallback_used": true,
+  "next_action": "Increase Windows page file / close memory-heavy apps / run on WSL2 or Linux CUDA, then rerun: python tools\\train_wolflens_sft.py --config configs\\sft_agent_v1_smoke.json --train"
+}

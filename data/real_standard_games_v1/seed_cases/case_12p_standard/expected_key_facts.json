@@ -1,0 +1,185 @@
+{
+  "case_id": "case_12p_standard",
+  "board_config": "12人标准局：预言家、女巫、猎人、守卫、4狼人、4平民；屠边；有警长。",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12"
+  ],
+  "phase_order": [
+    "N0",
+    "SHERIFF_D1",
+    "D1",
+    "VOTE_D1",
+    "LW_P12",
+    "N1",
+    "D2",
+    "VOTE_D2",
+    "LW_P2",
+    "N2",
+    "D3",
+    "VOTE_D3",
+    "LW_P10",
+    "N3",
+    "D4",
+    "VOTE_D4",
+    "LW_P6",
+    "N4",
+    "HUNTER_SHOT_P3_P7",
+    "END"
+  ],
+  "final_winner": "good",
+  "sheriff_election": {
+    "winner": "P8",
+    "votes": {
+      "P1": "P8",
+      "P4": "P8",
+      "P5": "P8",
+      "P7": "P8",
+      "P9": "P2",
+      "P10": "P2",
+      "P12": "P2"
+    }
+  },
+  "sheriff_transfers": [
+    {
+      "phase": "N1",
+      "from": "P8",
+      "to": "P4"
+    }
+  ],
+  "prophet_claims": [
+    {
+      "player": "P2",
+      "check": {
+        "target": "P9",
+        "result": "good"
+      },
+      "phase": "SHERIFF_D1",
+      "badge_flow": [
+        "P6",
+        "P11"
+      ]
+    },
+    {
+      "player": "P8",
+      "check": {
+        "target": "P4",
+        "result": "good"
+      },
+      "phase": "SHERIFF_D1",
+      "badge_flow": [
+        "P2",
+        "P10"
+      ]
+    },
+    {
+      "player": "P2",
+      "check": {
+        "target": "P6",
+        "result": "good"
+      },
+      "phase": "D2"
+    }
+  ],
+  "exiles": [
+    {
+      "phase": "D1",
+      "player": "P12",
+      "death_type": "day_exile"
+    },
+    {
+      "phase": "D2",
+      "player": "P2",
+      "death_type": "day_exile"
+    },
+    {
+      "phase": "D3",
+      "player": "P10",
+      "death_type": "day_exile"
+    },
+    {
+      "phase": "D4",
+      "player": "P6",
+      "death_type": "day_exile"
+    }
+  ],
+  "deaths": [
+    {
+      "phase": "N1",
+      "player": "P8",
+      "death_type": "night_kill"
+    },
+    {
+      "phase": "N2",
+      "player": "P5",
+      "death_type": "night_kill"
+    },
+    {
+      "phase": "N3",
+      "player": "P11",
+      "death_type": "night_kill"
+    },
+    {
+      "phase": "N4",
+      "player": "P3",
+      "death_type": "night_kill"
+    }
+  ],
+  "hunter_shots": [
+    {
+      "phase": "N4",
+      "hunter": "P3",
+      "target": "P7",
+      "death_type": "hunter_shot"
+    }
+  ],
+  "key_votes": [
+    {
+      "phase": "D1",
+      "exile": "P12"
+    },
+    {
+      "phase": "D2",
+      "exile": "P2"
+    },
+    {
+      "phase": "D3",
+      "exile": "P10"
+    },
+    {
+      "phase": "D4",
+      "exile": "P6"
+    }
+  ],
+  "selected_player_focus": {
+    "P8": [
+      "预言家对跳位",
+      "第一任警长",
+      "夜死信息位"
+    ],
+    "P4": [
+      "金水接警徽位",
+      "连续归票警长位"
+    ],
+    "P6": [
+      "长期单点互打位",
+      "避开主线票位"
+    ],
+    "P7": [
+      "长期单点互打位",
+      "猎人带走位"
+    ]
+  }
+}

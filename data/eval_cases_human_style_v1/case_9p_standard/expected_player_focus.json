@@ -1,0 +1,213 @@
+{
+  "P1": {
+    "focus_type": [
+      "后期警长裁决位",
+      "长线顺主线位"
+    ],
+    "core_actions": [
+      "D1 投 P6",
+      "D2 投 P8",
+      "D3 投 P2",
+      "D4 投 P9"
+    ],
+    "good_points": [
+      "最后能抓 P9 补票倒钩问题"
+    ],
+    "risks": [
+      "前几天独立判断留得少"
+    ],
+    "should_not_say": [],
+    "advice_focus": "每轮补自己的第一理由，避免最后像临时拍脑袋。",
+    "human_tone_reference": "P1 后期裁决要解释为什么 P9 比 P5 更像倒钩。",
+    "player_id": "P1"
+  },
+  "P2": {
+    "focus_type": [
+      "预言家对跳位",
+      "悍跳嫌疑位",
+      "第三天放逐位"
+    ],
+    "core_actions": [
+      "警上给 P6 查杀",
+      "D2 报 P5 查杀",
+      "D3 被放逐"
+    ],
+    "good_points": [
+      "查杀力度强"
+    ],
+    "risks": [
+      "解释不了 P7 夜死和警徽给 P3"
+    ],
+    "should_not_say": [],
+    "advice_focus": "先解释警徽流和 P7 夜死，再报新查杀。",
+    "human_tone_reference": "P2 不能只报 P5 查杀，那会像在 P8 快出局时补新抗推。",
+    "player_id": "P2"
+  },
+  "P3": {
+    "focus_type": [
+      "金水接警徽位",
+      "警徽流执行位",
+      "夜死信息位"
+    ],
+    "core_actions": [
+      "接 P7 金水",
+      "N1 接 P7 警徽",
+      "D2 归票 P8",
+      "N2 死亡后给 P4 警徽"
+    ],
+    "good_points": [
+      "没有把 P7 的遗留信息聊散"
+    ],
+    "risks": [
+      "只靠警徽流归票会被 P8 反打机械"
+    ],
+    "should_not_say": [
+      "P3 投 P7 是压力票"
+    ],
+    "advice_focus": "执行警徽流时同时指出 P8 自己表水的问题。",
+    "human_tone_reference": "P3 要说清不是只按警徽，而是 P8 第一天下半轮就有帮 P2 的动作。",
+    "player_id": "P3"
+  },
+  "P4": {
+    "focus_type": [
+      "接警徽推进位",
+      "稳定归票位"
+    ],
+    "core_actions": [
+      "D1 投 P6",
+      "D2 投 P8",
+      "N2 接警徽",
+      "D3 归票 P2",
+      "N3 死亡给 P1 警徽"
+    ],
+    "good_points": [
+      "能承接 P7/P3 信息处理 P2"
+    ],
+    "risks": [
+      "警长归票若只按流程，会被说成机械"
+    ],
+    "should_not_say": [],
+    "advice_focus": "归票前说明为什么不是另一张焦点牌。",
+    "human_tone_reference": "P4 接警徽后要把 P2 活到第三天、P5 查杀补救、P8 警徽流串起来。",
+    "player_id": "P4"
+  },
+  "P5": {
+    "focus_type": [
+      "外置位票 P8",
+      "后期 PK 位"
+    ],
+    "core_actions": [
+      "D1 外票 P8",
+      "D2 投 P8",
+      "D3 投 P2",
+      "D4 投 P9"
+    ],
+    "good_points": [
+      "打 P8 有提前量"
+    ],
+    "risks": [
+      "逻辑太顺可能被 P9 打成踩队友做身份"
+    ],
+    "should_not_say": [],
+    "advice_focus": "说明第一天外票 P8 的成本，不只是说自己一直对。",
+    "human_tone_reference": "P5 最后要讲清自己不是事后踩，而是第一天就敢顶主票型打 P8。",
+    "player_id": "P5"
+  },
+  "P6": {
+    "focus_type": [
+      "接查杀放逐位",
+      "遗言信息位"
+    ],
+    "core_actions": [
+      "接 P2 查杀",
+      "D1 被放逐",
+      "遗言点 P2/P8"
+    ],
+    "good_points": [
+      "遗言方向被后续继承"
+    ],
+    "risks": [
+      "白天表水没有完全扛住查杀压力"
+    ],
+    "should_not_say": [],
+    "advice_focus": "把 P2 和 P8 打成关系线，而不是只喊 P2 悍跳。",
+    "human_tone_reference": "P6 的遗言要让好人第二天能接着处理 P8。",
+    "player_id": "P6"
+  },
+  "P7": {
+    "focus_type": [
+      "预言家对跳位",
+      "警长位",
+      "夜死信息位",
+      "警徽流遗留信息位"
+    ],
+    "core_actions": [
+      "警上给 P3 金水",
+      "当选警长",
+      "D1 选择先出 P6 验 P2 线",
+      "N1 死亡后警徽给 P3",
+      "警徽流指向 P8"
+    ],
+    "good_points": [
+      "把死亡信息和警徽流接上，让 P3 能继承路线"
+    ],
+    "risks": [
+      "D1 出 P6 的收益和风险需要讲得更清楚"
+    ],
+    "should_not_say": [
+      "下一轮 P7 怎么说",
+      "P3/P5 投 P7 是压力票"
+    ],
+    "advice_focus": "分析 P7 生前警徽流是否足够清楚，以及 P3 接警徽后如何继承 P7 遗留信息。",
+    "human_tone_reference": "P7 已经夜死，建议应落在警徽流、P3、P8、P6、P2，不应写下一轮发言。",
+    "player_id": "P7"
+  },
+  "P8": {
+    "focus_type": [
+      "警上偏 P2 位",
+      "被警徽流打到位",
+      "第二天放逐位"
+    ],
+    "core_actions": [
+      "警上偏 P2",
+      "D1 投 P6",
+      "D2 被 P7 警徽流打到",
+      "D2 被放逐",
+      "遗言反打 P5/P9"
+    ],
+    "good_points": [
+      "遗言能反打 P5/P9 的跟线问题"
+    ],
+    "risks": [
+      "和 P2 关系太重，没解释警徽为什么不给自己"
+    ],
+    "should_not_say": [],
+    "advice_focus": "先处理警徽流，再反打 P5/P9。",
+    "human_tone_reference": "P8 第二天不能硬说 P7 未必真，要先解释警徽不给自己的问题。",
+    "player_id": "P8"
+  },
+  "P9": {
+    "focus_type": [
+      "退水位",
+      "长线补票位",
+      "倒钩嫌疑位",
+      "最终放逐位"
+    ],
+    "core_actions": [
+      "警上退水",
+      "D2 投 P8",
+      "D3 投 P2",
+      "D4 被放逐"
+    ],
+    "good_points": [
+      "票型都能顺着主线解释"
+    ],
+    "risks": [
+      "每次在局势明显后补票，主动性不足"
+    ],
+    "should_not_say": [],
+    "advice_focus": "最后打 P5 时必须回答 P5 第一天下 P8 的成本。",
+    "human_tone_reference": "P9 不能只说 P5 逻辑太顺，要具体拆 P5 踩队友做身份是否成立。",
+    "player_id": "P9"
+  }
+}

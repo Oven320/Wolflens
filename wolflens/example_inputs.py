@@ -11,6 +11,7 @@ EXAMPLES_SIMULATED_V1_DIR = ROOT / "data" / "examples_simulated_v1"
 EXAMPLES_GOLD_V1_DIR = ROOT / "data" / "examples_gold_v1"
 EXAMPLES_FULL_DIR = ROOT / "data" / "examples_full"
 EXAMPLES_FULL_V2_DIR = ROOT / "data" / "examples_full_v2"
+EXAMPLES_HUMAN_STYLE_V1_DIR = ROOT / "data" / "examples_human_style_v1"
 CURSOR_PATH = EXAMPLES_SIMULATED_V1_DIR / "example_cursor.json"
 
 
@@ -55,11 +56,17 @@ def _clean_example(row: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def load_example_inputs(paths: tuple[Path, ...] | None = None) -> tuple[list[dict[str, Any]], str]:
-    """Load public-only UI examples from simulated v1, gold v1, full v2, full v1, then basic examples."""
+    """Load public-only UI examples, preferring human-style examples over older test examples."""
 
     if paths is not None:
         return _load_from_paths(paths)
-    for folder in (EXAMPLES_SIMULATED_V1_DIR, EXAMPLES_GOLD_V1_DIR, EXAMPLES_FULL_V2_DIR, EXAMPLES_FULL_DIR):
+    for folder in (
+        EXAMPLES_HUMAN_STYLE_V1_DIR,
+        EXAMPLES_SIMULATED_V1_DIR,
+        EXAMPLES_GOLD_V1_DIR,
+        EXAMPLES_FULL_V2_DIR,
+        EXAMPLES_FULL_DIR,
+    ):
         full = tuple(sorted(folder.glob("*.json")) + sorted(folder.glob("*.jsonl")))
         examples, source = _load_from_paths(full)
         if examples:

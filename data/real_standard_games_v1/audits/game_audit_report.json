@@ -1,0 +1,58 @@
+{
+  "status": "ok",
+  "total_games": 3,
+  "passed_games": 3,
+  "failed_games": 0,
+  "by_board_type": {
+    "12p_standard": 1,
+    "6p_standard": 1,
+    "9p_standard": 1
+  },
+  "by_source_level": {
+    "human_supervised_seed": 3
+  },
+  "rows": [
+    {
+      "game_id": "rs_seed_12p_standard",
+      "path": "data\\real_standard_games_v1\\game_records\\rs_seed_12p_standard.json",
+      "board_type": "12p_standard",
+      "source_level": "human_supervised_seed",
+      "truth_completeness": "partial",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "hidden_truth_incomplete_not_full_gold"
+      ],
+      "audit_grade": "seed_pretrain_check",
+      "dataset_use": "pretrain_human_review_seed"
+    },
+    {
+      "game_id": "rs_seed_6p_standard",
+      "path": "data\\real_standard_games_v1\\game_records\\rs_seed_6p_standard.json",
+      "board_type": "6p_standard",
+      "source_level": "human_supervised_seed",
+      "truth_completeness": "partial",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "hidden_truth_incomplete_not_full_gold"
+      ],
+      "audit_grade": "seed_pretrain_check",
+      "dataset_use": "pretrain_human_review_seed"
+    },
+    {
+      "game_id": "rs_seed_9p_standard",
+      "path": "data\\real_standard_games_v1\\game_records\\rs_seed_9p_standard.json",
+      "board_type": "9p_standard",
+      "source_level": "human_supervised_seed",
+      "truth_completeness": "partial",
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "hidden_truth_incomplete_not_full_gold"
+      ],
+      "audit_grade": "seed_pretrain_check",
+      "dataset_use": "pretrain_human_review_seed"
+    }
+  ]
+}

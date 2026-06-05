@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-06-05T15:27:28.860215Z",
+  "python": {
+    "version": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "packages": {
+    "torch": "2.5.1+cu121",
+    "transformers": "4.57.1",
+    "peft": "0.18.1",
+    "trl": "1.0.0",
+    "accelerate": "1.13.0",
+    "bitsandbytes": null
+  },
+  "cuda": {
+    "torch_available": true,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_memory_gb": 8.0,
+    "allocated_gb": 0.0,
+    "reserved_gb": 0.0
+  },
+  "system_memory": {
+    "total_gb": 15.64,
+    "available_gb": 2.15,
+    "percent_used": 86.2
+  },
+  "pagefile": {
+    "available": false,
+    "error": "Get-CimInstance : 无法从客户端中访问 CIM 资源。\nAt line:1 char:1\n+ Get-CimInstance Win32_PageFileUsage | Select-Object Name,AllocatedBas ...\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : PermissionDenied: (root\\cimv2:Win32_PageFileUsage:String) [Get-CimInstance], CimExceptio \n   n\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand",
+    "manual_check": "控制面板 -> 系统 -> 高级系统设置 -> 性能设置 -> 高级 -> 虚拟内存"
+  },
+  "config": {
+    "path": "D:\\Github\\wolflens\\configs\\sft_agent_v1_smoke.json",
+    "memory_safe_mode": true,
+    "max_seq_length": 512,
+    "max_seq_length_fallbacks": [
+      1536,
+      1024,
+      768,
+      512
+    ],
+    "fallback_base_models": []
+  },
+  "model": {
+    "model_path": "D:/Github/wolflens/.hf-cache/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "config_load": "ok",
+    "tokenizer_load": "ok",
+    "model_type": "qwen2",
+    "hidden_size": 1536,
+    "vocab_size": 151665
+  },
+  "model_load": {
+    "attempted": false,
+    "status": "skipped_by_default",
+    "reason": "User requested not to run 1.5B in this turn."
+  },
+  "known_failure": {
+    "status": "failed_before_training",
+    "reason": "Local Qwen2.5-1.5B model could not be loaded on this Windows environment. Minimal CUDA load failed with OSError 1455: 页面文件太小，无法完成操作. No fallback to 0.5B was used.",
+    "os_error_1455": true
+  },
+  "recommendation": "Do not block product work on LoRA. Use agent_v1 local_profile now. For 1.5B training on Windows, increase page file to 32768-65536 MB, close memory-heavy apps, or use WSL2/Linux CUDA/cloud GPU. No 0.5B fallback should be used for this smoke."
+}

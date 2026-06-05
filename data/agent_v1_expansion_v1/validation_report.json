@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "rows": 81,
+  "by_game": {
+    "rs_seed_12p_standard": 36,
+    "rs_seed_6p_standard": 18,
+    "rs_seed_9p_standard": 27
+  },
+  "selected_pairs": 27,
+  "task_types": {
+    "selected_player_advice": 27,
+    "postgame_review": 27,
+    "wolf_strategy_review": 27
+  },
+  "issues": []
+}

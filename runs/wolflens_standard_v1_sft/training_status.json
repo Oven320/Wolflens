@@ -1,0 +1,126 @@
+{
+  "run_name": "wolflens_standard_v1_sft_smoke",
+  "started_at": "2026-06-05T05:32:13.477675Z",
+  "requested_action": "train",
+  "config_path": "configs\\sft_standard_v1_smoke.json",
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_standard_v1_train.jsonl",
+  "eval_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_standard_v1_eval.jsonl",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_standard_v1_lora",
+  "base_model_used": "Qwen/Qwen2.5-0.5B-Instruct",
+  "train_samples": 21,
+  "eval_samples": 6,
+  "epochs": 3,
+  "final_train_loss": 1.6330465806855097,
+  "final_eval_loss": 0.8651794791221619,
+  "error": null,
+  "dependencies": {
+    "torch": true,
+    "transformers": true,
+    "datasets": true,
+    "peft": true,
+    "accelerate": true,
+    "bitsandbytes": false
+  },
+  "validated_rows": 21,
+  "validated_eval_rows": 6,
+  "verification_ready_rows": 21,
+  "attempts": [
+    {
+      "attempt": 1,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 2048,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 2,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 1536,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 3,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 1024,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 4,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 768,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 5,
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "max_seq_length": 512,
+      "status": "failed",
+      "error": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "is_oom": false
+    },
+    {
+      "attempt": 6,
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "max_seq_length": 2048,
+      "status": "failed",
+      "error": "CUDA out of memory. Tried to allocate 1.16 GiB. GPU 0 has a total capacity of 8.00 GiB of which 5.22 GiB is free. Of the allocated memory 1.62 GiB is allocated by PyTorch, and 90.12 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "is_oom": true
+    },
+    {
+      "attempt": 7,
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "max_seq_length": 1536,
+      "status": "failed",
+      "error": "CUDA out of memory. Tried to allocate 892.00 MiB. GPU 0 has a total capacity of 8.00 GiB of which 5.45 GiB is free. Of the allocated memory 1.46 GiB is allocated by PyTorch, and 15.53 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "is_oom": true
+    },
+    {
+      "attempt": 8,
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "max_seq_length": 1024,
+      "status": "failed",
+      "error": "CUDA out of memory. Tried to allocate 594.00 MiB. GPU 0 has a total capacity of 8.00 GiB of which 5.02 GiB is free. Of the allocated memory 1.86 GiB is allocated by PyTorch, and 40.88 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "is_oom": true
+    },
+    {
+      "attempt": 9,
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "max_seq_length": 768,
+      "status": "failed",
+      "error": "CUDA out of memory. Tried to allocate 446.00 MiB. GPU 0 has a total capacity of 8.00 GiB of which 5.05 GiB is free. Of the allocated memory 1.85 GiB is allocated by PyTorch, and 12.68 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "is_oom": true
+    },
+    {
+      "attempt": 10,
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "max_seq_length": 512,
+      "status": "trained"
+    }
+  ],
+  "status": "fallback_trained",
+  "completed_at": "2026-06-05T05:34:43.428942Z",
+  "max_seq_length_used": 512,
+  "train_metrics": {
+    "train_runtime": 97.9658,
+    "train_samples_per_second": 0.643,
+    "train_steps_per_second": 0.092,
+    "total_flos": 69475447996416.0,
+    "train_loss": 1.6330465806855097,
+    "epoch": 3.0
+  },
+  "eval_metrics": {
+    "eval_loss": 0.8651794791221619,
+    "eval_runtime": 0.7682,
+    "eval_samples_per_second": 7.81,
+    "eval_steps_per_second": 7.81,
+    "epoch": 3.0
+  }
+}

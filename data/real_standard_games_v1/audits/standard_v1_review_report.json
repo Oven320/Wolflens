@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "reviewed_rows": 27,
+  "approved_rows": 27,
+  "blocked_rows": 0,
+  "by_game": {
+    "rs_seed_6p_standard": 6,
+    "rs_seed_9p_standard": 9,
+    "rs_seed_12p_standard": 12
+  },
+  "blocked": [],
+  "source_level": "human_supervised_seed",
+  "dataset_status": "standard_v1_smoke",
+  "not_gold": true
+}

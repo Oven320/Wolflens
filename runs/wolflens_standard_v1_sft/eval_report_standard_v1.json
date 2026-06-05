@@ -1,0 +1,28 @@
+{
+  "status": "trained",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_standard_v1_lora",
+  "base_model_used": "Qwen/Qwen2.5-0.5B-Instruct",
+  "final_train_loss": 1.6330465806855097,
+  "final_eval_loss": 0.8651794791221619,
+  "target_quality": {
+    "rows": 27,
+    "schema_ok": true,
+    "template_phrase_found": false,
+    "p7_ok": true,
+    "faction_blocks_present": true
+  },
+  "inference": {
+    "status": "failed",
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "base": {
+      "out": "D:\\Github\\wolflens\\runs\\wolflens_standard_v1_sft\\inference_base_samples.jsonl",
+      "rows": 3,
+      "passed": 2
+    },
+    "adapter": {
+      "out": "D:\\Github\\wolflens\\runs\\wolflens_standard_v1_sft\\inference_adapter_samples.jsonl",
+      "rows": 3,
+      "passed": 0
+    }
+  }
+}

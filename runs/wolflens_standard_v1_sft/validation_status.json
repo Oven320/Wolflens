@@ -1,0 +1,30 @@
+{
+  "run_name": "wolflens_standard_v1_sft_smoke",
+  "started_at": "2026-06-05T14:36:48.780594Z",
+  "requested_action": "validate_only",
+  "config_path": "configs\\sft_standard_v1_smoke.json",
+  "train_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_standard_v1_train.jsonl",
+  "eval_file": "D:\\Github\\wolflens\\data\\sft\\exports\\wolflens_sft_standard_v1_eval.jsonl",
+  "base_model": ".hf-cache/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_standard_v1_lora",
+  "base_model_used": null,
+  "train_samples": 21,
+  "eval_samples": 6,
+  "epochs": 3,
+  "final_train_loss": null,
+  "final_eval_loss": null,
+  "error": null,
+  "dependencies": {
+    "torch": true,
+    "transformers": true,
+    "datasets": true,
+    "peft": true,
+    "accelerate": true,
+    "bitsandbytes": false
+  },
+  "validated_rows": 21,
+  "validated_eval_rows": 6,
+  "verification_ready_rows": 21,
+  "status": "validated_not_trained",
+  "reason": "Validation only. SFT training is paused by default while GameRecord/AnalysisRecord boundaries are being reviewed."
+}

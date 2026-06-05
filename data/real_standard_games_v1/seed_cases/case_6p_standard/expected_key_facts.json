@@ -1,0 +1,90 @@
+{
+  "case_id": "case_6p_standard",
+  "board_config": "6人标准局：预言家、守卫、2狼人、2平民；屠边；无警长。",
+  "win_condition": "kill_side",
+  "has_sheriff": false,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "phase_order": [
+    "N0",
+    "D1",
+    "VOTE_D1",
+    "LW_P5",
+    "N1",
+    "D2",
+    "VOTE_D2",
+    "LW_P2",
+    "END"
+  ],
+  "final_winner": "good",
+  "sheriff_election": {},
+  "sheriff_transfers": [],
+  "prophet_claims": [
+    {
+      "player": "P1",
+      "check": {
+        "target": "P5",
+        "result": "wolf"
+      },
+      "phase": "D1"
+    }
+  ],
+  "exiles": [
+    {
+      "phase": "D1",
+      "player": "P5",
+      "death_type": "day_exile"
+    },
+    {
+      "phase": "D2",
+      "player": "P2",
+      "death_type": "day_exile"
+    }
+  ],
+  "deaths": [
+    {
+      "phase": "N1",
+      "player": "P1",
+      "death_type": "night_kill"
+    }
+  ],
+  "hunter_shots": [],
+  "key_votes": [
+    {
+      "phase": "D1",
+      "votes": {
+        "P1": "P5",
+        "P2": "P1",
+        "P3": "P5",
+        "P4": "P5",
+        "P5": "P1",
+        "P6": "P5"
+      }
+    },
+    {
+      "phase": "D2",
+      "votes": {
+        "P2": "P6",
+        "P3": "P2",
+        "P4": "P2",
+        "P6": "P2"
+      }
+    }
+  ],
+  "selected_player_focus": {
+    "P1": [
+      "单边预言家位",
+      "第一夜死亡位"
+    ],
+    "P2": [
+      "反投预言家位",
+      "第二天抗推位"
+    ]
+  }
+}

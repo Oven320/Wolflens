@@ -1,0 +1,18 @@
+{
+  "status": "ok",
+  "sources_file": "data\\real_standard_games_v1\\sources\\sources_real_standard_v1.jsonl",
+  "note": "External records are indexed conservatively; only local human-supervised seeds are usable without further manual extraction.",
+  "total_sources": 18,
+  "by_source_level": {
+    "human_supervised_seed": 3,
+    "external_lead_unverified": 15
+  },
+  "usable_for_candidate": 3,
+  "blocked_or_needs_manual_verification": 15,
+  "board_scope_counts": {
+    "6p_standard": 4,
+    "9p_standard": 7,
+    "12p_standard": 10,
+    "standard_reference": 3
+  }
+}

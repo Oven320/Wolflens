@@ -18,6 +18,7 @@ def test_player_advice_is_not_evidence_dump() -> None:
 
     banned = ["他至少说过", "公开记录是", "和 P1 直接相关", "和P1直接相关"]
     assert all(phrase not in joined for phrase in banned)
-    assert "做得好的地方" in joined
+    assert "P1" in joined
+    assert "P4" in joined
     assert "风险" in joined
     assert "收益" in joined

@@ -1,0 +1,29 @@
+# agent_v1 human judge sheet
+
+- [ ] case_12p_standard P1: schema=True template_free=True
+- [ ] case_12p_standard P2: schema=True template_free=True
+- [ ] case_12p_standard P3: schema=True template_free=True
+- [ ] case_12p_standard P4: schema=True template_free=True
+- [ ] case_12p_standard P5: schema=True template_free=True
+- [ ] case_12p_standard P6: schema=True template_free=True
+- [ ] case_12p_standard P7: schema=True template_free=True
+- [ ] case_12p_standard P8: schema=True template_free=True
+- [ ] case_12p_standard P9: schema=True template_free=True
+- [ ] case_12p_standard P10: schema=True template_free=True
+- [ ] case_12p_standard P11: schema=True template_free=True
+- [ ] case_12p_standard P12: schema=True template_free=True
+- [ ] case_6p_standard P1: schema=True template_free=True
+- [ ] case_6p_standard P2: schema=True template_free=True
+- [ ] case_6p_standard P3: schema=True template_free=True
+- [ ] case_6p_standard P4: schema=True template_free=True
+- [ ] case_6p_standard P5: schema=True template_free=True
+- [ ] case_6p_standard P6: schema=True template_free=True
+- [ ] case_9p_standard P1: schema=True template_free=True
+- [ ] case_9p_standard P2: schema=True template_free=True
+- [ ] case_9p_standard P3: schema=True template_free=True
+- [ ] case_9p_standard P4: schema=True template_free=True
+- [ ] case_9p_standard P5: schema=True template_free=True
+- [ ] case_9p_standard P6: schema=True template_free=True
+- [ ] case_9p_standard P7: schema=True template_free=True
+- [ ] case_9p_standard P8: schema=True template_free=True
+- [ ] case_9p_standard P9: schema=True template_free=True

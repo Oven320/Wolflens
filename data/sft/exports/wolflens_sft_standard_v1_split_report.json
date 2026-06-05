@@ -1,0 +1,32 @@
+{
+  "strategy": "standard_v1_smoke_player_stratified",
+  "train_rows": 21,
+  "eval_rows": 6,
+  "eval_keys": [
+    [
+      "rs_seed_12p_standard",
+      "P10"
+    ],
+    [
+      "rs_seed_12p_standard",
+      "P4"
+    ],
+    [
+      "rs_seed_6p_standard",
+      "P2"
+    ],
+    [
+      "rs_seed_6p_standard",
+      "P5"
+    ],
+    [
+      "rs_seed_9p_standard",
+      "P7"
+    ],
+    [
+      "rs_seed_9p_standard",
+      "P9"
+    ]
+  ],
+  "note": "Small smoke split only; not a reliable generalization benchmark."
+}

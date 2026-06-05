@@ -1,0 +1,30 @@
+{
+  "record_type": "ExampleInput",
+  "schema_version": "wolflens_example_human_style_v1",
+  "example_id": "human_style_boot_v2_004_9p_standard_wolf_win",
+  "game_id": "boot_v2_004_9p_standard_wolf_win",
+  "title": "人类话感改写 · 9人预女猎：S0规则模拟v2 平民边被清空狼人胜",
+  "board_config": "9人预女猎：预言家、女巫、猎人、3狼人、3平民；屠边；有警长",
+  "win_condition": "kill_side",
+  "has_sheriff": true,
+  "players": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "selected_player": "P1",
+  "public_text": "第零夜平安夜。\n警上 P1 跳预言家给 P6 金水，警徽流留 P4、P8；P5 对跳预言家查杀 P1；随后 P1 当选警长。\nP2：我先不把话说死，前面这轮信息还薄，先听谁能把第一怀疑位说出来。\nP3：P1 这个位置得补一下，前面听着有态度，但没有真正落到人。\nP4：我先把 P3 放进焦点，不是直接打死，是要他把票和发言接上。\nP5：我更想问 P1，你别只说像，先说是哪一句让你这么打。\nP6：P1 这个位置得补一下，前面听着有态度，但没有真正落到人。\nP7：我表个水。前面打我的点我听到了，但 P1 这张牌也得回答为什么一直把压力往我身上放。\nP8：我更想问 P7，你别只说像，先说是哪一句让你这么打。\nP9：P3 这个位置得补一下，前面听着有态度，但没有真正落到人。\nP1：我最后补一句，别只看谁声音大，重点看谁敢对自己的票负责。\n投票时 P1、P4、P5、P6、P7、P8、P9 投 P3；P2、P3 投 P1。\nP3 被放逐出局。\nP3 遗言：我这轮出局可以认，但别把票型放过去，明天看谁跟得最舒服。\n夜里 P1 死亡。\nP6 出局后警徽移交 P2。\nP2：我先不把话说死，前面这轮信息还薄，先听谁能把第一怀疑位说出来。\nP4：我听下来 P1 有点偏安全，话说了不少，但主怀疑还没落死。\nP5：我现在更想先压 P1，不是说铁狼，是他这轮最解释不动。\nP6：我更想问 P1，你别只说像，先说是哪一句让你这么打。\nP7：我表个水。前面打我的点我听到了，但 P6 这张牌也得回答为什么一直把压力往我身上放。\nP9：我听下来 P6 有点偏安全，话说了不少，但主怀疑还没落死。\nP8：我后置位收一下，今天别散票，先压解释最卡的位置。\n投票时 P2、P4、P5、P6、P7、P8、P9 投 P6。\nP6 被放逐出局。\nP6 遗言：别只盘我是不是出错了，先看谁从我出局里获利。\n夜里 P5 死亡。\nP2：我先不把话说死，前面这轮信息还薄，先听谁能把第一怀疑位说出来。\nP4：我表个水。前面打我的点我听到了，但 P1 这张牌也得回答为什么一直把压力往我身上放。\nP7：我先把 P4 放进焦点，不是直接打死，是要他把票和发言接上。\nP9：我更想问 P1，你别只说像，先说是哪一句让你这么打。\nP8：我末置位给个方向，谁投得最轻松，明天一定要回头看。\n投票时 P2、P4、P7、P8 投 P9；P9 投 P2。\nP9 被放逐出局。\nP9 遗言：我走以后先盯补票位，不要让那张票混过去。\n游戏结束，狼人阵营获胜，原因是平民边被清空。",
+  "source_type": "rule_simulated_full_game",
+  "source_url": "https://movie.douban.com/tag/%E7%8B%BC%E4%BA%BA%E6%9D%80/",
+  "source_title": "bootstrap_v2 规则模拟完整对局",
+  "source_platform": "public_index",
+  "source_completeness": "A1_manual_or_real_inspired_rewrite",
+  "source_usage_note": "从 GameRecord 正向导出的 public-only human style v1 示例；只改发言表达，不改身份、投票、死亡、阶段或胜负。",
+  "copyright_note": "公开文本为原创改写；不包含 hidden_truth、assistant_answer 或 SFT messages。"
+}

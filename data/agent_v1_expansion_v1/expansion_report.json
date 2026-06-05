@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "rows": 81,
+  "approved_rows": 81,
+  "task_types": {
+    "selected_player_advice": 27,
+    "postgame_review": 27,
+    "wolf_strategy_review": 27
+  },
+  "games": [
+    "rs_seed_12p_standard",
+    "rs_seed_6p_standard",
+    "rs_seed_9p_standard"
+  ],
+  "selected_players": [
+    "P1",
+    "P10",
+    "P11",
+    "P12",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "out": "D:\\Github\\wolflens\\data\\agent_v1_expansion_v1\\analysis_records.agent_v1_expanded.jsonl",
+  "approved": "D:\\Github\\wolflens\\data\\agent_v1_expansion_v1\\analysis_records.agent_v1_expanded.approved.jsonl"
+}

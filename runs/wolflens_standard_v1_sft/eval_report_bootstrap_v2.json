@@ -1,0 +1,5 @@
+{
+  "status": "adapter_exists_not_promoted",
+  "adapter_path": "D:\\Github\\wolflens\\models\\wolflens_bootstrap_v2_lora",
+  "note": "Earlier workflow comparison did not promote bootstrap_v2 as default due unstable free JSON generation."
+}
