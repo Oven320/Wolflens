@@ -395,3 +395,4 @@ class PipelineResult(BaseModel):
     critic_notes: list[str] = Field(default_factory=list)
     llm_agent_usage: dict[str, bool] = Field(default_factory=dict)
     styled_outputs: dict[str, Any] = Field(default_factory=dict)
+    review_agent_trace: dict[str, Any] = Field(default_factory=dict)

@@ -9,10 +9,27 @@ import streamlit.components.v1 as components
 import yaml
 
 from wolflens.llm_client import LLMClient
-from wolflens.memory_store import list_player_memories, load_game_records
+from wolflens.memory_store import (
+    DuplicateMemoryError,
+    delete_game_memory,
+    list_player_profiles,
+    list_saved_games,
+    load_game_memory,
+    save_current_game_memory,
+)
 from wolflens.pipeline import WolfLensPipeline
 from wolflens.schema import GameConfig, GameEvent, Language, UserPerspective
 from wolflens.example_inputs import get_next_example_index, load_example_cursor, load_example_inputs, save_example_cursor
+from wolflens.feedback_store import (
+    delete_preference_rule,
+    latest_revisions_for_game,
+    list_preference_rules,
+    make_feedback_record,
+    save_feedback,
+    save_feedback_with_optional_preference,
+    set_preference_disabled,
+    stable_game_id,
+)
 from wolflens.phase_normalizer import sort_phase_key
 from wolflens.player_registry import get_authoritative_players
 from wolflens.sft_review_adapter import generate_review_preview
@@ -99,6 +116,7 @@ def init_state() -> None:
         "app_view": "workflow",
         "selected_memory_game_id": None,
         "selected_memory_player_name": None,
+        "memory_delete_confirm_game_id": None,
         "example_cursor": load_example_cursor(),
         "loaded_example_label": "",
         "loaded_example_source": "",
@@ -107,6 +125,12 @@ def init_state() -> None:
         "authoritative_players": [],
         "authoritative_player_count": 6,
         "sft_review_preview": None,
+        "feedback_overrides": {},
+        "feedback_trace": {
+            "feedback_applied": [],
+            "feedback_warnings": [],
+            "user_modified_outputs": {},
+        },
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -131,6 +155,12 @@ def reset_to_step(step: int) -> None:
         st.session_state.show_add_form = False
         st.session_state.authoritative_players = []
         st.session_state.authoritative_player_count = _selected_board_player_count()
+        st.session_state.feedback_overrides = {}
+        st.session_state.feedback_trace = {
+            "feedback_applied": [],
+            "feedback_warnings": [],
+            "user_modified_outputs": {},
+        }
     if step <= 2:
         st.session_state.analysis_result = None
         st.session_state.sft_review_preview = None
@@ -439,13 +469,35 @@ def main() -> None:
     st.markdown(
         """
         <style>
+        html,
+        body,
+        #root {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+            min-height: 100vh !important;
+        }
+        .stApp,
+        [data-testid="stAppViewContainer"] {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+            min-height: 100vh !important;
+        }
         .block-container {
             width: 96vw;
             max-width: 1680px;
-            padding-top: 2.15rem;
+            padding-top: 2.45rem;
             padding-left: 1.5rem;
             padding-right: 1.5rem;
             overflow: visible;
+        }
+        [data-testid="stMain"],
+        [data-testid="stMainBlockContainer"],
+        [data-testid="stVerticalBlock"] {
+            overflow: visible !important;
+            height: auto !important;
+            min-height: 0 !important;
         }
         div[data-testid="stHorizontalBlock"],
         div[data-testid="column"] {
@@ -501,8 +553,9 @@ def main() -> None:
 def _render_memory_library(lang: Language) -> None:
     zh = lang == "zh"
     try:
-        games = load_game_records()
-        player_memories = list_player_memories()
+        games = list_saved_games()
+        player_memories = list_player_profiles()
+        preference_rules = list_preference_rules()
     except ValueError as exc:
         st.error(("本地记忆文件暂时无法读取：" if zh else "Local memory store could not be read: ") + str(exc))
         return
@@ -511,15 +564,15 @@ def _render_memory_library(lang: Language) -> None:
         f"""<div class="wl-card-soft" style="margin:8px 0 18px;">
         <div style="font-size:1.34rem;font-weight:900;color:#24345f;">{"记忆库" if zh else "Memory Library"}</div>
         <div style="margin-top:6px;color:#7b87a7;font-size:.88rem;line-height:1.7;">
-        {"这里只展示用户主动保存到本地的对局摘要和游戏风格 / 策略画像。历史画像不会直接改变本局身份判断。"
+        {"这里只记录你主动保存到本地的复盘。玩家画像只总结历史游戏风格，不代表现实人格，也不会直接影响本局身份判断。"
         if zh else
-        "This page only shows replay summaries and in-game style profiles explicitly saved locally. Historical profiles do not directly change role reads."}
+        "This page only records replays you explicitly save locally. Player profiles summarize historical in-game style only; they do not describe real-world personality or affect current role reads."}
         </div>
         </div>""",
         unsafe_allow_html=True,
     )
 
-    if not games and not player_memories:
+    if not games and not player_memories and not preference_rules:
         _render_memory_empty_state(lang)
         return
 
@@ -528,9 +581,9 @@ def _render_memory_library(lang: Language) -> None:
         st.markdown("### 历史对局" if zh else "### Saved Games")
         if not games:
             st.caption("暂无已保存对局。" if zh else "No saved games yet.")
-        for game in reversed(games):
+        for game in games:
             game_id = str(game.get("game_id", ""))
-            summary = str(game.get("raw_text_summary", "")).strip()
+            summary = str(game.get("one_line_summary") or game.get("title") or "").strip()
             label = summary[:20] + ("..." if len(summary) > 20 else "")
             if not label:
                 label = game_id
@@ -551,8 +604,9 @@ def _render_memory_library(lang: Language) -> None:
             st.caption("暂无跨局游戏风格 / 策略画像。" if zh else "No cross-game style profiles yet.")
         for memory in player_memories:
             player_name = str(memory.get("player_name", ""))
+            appearances = int(memory.get("appearance_count") or memory.get("appearances") or 0)
             if st.button(
-                player_name,
+                f"{player_name} · {appearances} 局" if zh else f"{player_name} · {appearances}",
                 key=f"memory-player-{player_name}",
                 use_container_width=True,
                 type="primary" if st.session_state.selected_memory_player_name == player_name else "secondary",
@@ -568,11 +622,52 @@ def _render_memory_library(lang: Language) -> None:
             memory = next((item for item in player_memories if item.get("player_name") == selected_player), None)
             _render_player_memory_detail(memory, lang)
         elif selected_game_id:
-            game = next((item for item in games if item.get("game_id") == selected_game_id), None)
+            game = load_game_memory(selected_game_id)
             _render_game_memory_detail(game, lang)
         else:
             st.markdown("### 查看详情" if zh else "### Details")
             st.info("从左侧选择一局或一名玩家。" if zh else "Choose a saved game or player from the left.")
+    _render_preference_memory_panel(preference_rules, lang)
+
+
+def _render_preference_memory_panel(rules: list[dict], lang: Language) -> None:
+    zh = lang == "zh"
+    with st.expander("表达偏好 / ERPM" if zh else "Expression preferences / ERPM", expanded=False):
+        st.caption(
+            "这里只保存你主动勾选“记住”的建议改写，用来影响后续表达方式，不改变事实、证据和身份判断。"
+            if zh
+            else "Only opt-in advice edits are saved here. They affect wording, not facts or evidence."
+        )
+        if not rules:
+            st.info("暂无反馈偏好。" if zh else "No preference rules yet.")
+            return
+        for rule in rules:
+            pref_id = str(rule.get("card_id") or rule.get("preference_id", ""))
+            disabled = bool(rule.get("disabled"))
+            with st.container(border=True):
+                status = "已禁用" if disabled and zh else ("Disabled" if disabled else ("启用中" if zh else "Enabled"))
+                st.markdown(f"**{pref_id} · {rule.get('scope', '-')} / {rule.get('focus_type', '-')}**")
+                st.caption(("状态：" if zh else "Status: ") + status)
+                pr = rule.get("preference_rule") or {}
+                st.caption(("偏好：" if zh else "Prefer: ") + "；".join((pr.get("prefer") or rule.get("prefer_patterns", []))[:3]))
+                st.caption(("避免：" if zh else "Avoid: ") + "；".join((pr.get("avoid") or rule.get("avoid_patterns", []))[:3]))
+                st.caption(("来源反馈：" if zh else "Source feedback: ") + "、".join(rule.get("source_feedback_ids", [])[:3]))
+                st.caption(
+                    ("强度/使用/成功/失败：" if zh else "Strength/use/success/failure: ")
+                    + f"{rule.get('strength', 1)} / {rule.get('use_count', 0)} / {rule.get('success_count', 0)} / {rule.get('failure_count', 0)}"
+                )
+                if rule.get("edit_delta"):
+                    st.caption(("改写变化：" if zh else "Edit delta: ") + str(rule["edit_delta"].get("tone_change", "")))
+                c1, c2 = st.columns(2)
+                with c1:
+                    if st.button(("启用" if disabled else "禁用") if zh else ("Enable" if disabled else "Disable"), key=f"toggle-pref-{pref_id}"):
+                        set_preference_disabled(pref_id, not disabled)
+                        st.rerun()
+                with c2:
+                    if st.button("删除" if zh else "Delete", key=f"delete-pref-{pref_id}"):
+                        delete_preference_rule(pref_id)
+                        st.success("已删除偏好。" if zh else "Preference deleted.")
+                        st.rerun()
 
 
 def _render_memory_empty_state(lang: Language) -> None:
@@ -584,9 +679,9 @@ def _render_memory_empty_state(lang: Language) -> None:
         {"记忆库还是空的" if zh else "Your memory library is empty"}
         </div>
         <div style="margin-top:8px;color:#7b87a7;font-size:.88rem;line-height:1.7;">
-        {"只有在你主动保存本地复盘后，这里才会出现历史对局和玩家的游戏风格 / 策略画像。"
+        {"保存一次复盘后，这里会出现历史对局和玩家特点总结。"
         if zh else
-        "Saved games and in-game style profiles appear here only after you explicitly save a local replay."}
+        "After you save one replay, saved games and player summaries will appear here."}
         </div>
         </div>""",
         unsafe_allow_html=True,
@@ -600,33 +695,79 @@ def _render_game_memory_detail(game: dict | None, lang: Language) -> None:
         return
 
     st.markdown("### 对局摘要" if zh else "### Game Summary")
-    st.caption(str(game.get("created_at", "")))
-    st.write(game.get("raw_text_summary") or ("暂无摘要。" if zh else "No summary saved."))
+    st.markdown(f"**{game.get('title') or game.get('game_id', '')}**")
     st.caption(("对局编号：" if zh else "Game ID: ") + str(game.get("game_id", "")))
+    st.caption(("保存时间：" if zh else "Saved at: ") + str(game.get("saved_at") or game.get("created_at") or ""))
+
+    meta_cols = st.columns(4)
+    with meta_cols[0]:
+        st.metric("玩家数" if zh else "Players", int(game.get("player_count") or len(game.get("players", []))))
+    with meta_cols[1]:
+        win_condition = game.get("win_condition", "unknown")
+        st.metric("胜利规则" if zh else "Win rule", {"kill_side": "屠边", "kill_all": "屠城"}.get(win_condition, "未知"))
+    with meta_cols[2]:
+        st.metric("警长" if zh else "Sheriff", "有" if game.get("has_sheriff") else "无")
+    with meta_cols[3]:
+        st.metric("最终胜方" if zh else "Winner", str(game.get("final_winner") or "unknown"))
+
+    st.caption(("板子：" if zh else "Board: ") + str(game.get("board_config") or "-"))
+    st.caption("历史画像只用于复盘风格参考，不直接参与本局身份判断。" if zh else "Historical profiles are replay references only; they do not affect current role reads.")
 
     st.markdown("#### 玩家" if zh else "#### Players")
     names = [str(player.get("player_name", "")) for player in game.get("players", []) if player.get("player_name")]
     st.write("、".join(names) if zh else ", ".join(names))
 
-    st.markdown("#### 阶段摘要" if zh else "#### Phase Summaries")
-    phases = game.get("phases", [])
-    if phases:
+    st.markdown("#### 一句话主线摘要" if zh else "#### Main Thread")
+    st.write(game.get("one_line_summary") or ("暂无摘要。" if zh else "No summary saved."))
+
+    delete_key = str(game.get("game_id", ""))
+    st.markdown("#### 删除对局" if zh else "#### Delete Game")
+    confirm = st.checkbox(
+        "我确认删除这局，并重新计算相关玩家画像。" if zh else "I confirm deleting this game and rebuilding related player profiles.",
+        key=f"confirm-delete-{delete_key}",
+    )
+    if st.button("删除对局" if zh else "Delete game", key=f"delete-game-{delete_key}", disabled=not confirm):
+        try:
+            delete_game_memory(delete_key)
+            st.session_state.selected_memory_game_id = None
+            st.session_state.selected_memory_player_name = None
+            st.success("已删除该局，并重新计算玩家画像。" if zh else "Deleted this game and rebuilt player profiles.")
+            st.rerun()
+        except ValueError as exc:
+            st.error(str(exc))
+
+    with st.expander("展开阶段摘要" if zh else "Expand phase summaries", expanded=False):
+        phases = game.get("phase_summary") or game.get("phases", [])
+        shown: set[str] = set()
+        count = 0
         for phase in phases:
             phase_id = str(phase.get("phase_id") or phase.get("label") or "-")
             summary = str(phase.get("summary", "")).strip()
-            st.caption(f"· {phase_id}" + (f"：{summary}" if summary else ""))
-    else:
-        st.caption("暂无阶段摘要。" if zh else "No phase summaries saved.")
+            line = f"{phase_id}：{summary}" if summary else phase_id
+            if line in shown:
+                continue
+            shown.add(line)
+            st.caption("· " + line)
+            count += 1
+            if count >= 6:
+                break
+        if not shown:
+            st.caption("暂无阶段摘要。" if zh else "No phase summaries saved.")
 
-    st.markdown("#### 证据来源" if zh else "#### Evidence Sources")
-    claims = game.get("key_claims", [])
-    if not claims:
-        st.caption("暂无已保存的关键判断。" if zh else "No saved key claims.")
-        return
-    for claim in claims:
-        with st.container(border=True):
-            st.write(claim.get("claim", ""))
-            _render_memory_evidence_ref(claim, lang)
+    with st.expander("调试信息 / 证据来源" if zh else "Debug / evidence sources", expanded=False):
+        claims = game.get("key_claims", [])
+        evidence_cards = []
+        final_report = game.get("final_report", {})
+        if isinstance(final_report, dict):
+            compact = final_report.get("compact_report") or {}
+            if isinstance(compact, dict):
+                evidence_cards = compact.get("top_evidence") or []
+        if not claims and not evidence_cards:
+            st.caption("暂无已保存的关键判断。" if zh else "No saved key claims.")
+        for claim in claims[:3]:
+            st.caption("· " + str(claim.get("claim", "")))
+        for evidence in evidence_cards[:3]:
+            st.caption("· " + str(evidence.get("fact") or evidence.get("short_label") or ""))
 
 
 def _render_player_memory_detail(memory: dict | None, lang: Language) -> None:
@@ -636,7 +777,7 @@ def _render_player_memory_detail(memory: dict | None, lang: Language) -> None:
         return
 
     player_name = str(memory.get("player_name", ""))
-    appearances = int(memory.get("appearances", 0) or 0)
+    appearances = int(memory.get("appearance_count") or memory.get("appearances", 0) or 0)
     st.markdown(f"### {player_name} 的游戏风格 / 策略画像" if zh else f"### {player_name}: In-game Style Profile")
     st.caption(
         "这是基于已记录狼人杀对局的游戏风格总结，不代表现实人格，也不用于直接判断身份。"
@@ -646,28 +787,53 @@ def _render_player_memory_detail(memory: dict | None, lang: Language) -> None:
     st.write(("已记录对局：" if zh else "Saved games: ") + str(appearances))
 
     if appearances < 3:
-        st.info("样本不足，暂不形成稳定画像。" if zh else "Not enough samples to form a stable profile yet.")
+        st.info("样本较少，画像只作参考。" if zh else "Small sample; use this profile as a reference only.")
 
     summary = str(memory.get("style_summary", "")).strip()
-    st.markdown("#### 当前摘要" if zh else "#### Current Summary")
+    st.markdown("#### 特点总结" if zh else "#### Summary")
     st.write(summary or ("暂无可展示的跨局摘要。" if zh else "No cross-game summary available yet."))
 
-    st.markdown("#### 已观察到的模式" if zh else "#### Observed Patterns")
-    patterns = memory.get("observed_patterns", [])
-    if not patterns:
-        st.caption("暂无带证据的稳定观察。" if zh else "No evidence-backed observations yet.")
-    for pattern in patterns:
-        with st.container(border=True):
-            st.write(pattern.get("pattern", ""))
-            refs = pattern.get("evidence_refs", [])
-            if refs:
-                for evidence_ref in refs:
-                    _render_memory_evidence_ref(evidence_ref, lang)
-            else:
-                _render_memory_evidence_ref(pattern, lang)
+    st.markdown("#### 常见倾向" if zh else "#### Common Tendencies")
+    tags = (
+        list(memory.get("common_actions", []))
+        + list(memory.get("speech_style", []))
+        + list(memory.get("voting_style", []))
+        + list(memory.get("common_risks", []))
+    )
+    _render_memory_tags(tags[:6], lang)
+    advice = str(memory.get("recommended_advice", "")).strip()
+    if advice:
+        st.markdown("#### 可改进建议" if zh else "#### Suggestions")
+        st.write(advice)
+
+    with st.expander("查看依据" if zh else "View basis", expanded=False):
+        reps = memory.get("representative_evidence", [])[:3]
+        if not reps:
+            st.caption("暂无可展示的代表性依据。" if zh else "No representative basis yet.")
+        for item in reps:
+            text = str(item.get("text") or "").strip()
+            game_id = str(item.get("game_id") or "")
+            st.caption(f"· {game_id}：{text}" if game_id else "· " + text)
 
     st.markdown("#### 来源对局" if zh else "#### Source Games")
     st.caption("、".join(memory.get("game_ids", [])) if zh else ", ".join(memory.get("game_ids", [])))
+
+
+def _render_memory_tags(tags: list[str], lang: Language) -> None:
+    zh = lang == "zh"
+    cleaned: list[str] = []
+    for tag in tags:
+        text = str(tag).strip()
+        if text and text not in cleaned:
+            cleaned.append(text)
+    if not cleaned:
+        st.caption("暂无稳定倾向。" if zh else "No stable tendencies yet.")
+        return
+    html = " ".join(
+        f'<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 10px;border-radius:999px;background:#f1f3ff;color:#44507a;font-size:.82rem;">{tag}</span>'
+        for tag in cleaned
+    )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def _render_memory_evidence_ref(ref: dict, lang: Language) -> None:
@@ -898,24 +1064,16 @@ def _render_ready_check(lang: Language) -> None:
         ("准备解析" if zh else "Ready to parse", is_ready),
     ]
 
-    rows = "".join(
-        f"""<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;border-radius:16px;background:#fbfdff;border:1px solid #e7eeff;">
-        <span style="width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:{'#51cc83' if ok else '#edf2ff'};color:{'white' if ok else '#8aa0d6'};font-weight:900;">{'✓' if ok else '○'}</span>
-        <span style="font-weight:800;color:#324067;">{label}</span>
-        </div>"""
-        for label, ok in checks
-    )
-    player_line = ""
-    if has_players:
-        player_line = f"""<div style="margin-top:10px;color:#7b87a7;font-size:.8rem;">{" · ".join(players[:12])}{f" +{len(players) - 12}" if len(players) > 12 else ""}</div>"""
-    st.markdown(
-        f"""<div class="wl-card-soft">
-        <div style="font-size:1.06rem;font-weight:900;color:#24345f;margin-bottom:8px;">{"就绪检查" if zh else "Ready Check"}</div>
-        {rows}
-        {player_line}
-        </div>""",
-        unsafe_allow_html=True,
-    )
+    with st.container(border=True):
+        st.markdown(f"### {'就绪检查' if zh else 'Ready Check'}")
+        for label, ok in checks:
+            icon_col, text_col = st.columns([0.16, 0.84])
+            with icon_col:
+                st.markdown("✅" if ok else "○")
+            with text_col:
+                st.markdown(f"**{label}**")
+        if has_players:
+            st.caption(" · ".join(players[:12]) + (f" +{len(players) - 12}" if len(players) > 12 else ""))
 
 
 def _current_arrow_toggles(key_prefix: str = "corr_main") -> dict[str, bool]:
@@ -1020,7 +1178,7 @@ def _render_step_correction(lang: Language) -> None:
         st.session_state.editing_player_name = None
         st.rerun()
 
-    left, center, right = st.columns([1.05, 2.8, 1.05])
+    left, center, right = st.columns([0.9, 3.35, 0.95])
     with left:
         render_left_info_panel_phase(
             phases, phase_idx, current_phase, display_players,
@@ -1039,8 +1197,8 @@ def _render_step_correction(lang: Language) -> None:
         )
         if svg:
             components.html(
-                f"""<div style="width:100%;height:760px;display:flex;justify-content:center;overflow:hidden;">{svg}</div>""",
-                height=790,
+                f"""<div style="width:100%;height:850px;display:flex;justify-content:center;overflow:hidden;">{svg}</div>""",
+                height=880,
                 scrolling=False,
             )
         render_public_phase_summary(current_phase, phase_events, lang)
@@ -1289,6 +1447,7 @@ def _render_step_output(lang: Language) -> None:
                     user_perspective=st.session_state.get("user_perspective"),
                 )
                 st.session_state.analysis_result = result
+                _load_feedback_overrides_for_current_game(result)
             except Exception as exc:
                 st.error(f"分析失败: {exc}")
                 st.stop()
@@ -1300,6 +1459,15 @@ def _render_step_output(lang: Language) -> None:
 
     players = result.config.players
     view_persp = st.session_state.get("view_perspective", "player")
+    trace = result.review_agent_trace or {}
+    if trace.get("fallback_used"):
+        reason = trace.get("fallback_reason") or trace.get("error_type") or "unknown"
+        message = (
+            f"当前为本地 fallback，建议可能更模板化。原因：{reason}"
+            if zh
+            else f"Using local fallback; advice may sound more templated. Reason: {reason}"
+        )
+        st.warning(message)
 
     # ── Page subtitle + perspective switch ──
     top_left, top_right = st.columns([2, 1])
@@ -1353,13 +1521,32 @@ def _render_step_output(lang: Language) -> None:
         with detail_col:
             _render_output_detail_panel(result, players[0] if players else "P1", lang, view_persp)
 
-    # ── Export / Share placeholders ──
+    # ── Save / Export / Share placeholders ──
     st.divider()
-    ec = st.columns([1, 1, 3])
+    ec = st.columns([1, 1, 1, 2])
     with ec[0]:
+        if st.button("保存对局" if zh else "Save game", use_container_width=True, key="btn_save_memory"):
+            selected_for_memory = st.session_state.get("selected_player") or (players[0] if players else "")
+            try:
+                result_for_memory = _result_with_feedback_overrides(result)
+                save_current_game_memory(
+                    raw_input_text=st.session_state.get("game_text", ""),
+                    config=result_for_memory.config,
+                    events=result_for_memory.events,
+                    result=result_for_memory,
+                    selected_player=selected_for_memory,
+                    title=result_for_memory.compact_report.headline if result_for_memory.compact_report else "",
+                    board_config=get_board_label(st.session_state.get("board_preset", "6"), lang),
+                )
+                st.success("已保存到本地记忆库" if zh else "Saved to local memory library.")
+            except DuplicateMemoryError:
+                st.warning("这局已经保存过" if zh else "This game has already been saved.")
+            except Exception as exc:
+                st.error(("保存失败：" if zh else "Save failed: ") + str(exc))
+    with ec[1]:
         if st.button("导出报告", use_container_width=True, key="btn_export"):
             st.info("导出功能即将上线。目前可以截图保存。" if zh else "Export coming soon. Screenshot for now.")
-    with ec[1]:
+    with ec[2]:
         if st.button("分享", use_container_width=True, key="btn_share"):
             st.info("分享功能即将上线。可以复制链接发送给队友。" if zh else "Share coming soon.")
 
@@ -1370,6 +1557,8 @@ def _render_step_output(lang: Language) -> None:
         "evidence_store": {k: v.model_dump() for k, v in result.evidence_store.items()},
         "missing_info": result.missing_info.model_dump() if result.missing_info else {},
         "llm_agent_usage": result.llm_agent_usage,
+        "review_agent_trace": result.review_agent_trace,
+        "feedback_trace": st.session_state.get("feedback_trace", {}),
     }
     _render_flat_diagnostics(result, structured, lang, llm_status=LLMClient().status())
 
@@ -1392,6 +1581,8 @@ def _render_output_detail_panel(result, player: str, lang: Language, mode: str) 
     styled = _styled_player(result, player)
     if mode == "reviewer":
         styled = result.styled_outputs.get("factions", {}).get("reviewer", styled)
+    target_id = f"faction:reviewer" if mode == "reviewer" else f"advice:player:{player}"
+    styled = _apply_feedback_override_to_styled(styled, target_id)
     steps = styled.get("detail_steps", [])
     fallback = [
         {"label": "现象", "text": "场上信息还没收束。"},
@@ -1438,6 +1629,7 @@ def _render_flat_diagnostics(result, structured: dict, lang: Language, llm_statu
         if llm_status:
             st.write(f"LLM：{'启用' if llm_status.get('available') else '未配置，使用本地 fallback'}")
             st.write(f"Model：{llm_status.get('model') or '-'}")
+            st.write(f"Provider：{llm_status.get('provider') or '-'}")
             st.write(f"Mode：{llm_status.get('model_mode') or 'base'}")
             if llm_status.get("model_mode") == "agent_v1":
                 agent_mode = llm_status.get("agent_mode") or "local_profile"
@@ -1462,6 +1654,33 @@ def _render_flat_diagnostics(result, structured: dict, lang: Language, llm_statu
                     if preview.get("output"):
                         st.json(preview["output"], expanded=False)
         st.json(result.llm_agent_usage, expanded=False)
+        if result.review_agent_trace:
+            trace = result.review_agent_trace
+            st.markdown("**ReviewAgent Trace**" if not zh else "**ReviewAgent 轨迹**")
+            st.write(
+                {
+                    "llm_enabled": trace.get("llm_enabled"),
+                    "DeepSeek": "已调用" if trace.get("deepseek_called") else "未调用",
+                    "deepseek_called": trace.get("deepseek_called"),
+                    "model": trace.get("model"),
+                    "provider": trace.get("provider"),
+                    "reasoning_model": trace.get("reasoning_model"),
+                    "alignment_model": trace.get("alignment_model"),
+                    "reasoning_configured": trace.get("reasoning_configured"),
+                    "reasoning_used": trace.get("reasoning_used"),
+                    "alignment_used": trace.get("alignment_used"),
+                    "style_critic_used": trace.get("style_critic_used"),
+                    "fallback_used": trace.get("fallback_used"),
+                    "fallback_reason": trace.get("fallback_reason"),
+                    "error_type": trace.get("error_type"),
+                    "latency_ms": trace.get("latency_ms"),
+                    "token_usage": trace.get("token_usage"),
+                    "style_hints": trace.get("style_hints", []),
+                    "card_ids_used": trace.get("card_ids_used", []),
+                    "warnings": trace.get("warnings", []),
+                }
+            )
+            st.json(trace.get("tool_steps", []), expanded=False)
 
         st.markdown("**分析路径说明**" if zh else "**Analysis route**")
         route = result.routing_decision
@@ -1492,29 +1711,48 @@ def _render_module_personal(result, player: str, lang: Language) -> None:
     """Personal advice module."""
     zh = lang == "zh"
     advice = result.player_advices.get(player) or result.player_advices.get(player.upper())
-    styled = _styled_player(result, player)
-    chain = styled.get("short_chain", ["信息还没收束", "白天逻辑和刀口混在一起", "先盯 1-2 个关键位"])
+    target_id = f"advice:player:{player}"
+    styled = _apply_feedback_override_to_styled(_styled_player(result, player), target_id)
     avatar = svg_to_data_img(get_avatar_by_player(player, 112), size=112, alt=player)
     st.markdown(
-        _logic_chain_card_html(
+        _natural_advice_card_html(
             "个人建议" if zh else "Personal Advice",
             avatar,
-            [("现象" if zh else "Now", chain[0]), ("分析" if zh else "Analysis", chain[1]), ("建议" if zh else "Suggest", chain[2])],
+            styled.get("natural_text", ""),
             "#8f6bff",
             "#f4f0ff",
-            "点击逻辑链查看详细依据" if zh else "Click the chain to view details",
+            "查看结构化依据" if zh else "View structured basis",
         ),
         unsafe_allow_html=True,
     )
-    with st.expander("点击逻辑链查看详细依据" if zh else "Click to view details", expanded=False):
+    _render_inline_advice_editor(
+        target_type="personal_advice",
+        target_id=target_id,
+        styled=styled,
+        related_event_ids=_related_event_ids_for_player(result, player),
+        related_evidence_ids=_related_evidence_ids_for_player(result, player),
+        lang=lang,
+        key_prefix=f"inline_personal_{player}",
+    )
+    with st.expander("查看结构化依据" if zh else "View structured basis", expanded=False):
         st.write(styled.get("natural_text", ""))
         st.code(styled.get("copyable_script", ""), language=None)
+        _render_structured_basis(styled, zh)
         if advice:
             st.markdown(f"**最不该说的话**：{advice.avoid_sentence}")
             for idx, strategy in enumerate(advice.strategies[:3], start=1):
                 st.caption(f"{idx}. {strategy.action}｜收益：{strategy.benefit}｜风险：{strategy.risk}")
         else:
             st.caption("暂无更细建议。")
+        _render_feedback_controls(
+            target_type="advice",
+            target_id=target_id,
+            original_text=styled.get("natural_text", ""),
+            related_event_ids=_related_event_ids_for_player(result, player),
+            related_evidence_ids=_related_evidence_ids_for_player(result, player),
+            lang=lang,
+            key_prefix=f"fb_personal_{player}",
+        )
 
 
 def _render_module_faction(result, lang: Language) -> None:
@@ -1528,6 +1766,8 @@ def _render_module_faction(result, lang: Language) -> None:
         key="faction_advice_choice",
     )
     styled = _faction_card_payload(result, choice)
+    target_id = f"advice:faction:{choice}"
+    styled = _apply_feedback_override_to_styled(styled, target_id)
     if not styled:
         st.info("暂无该阵营建议" if zh else "No advice for this faction yet.")
         return
@@ -1535,24 +1775,24 @@ def _render_module_faction(result, lang: Language) -> None:
         "good": ["场上存在公开分歧", "好人需要先拆发言和票型", "先追问焦点位的第一理由"],
         "wolf": ["场上存在公开分歧", "狼人可以利用错位但要避免动作过齐", "顺着公开信息拆散票型"],
     }[choice]
-    chain = styled.get("short_chain", fallback)
     title = "好人阵营建议" if choice == "good" and zh else (
         "狼人阵营建议" if zh else ("Good Faction Advice" if choice == "good" else "Werewolf Faction Advice")
     )
     st.markdown(
-        _logic_chain_card_html(
+        _natural_advice_card_html(
             title,
             get_chibi_for_faction(),
-            [("现象" if zh else "Now", chain[0]), ("分析" if zh else "Analysis", chain[1]), ("建议" if zh else "Suggest", chain[2])],
+            styled.get("natural_text", " ".join(fallback)),
             "#44bd75",
             "#eefcf3",
-            "点击逻辑链查看详细依据" if zh else "Click the chain to view details",
+            "查看结构化依据" if zh else "View structured basis",
         ),
         unsafe_allow_html=True,
     )
-    with st.expander("点击逻辑链查看详细依据" if zh else "Click to view details", expanded=False):
+    with st.expander("查看结构化依据" if zh else "View structured basis", expanded=False):
         st.write(styled.get("natural_text", ""))
         st.code(styled.get("copyable_script", ""), language=None)
+        _render_structured_basis(styled, zh)
         if choice == "wolf" and result.wolf_analysis:
             st.markdown("**狼人阵营可利用的局势**" if zh else "**Situations the wolf side can exploit**")
             for item in result.wolf_analysis.wolf_strategy_options[:3]:
@@ -1561,31 +1801,321 @@ def _render_module_faction(result, lang: Language) -> None:
             st.markdown("**好人阵营下一步**" if zh else "**Good-side next steps**")
             for item in result.good_advice.information_gain_actions[:3]:
                 st.caption("· " + (item.get("action", str(item)) if isinstance(item, dict) else str(item)))
+        _render_feedback_controls(
+            target_type="advice",
+            target_id=target_id,
+            original_text=styled.get("natural_text", ""),
+            related_event_ids=_all_visible_event_ids(result),
+            related_evidence_ids=_all_top_evidence_ids(result),
+            lang=lang,
+            key_prefix=f"fb_faction_{choice}",
+        )
 
 
 def _render_module_review(result, lang: Language) -> None:
     """Review summary module."""
     zh = lang == "zh"
     compact = result.compact_report
-    styled = result.styled_outputs.get("recap", {})
-    chain = styled.get("short_chain", ["主线还没收束", "过程和结果混在一起", "先盘票型，再看刀口"])
+    target_id = "claim:recap"
+    styled = _apply_feedback_override_to_styled(result.styled_outputs.get("recap", {}), target_id)
     st.markdown(
-        _logic_chain_card_html(
+        _natural_advice_card_html(
             "复盘总结" if zh else "Review Summary",
             get_wolf_mascot_svg(110),
-            [("现象" if zh else "Now", chain[0]), ("分析" if zh else "Analysis", chain[1]), ("建议" if zh else "Next", chain[2])],
+            styled.get("natural_text", ""),
             "#4a82ff",
             "#f2f7ff",
-            "点击逻辑链查看详细依据" if zh else "Click the chain to view details",
+            "查看结构化依据" if zh else "View structured basis",
         ),
         unsafe_allow_html=True,
     )
-    with st.expander("点击逻辑链查看详细依据" if zh else "Click to view details", expanded=False):
+    with st.expander("查看结构化依据" if zh else "View structured basis", expanded=False):
         st.write(styled.get("natural_text", ""))
         st.code(styled.get("copyable_script", ""), language=None)
+        _render_structured_basis(styled, zh)
         if compact and compact.top_evidence:
             for item in compact.top_evidence[:3]:
                 st.caption(f"· {item.get('证据') or item.get('Evidence') or ''} — {item.get('影响') or item.get('Impact') or ''}")
+        _render_feedback_controls(
+            target_type="claim",
+            target_id=target_id,
+            original_text=styled.get("natural_text", ""),
+            related_event_ids=_all_visible_event_ids(result),
+            related_evidence_ids=_all_top_evidence_ids(result),
+            lang=lang,
+            key_prefix="fb_recap",
+        )
+
+
+def _current_feedback_game_id(result) -> str:
+    return stable_game_id(
+        result.config,
+        result.events,
+        raw_text=st.session_state.get("game_text", ""),
+    )
+
+
+def _load_feedback_overrides_for_current_game(result) -> None:
+    game_id = _current_feedback_game_id(result)
+    try:
+        loaded = latest_revisions_for_game(game_id)
+    except Exception as exc:
+        st.session_state.feedback_trace.setdefault("feedback_warnings", []).append(str(exc))
+        return
+    if loaded:
+        st.session_state.feedback_overrides.update(loaded)
+        st.session_state.feedback_trace["feedback_applied"] = sorted(loaded)
+        st.session_state.feedback_trace["user_modified_outputs"].update(loaded)
+
+
+def _apply_feedback_override_to_styled(styled: dict, target_id: str) -> dict:
+    overrides = st.session_state.get("feedback_overrides", {})
+    revision = overrides.get(target_id)
+    if not revision:
+        return styled or {}
+    patched = dict(styled or {})
+    patched["natural_text"] = revision
+    patched["copyable_script"] = f"你可以直接这样说：{revision}"
+    chain = patched.get("short_chain") or []
+    while len(chain) < 3:
+        chain.append("")
+    if chain:
+        chain[2] = revision[:42] + ("…" if len(revision) > 42 else "")
+    patched["short_chain"] = chain[:3]
+    steps = list(patched.get("detail_steps") or [])
+    if steps:
+        steps[-1] = {**steps[-1], "text": revision}
+    patched["detail_steps"] = steps
+    patched["user_modified"] = True
+    return patched
+
+
+def _result_with_feedback_overrides(result):
+    overrides = st.session_state.get("feedback_overrides", {})
+    if not overrides:
+        return result
+    styled_outputs = dict(result.styled_outputs or {})
+    players = dict(styled_outputs.get("players", {}))
+    for player, payload in list(players.items()):
+        players[player] = _apply_feedback_override_to_styled(payload, f"advice:player:{player}")
+    factions = dict(styled_outputs.get("factions", {}))
+    for faction, payload in list(factions.items()):
+        factions[faction] = _apply_feedback_override_to_styled(payload, f"advice:faction:{faction}")
+    recap = _apply_feedback_override_to_styled(styled_outputs.get("recap", {}), "claim:recap")
+    styled_outputs.update({"players": players, "factions": factions, "recap": recap})
+    return result.model_copy(update={"styled_outputs": styled_outputs})
+
+
+def _render_feedback_controls(
+    *,
+    target_type: str,
+    target_id: str,
+    original_text: str,
+    related_event_ids: list[str],
+    related_evidence_ids: list[str],
+    lang: Language,
+    key_prefix: str,
+) -> None:
+    zh = lang == "zh"
+    st.divider()
+    st.caption("修正这条建议" if zh else "Correct this suggestion")
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        if st.button("👍 有用" if zh else "👍 Useful", key=f"{key_prefix}_accept", use_container_width=True):
+            _record_feedback_action(target_type, target_id, original_text, "accept", "", "", related_event_ids, related_evidence_ids, False)
+            st.success("已记录到当前局反馈。" if zh else "Feedback noted for this game.")
+    with c2:
+        if st.button("👎 不准" if zh else "👎 Off", key=f"{key_prefix}_reject", use_container_width=True):
+            _record_feedback_action(target_type, target_id, original_text, "reject", "", "用户认为判断不准", related_event_ids, related_evidence_ids, False)
+            st.warning("已标记为不准；不会写入长期记忆。" if zh else "Marked as inaccurate; not saved to memory.")
+    with c3:
+        if st.button("⚠️ 证据不足" if zh else "⚠️ Needs evidence", key=f"{key_prefix}_evidence", use_container_width=True):
+            _record_feedback_action(target_type, target_id, original_text, "needs_evidence", "", "用户认为证据不足", related_event_ids, related_evidence_ids, False)
+            st.warning("已标记为证据不足。" if zh else "Marked as needing evidence.")
+    with c4:
+        if st.button("✏️ 修改" if zh else "✏️ Edit", key=f"{key_prefix}_edit_open", use_container_width=True):
+            st.session_state[f"{key_prefix}_editing"] = True
+    if st.session_state.get(f"{key_prefix}_editing"):
+        with st.form(f"{key_prefix}_edit_form"):
+            revision = st.text_area(
+                "改写后的建议" if zh else "Edited suggestion",
+                value=st.session_state.get("feedback_overrides", {}).get(target_id, original_text),
+                height=120,
+                key=f"{key_prefix}_revision",
+            )
+            reason = st.text_input(
+                "为什么这样改（可选）" if zh else "Reason (optional)",
+                key=f"{key_prefix}_reason",
+                placeholder="例如：语气太强硬、证据不足、想先给追问问题" if zh else "e.g. too strong, lacks evidence, ask first",
+            )
+            opt_in = st.checkbox(
+                "📌 记住这种改法（写入本地反馈记忆）" if zh else "📌 Remember this correction locally",
+                key=f"{key_prefix}_opt_in",
+                value=False,
+            )
+            submitted = st.form_submit_button("保存修改" if zh else "Save edit", type="primary")
+            cancelled = st.form_submit_button("取消" if zh else "Cancel")
+        if submitted:
+            _record_feedback_action(target_type, target_id, original_text, "edit", revision, reason, related_event_ids, related_evidence_ids, opt_in)
+            st.session_state.feedback_overrides[target_id] = revision
+            st.session_state.feedback_trace["user_modified_outputs"][target_id] = revision
+            st.session_state[f"{key_prefix}_editing"] = False
+            st.success("已使用你的修正版。" if zh else "Your revision is now used.")
+            st.rerun()
+        if cancelled:
+            st.session_state[f"{key_prefix}_editing"] = False
+
+
+def _render_inline_advice_editor(
+    *,
+    target_type: str,
+    target_id: str,
+    styled: dict,
+    related_event_ids: list[str],
+    related_evidence_ids: list[str],
+    lang: Language,
+    key_prefix: str,
+) -> None:
+    zh = lang == "zh"
+    original_text = str(styled.get("natural_text") or "")
+    if st.button("编辑建议" if zh else "Edit advice", key=f"{key_prefix}_open", use_container_width=False):
+        st.session_state[f"{key_prefix}_editing"] = True
+    if not st.session_state.get(f"{key_prefix}_editing"):
+        return
+    with st.form(f"{key_prefix}_form"):
+        revision = st.text_area(
+            "直接改成你想要的复盘说法" if zh else "Rewrite this advice in your own review style",
+            value=st.session_state.get("feedback_overrides", {}).get(target_id, original_text),
+            height=132,
+            key=f"{key_prefix}_revision",
+        )
+        reason_choice = st.selectbox(
+            "为什么这样改" if zh else "Why this edit?",
+            ["太模板化", "太强硬", "证据不足", "不像我的复盘习惯", "其他"]
+            if zh
+            else ["Too templated", "Too strong", "Needs evidence", "Not my review style", "Other"],
+            key=f"{key_prefix}_reason_choice",
+        )
+        reason_extra = st.text_input("补充说明（可选）" if zh else "Extra note (optional)", key=f"{key_prefix}_reason_extra")
+        scope = st.radio(
+            "使用范围" if zh else "Apply scope",
+            ["仅本局使用", "记住这种改法", "作为同类建议风格参考"]
+            if zh
+            else ["This game only", "Remember this edit", "Use for similar advice style"],
+            horizontal=True,
+            key=f"{key_prefix}_scope",
+        )
+        submitted = st.form_submit_button("保存建议" if zh else "Save advice", type="primary")
+        cancelled = st.form_submit_button("取消" if zh else "Cancel")
+    if cancelled:
+        st.session_state[f"{key_prefix}_editing"] = False
+        return
+    if submitted:
+        opt_in = scope != ("仅本局使用" if zh else "This game only")
+        apply_scope = "future_similar_cases" if scope == ("作为同类建议风格参考" if zh else "Use for similar advice style") else ("future_all_reports" if opt_in else "current_game")
+        reason = "；".join(part for part in [reason_choice, reason_extra] if str(part).strip())
+        _record_feedback_action(
+            target_type,
+            target_id,
+            original_text,
+            "edit",
+            revision,
+            reason,
+            related_event_ids,
+            related_evidence_ids,
+            opt_in,
+            focus_type=str(styled.get("focus_type") or ""),
+            apply_scope=apply_scope,
+        )
+        st.session_state.feedback_overrides[target_id] = revision
+        st.session_state.feedback_trace["user_modified_outputs"][target_id] = revision
+        st.session_state[f"{key_prefix}_editing"] = False
+        st.success("已使用你的修正版。" if zh else "Your revision is now used.")
+        st.rerun()
+
+
+def _record_feedback_action(
+    target_type: str,
+    target_id: str,
+    original_text: str,
+    user_action: str,
+    user_revision: str,
+    reason: str,
+    related_event_ids: list[str],
+    related_evidence_ids: list[str],
+    opt_in_memory: bool,
+    focus_type: str = "",
+    apply_scope: str | None = None,
+) -> None:
+    result = st.session_state.get("analysis_result")
+    if result is None:
+        return
+    game_id = _current_feedback_game_id(result)
+    record = make_feedback_record(
+        game_id=game_id,
+        target_type=target_type,
+        target_id=target_id,
+        original_text=original_text,
+        user_action=user_action,
+        user_revision=user_revision,
+        reason=reason,
+        related_event_ids=related_event_ids,
+        related_evidence_ids=related_evidence_ids,
+        focus_type=focus_type,
+        apply_scope=apply_scope or ("this_game_only" if not opt_in_memory else "future_all_reports"),
+        opt_in_memory=opt_in_memory,
+    )
+    st.session_state.feedback_trace.setdefault("feedback_applied", []).append(record["feedback_id"])
+    if user_action == "edit" and user_revision:
+        st.session_state.feedback_trace.setdefault("user_modified_outputs", {})[target_id] = user_revision
+    if opt_in_memory:
+        try:
+            _, rule = save_feedback_with_optional_preference(record)
+            if rule:
+                st.session_state.feedback_trace.setdefault("preference_rules", []).append(rule.get("preference_id"))
+            if record.get("warnings"):
+                st.session_state.feedback_trace.setdefault("feedback_warnings", []).extend(record["warnings"])
+        except Exception as exc:
+            st.session_state.feedback_trace.setdefault("feedback_warnings", []).append(str(exc))
+    else:
+        if record.get("warnings"):
+            st.session_state.feedback_trace.setdefault("feedback_warnings", []).extend(record["warnings"])
+
+
+def _related_event_ids_for_player(result, player: str) -> list[str]:
+    ids: list[str] = []
+    for event in result.events:
+        if event.actor == player or event.target == player:
+            ids.append(event.event_id)
+    return ids[:12]
+
+
+def _related_evidence_ids_for_player(result, player: str) -> list[str]:
+    ids: list[str] = []
+    for card in result.evidence_cards:
+        if player in card.affected_players:
+            ids.append(card.evidence_id)
+    return ids[:12]
+
+
+def _all_visible_event_ids(result) -> list[str]:
+    return [event.event_id for event in result.events if event.public][:20]
+
+
+def _all_top_evidence_ids(result) -> list[str]:
+    if not result.compact_report:
+        return []
+    ids: list[str] = []
+    for item in result.compact_report.top_evidence[:5]:
+        for key in ("evidence_ids", "证据ID", "Evidence IDs"):
+            value = item.get(key) if isinstance(item, dict) else None
+            if isinstance(value, list):
+                ids.extend(str(v) for v in value)
+            elif isinstance(value, str):
+                ids.append(value)
+    if not ids:
+        ids = [card.evidence_id for card in result.evidence_cards[:5]]
+    return list(dict.fromkeys(ids))
 
 
 def get_chibi_for_faction() -> str:
@@ -1627,6 +2157,68 @@ def _logic_chain_card_html(title: str, avatar_html: str, nodes: list[tuple[str, 
       </div>
     </div>
     </div>"""
+
+
+def _natural_advice_card_html(title: str, avatar_html: str, natural_text: str, accent: str, bg: str, detail_label: str) -> str:
+    def esc(value: str) -> str:
+        return str(value or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    text = esc(natural_text or "这轮先把公开信息拆清楚，别急着把话说死。")
+    return f"""<div class="wl-output-card" style="background:{bg};">
+    <div style="display:flex;gap:18px;align-items:center;">
+      <div style="width:118px;flex:0 0 118px;display:flex;align-items:center;justify-content:center;">{avatar_html}</div>
+      <div style="flex:1;">
+        <div style="font-size:1.15rem;font-weight:900;color:#24345f;margin-bottom:12px;">{esc(title)}</div>
+        <div style="background:#fff;border:1px solid {accent}33;border-radius:20px;padding:16px 18px;color:#263351;font-size:1rem;line-height:1.75;box-shadow:0 8px 22px rgba(70,88,150,.08);">
+          {text}
+        </div>
+        <div style="margin-top:12px;color:{accent};font-weight:800;font-size:.86rem;">☝ {esc(detail_label)}</div>
+      </div>
+    </div>
+    </div>"""
+
+
+def _render_structured_basis(styled: dict, zh: bool) -> None:
+    focus_type = styled.get("focus_type")
+    player_context = styled.get("player_context") or {}
+    if focus_type:
+        st.caption(("复查切入点：" if zh else "Focus type: ") + str(focus_type))
+    if player_context:
+        def _lines(key: str, label: str, limit: int = 3) -> None:
+            values = player_context.get(key) or []
+            if not values:
+                return
+            st.caption(label)
+            for item in values[:limit]:
+                if isinstance(item, dict):
+                    event_id = item.get("event_id", "")
+                    text = item.get("text") or item.get("content") or ""
+                    actor = item.get("actor", "")
+                    target = item.get("target", "")
+                    prefix = f"{event_id} " if event_id else ""
+                    if actor or target:
+                        prefix += f"{actor}->{target} "
+                    st.caption("· " + prefix + str(text))
+                else:
+                    st.caption("· " + str(item))
+
+        _lines("key_speeches", "关键发言" if zh else "Key speeches")
+        _lines("vote_actions", "投票动作" if zh else "Vote actions")
+        _lines("received_votes", "收到的票" if zh else "Received votes")
+        _lines("conflicts", "相关冲突" if zh else "Conflicts")
+        _lines("public_results_related", "相关公开结果" if zh else "Related public results")
+        if player_context.get("unresolved_question"):
+            st.caption(("待追问：" if zh else "Unresolved question: ") + str(player_context["unresolved_question"]))
+    steps = styled.get("detail_steps") or []
+    if steps:
+        st.caption("结构化依据" if zh else "Structured basis")
+        for step in steps[:3]:
+            label = step.get("label", "")
+            text = step.get("text", "")
+            st.caption(f"· {label}：{text}" if zh else f"· {label}: {text}")
+    evidence_ids = styled.get("evidence_ids") or []
+    if evidence_ids:
+        st.caption(("证据：" if zh else "Evidence: ") + "、".join(map(str, evidence_ids)))
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ import html
 import math
 import random
 import re
+from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -15,6 +16,9 @@ from .player_registry import get_authoritative_players
 from .schema import GameConfig
 
 
+ASSET_DIR = Path(__file__).resolve().parent / "assets"
+
+
 def svg_to_data_img(svg: str, size: int | None = None, alt: str = "") -> str:
     """Return an HTML img tag with a base64 SVG data URI.
 
@@ -22,10 +26,36 @@ def svg_to_data_img(svg: str, size: int | None = None, alt: str = "") -> str:
     layouts. A data-uri image is much steadier for mascots and small avatars.
     """
     encoded = base64.b64encode(svg.encode("utf-8")).decode("ascii")
-    size_attr = f' width="{size}" height="{size}"' if size else ""
+    size_attr = f' width="{size}"' if size else ""
     return (
         f'<img src="data:image/svg+xml;base64,{encoded}"{size_attr} '
         f'alt="{alt}" style="display:block;max-width:100%;height:auto;" />'
+    )
+
+
+def svg_to_data_uri(svg: str) -> str:
+    """Return a base64 SVG data URI for embedding inside SVG <image> nodes."""
+    encoded = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{encoded}"
+
+
+def _asset_data_uri(filename: str) -> str:
+    path = ASSET_DIR / filename
+    if not path.exists():
+        return ""
+    mime = "image/png" if path.suffix.lower() == ".png" else "application/octet-stream"
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{encoded}"
+
+
+def _asset_img(filename: str, size: int | None = None, alt: str = "") -> str | None:
+    uri = _asset_data_uri(filename)
+    if not uri:
+        return None
+    size_attr = f' width="{size}" height="{size}"' if size else ""
+    return (
+        f'<img src="{uri}"{size_attr} alt="{html.escape(alt)}" '
+        f'style="display:block;max-width:100%;height:auto;object-fit:contain;" />'
     )
 
 
@@ -35,20 +65,72 @@ def svg_to_data_img(svg: str, size: int | None = None, alt: str = "") -> str:
 
 def inject_light_theme() -> None:
     """Inject light/cartoon theme CSS."""
-    st.markdown(
+    background_uri = _asset_data_uri("pastel_landscape_wash.png")
+    background_rule = (
+        f"""
+        .stApp::before {{
+            content: "";
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 180px;
+            background-image: url("{background_uri}");
+            background-repeat: no-repeat;
+            background-position: center bottom;
+            background-size: 100% auto;
+            opacity: .72;
+            pointer-events: none;
+            z-index: 0;
+        }}
         """
+        if background_uri else ""
+    )
+    css = """
         <style>
         /* ── Global ── */
+        html,
+        body,
+        #root {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+            min-height: 100vh !important;
+        }
         .stApp {
             background:
-                radial-gradient(circle at 8% 14%, rgba(255, 223, 129, 0.22), transparent 12%),
-                radial-gradient(circle at 92% 16%, rgba(165, 205, 255, 0.24), transparent 16%),
-                linear-gradient(180deg, #fbfdff 0%, #f7fbff 45%, #fffaf2 100%);
+                radial-gradient(circle at 7% 15%, rgba(255, 220, 116, 0.22), transparent 13%),
+                radial-gradient(circle at 91% 14%, rgba(165, 205, 255, 0.28), transparent 17%),
+                radial-gradient(circle at 50% 72%, rgba(223, 237, 255, 0.34), transparent 28%),
+                linear-gradient(180deg, #fcfdff 0%, #f7fbff 48%, #fffaf2 100%);
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+            min-height: 100vh !important;
         }
+        .stApp > header {
+            background: transparent;
+        }
+        .stApp [data-testid="stAppViewContainer"] {
+            position: relative;
+            z-index: 1;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+            min-height: 100vh !important;
+        }
+        [data-testid="stMain"],
+        [data-testid="stMainBlockContainer"],
+        [data-testid="stVerticalBlock"] {
+            overflow: visible !important;
+            height: auto !important;
+            min-height: 0 !important;
+        }
+        __BACKGROUND_RULE__
         .block-container {
             width: 96vw;
             max-width: 1680px;
-            padding-top: 2.15rem;
+            padding-top: 2.45rem;
             padding-left: 1.5rem;
             padding-right: 1.5rem;
             overflow: visible;
@@ -82,16 +164,16 @@ def inject_light_theme() -> None:
         /* ── Buttons ── */
         .stButton > button {
             border-radius: 999px;
-            font-weight: 600;
+            font-weight: 800;
             border: 1px solid #dfe7ff;
             transition: all 0.15s;
-            background: #ffffff;
+            background: linear-gradient(180deg, #ffffff, #f7faff);
             color: #48619d;
-            min-height: 44px;
+            min-height: 48px;
             line-height: 1.2;
-            padding: 0.62rem 1rem;
+            padding: 0.68rem 1.08rem;
             overflow: visible;
-            box-shadow: 0 8px 18px rgba(86,112,180,0.08);
+            box-shadow: 0 10px 22px rgba(86,112,180,0.10);
         }
         .stButton > button:hover {
             transform: translateY(-1px);
@@ -126,10 +208,10 @@ def inject_light_theme() -> None:
         }
         /* ── Expander ── */
         details[data-testid="stExpander"] {
-            border-radius: 18px;
+            border-radius: 22px;
             border: 1px solid #e5ecff;
-            background: white;
-            box-shadow: 0 8px 22px rgba(86, 112, 180, 0.07);
+            background: rgba(255,255,255,.88);
+            box-shadow: 0 10px 24px rgba(86, 112, 180, 0.08);
         }
         /* ── Sidebar (if visible) ── */
         section[data-testid="stSidebar"] {
@@ -158,19 +240,19 @@ def inject_light_theme() -> None:
             border: 1px solid #eef3ff;
         }
         .wl-card-soft {
-            background: rgba(255,255,255,0.78);
-            border-radius: 22px;
+            background: rgba(255,255,255,0.88);
+            border-radius: 26px;
             padding: 20px;
             margin: 8px 0;
             border: 1px solid #e7eeff;
             box-shadow: 0 12px 28px rgba(78,105,165,0.08);
         }
         .wl-upload-card {
-            background: rgba(255,255,255,0.88);
+            background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(248,251,255,0.9));
             border: 2px dashed #bdd5ff;
-            border-radius: 28px;
-            padding: 30px 28px;
-            box-shadow: 0 16px 36px rgba(86,112,180,0.12);
+            border-radius: 34px;
+            padding: 34px 32px;
+            box-shadow: 0 18px 42px rgba(86,112,180,0.13);
         }
         .wl-top-shell {
             min-height: 74px;
@@ -180,7 +262,7 @@ def inject_light_theme() -> None:
             padding-top: 4px;
         }
         .wl-brand-title {
-            font-size: 1.92rem;
+            font-size: 2.18rem;
             line-height: 1.05;
             font-weight: 900;
             color: #20305d;
@@ -210,9 +292,9 @@ def inject_light_theme() -> None:
             font-size: 0.82rem;
         }
         .wl-stage-card {
-            background: rgba(255,255,255,0.90);
+            background: rgba(255,255,255,0.92);
             border: 1px solid #e6eeff;
-            border-radius: 26px;
+            border-radius: 30px;
             padding: 18px;
             box-shadow: 0 16px 34px rgba(80,106,170,0.10);
         }
@@ -231,7 +313,7 @@ def inject_light_theme() -> None:
         }
         .wl-output-card {
             background: rgba(255,255,255,.92);
-            border-radius: 26px;
+            border-radius: 30px;
             border: 1px solid #e7eeff;
             padding: 18px 20px;
             margin: 12px 0;
@@ -253,13 +335,15 @@ def inject_light_theme() -> None:
             background:#6d8cff;color:white;font-weight:850;flex:0 0 auto;
         }
         </style>
-        """,
-        unsafe_allow_html=True,
-    )
+        """.replace("__BACKGROUND_RULE__", background_rule)
+    st.markdown(css, unsafe_allow_html=True)
 
 
 def get_wolf_mascot_svg(size: int = 72) -> str:
     """Small mascot as a base64 img tag for stable Streamlit rendering."""
+    reference = _asset_img("wolf_mascot_reference.png", size=size, alt="WolfLens mascot")
+    if reference:
+        return reference
     s = size
     svg = f"""
     <svg width="{s}" height="{s}" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
@@ -1210,8 +1294,8 @@ def generate_werewolf_circle_svg(
     dead: list[str],
     frame_events: list,
     phase: str = "day",
-    width: int = 900,
-    height: int = 760,
+    width: int = 1040,
+    height: int = 840,
     toggles: dict | None = None,
 ) -> str:
     """Generate a phase table: speech capsules, vote dots, and public status.
@@ -1236,17 +1320,17 @@ def generate_werewolf_circle_svg(
 
     # ── Adaptive layout based on player count ──
     if n <= 6:
-        avatar_size = 56
-        table_margin = 88
-        legend_w, legend_h = 140, 128
+        avatar_size = 68
+        table_margin = 98
+        legend_w, legend_h = 150, 132
     elif n <= 9:
-        avatar_size = 48
-        table_margin = 84
-        legend_w, legend_h = 132, 122
+        avatar_size = 58
+        table_margin = 94
+        legend_w, legend_h = 142, 126
     else:  # 10+
-        avatar_size = 42
-        table_margin = 80
-        legend_w, legend_h = 124, 114
+        avatar_size = 50
+        table_margin = 90
+        legend_w, legend_h = 132, 118
 
     avatar_area = avatar_size + 10
     table_r = min(width, height) / 2 - table_margin
@@ -1425,20 +1509,16 @@ def generate_werewolf_circle_svg(
         )
         parts.append('</clipPath></defs>')
 
-        # Render the avatar at the same size as its clip. Keeping the embedded
-        # SVG coordinate system aligned avoids partial faces and unstable crops.
+        # Use the exact same avatar generator as the speech stream, but embed
+        # it as an SVG image. This avoids fragile nested-SVG stripping that can
+        # leave the circular node blank in Streamlit's component renderer.
+        avatar_uri = svg_to_data_uri(get_avatar_by_player(player, size=avatar_size))
+        death_style = 'style="filter:grayscale(1);opacity:.42;"' if is_dead else ""
         parts.append(
-            f'<g clip-path="url(#{clip_id})" transform="translate({px - half_a:.0f},{py - half_a:.0f})" '
-            f'style="{"filter:grayscale(1);opacity:.42;" if is_dead else ""}">'
+            f'<image href="{avatar_uri}" x="{px - half_a:.0f}" y="{py - half_a:.0f}" '
+            f'width="{avatar_size}" height="{avatar_size}" clip-path="url(#{clip_id})" '
+            f'preserveAspectRatio="xMidYMid meet" {death_style}/>'
         )
-        avatar_full = get_avatar_by_player(player, size=avatar_size)
-        import re as _re
-        avatar_inners = _re.sub(
-            r'<svg[^>]*>|</svg>', '',
-            avatar_full
-        )
-        parts.append(avatar_inners)
-        parts.append('</g>')
 
         # Player ring (border over avatar)
         parts.append(

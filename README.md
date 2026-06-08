@@ -1,8 +1,23 @@
 # WolfLens
 
-WolfLens 是一个本地优先的社交推理游戏复盘与推演工具，面向狼人杀、阿瓦隆、Mafia 等隐藏身份游戏。
+WolfLens 是一个本地优先的 **Human-in-the-loop Werewolf Review Agent**，面向狼人杀对局复盘、阶段化证据校准和下一步策略建议。
 
 English: WolfLens is a local-first replay analysis tool for social deduction games. Paste a game log, and it will structure events, detect missing information, estimate role beliefs, and generate an interpretable review report.
+
+## 一句话介绍
+
+WolfLens 不是自动狼人杀玩家，也不是普通文本总结器，而是一个证据约束、人类可修正、偏好可记忆的狼人杀复盘 Agent 原型。
+
+```text
+自然语言对局文本
+  -> 阶段化事件解析
+  -> visible_events 防偷看未来
+  -> 可视化人工修正
+  -> 玩家 Evidence Bundle
+  -> DeepSeek 双 Agent 复盘建议
+  -> 用户直接修改建议
+  -> ERPM 偏好反思记忆
+```
 
 ## WolfLens 是什么
 
@@ -33,6 +48,18 @@ WolfLens 不是完整在线狼人杀平台，也不是只给开发者看的 YAML
 - **no raw evidence IDs by default**：默认界面显示“P2 强推 P1”这类自然语言标签，内部编号只在证据详情和高级结构化数据中出现。
 - **local-first**：默认本地运行，不上传、不保存用户输入。
 - **not chain-of-thought UI**：详细区展示结构化证据，不展示模型隐藏思维链。
+- **ERPM preference memory**：用户直接改写建议后，可 opt-in 提炼为证据约束的偏好反思卡；后续相似建议只适配表达，不污染身份判断。
+
+## 功能截图占位说明
+
+后续展示材料建议放 4 张截图：
+
+1. 输入页：粘贴自然语言对局文本和板子配置。
+2. 可视化修正页：阶段导航、圆环牌桌、发言流、投票区和右侧编辑面板。
+3. 输出页：个人建议、阵营建议、复盘总结和 ReviewAgent Trace。
+4. 记忆库：历史对局、玩家游戏风格画像、表达偏好 / ERPM。
+
+截图可放在 `docs/assets/` 或 README 同级资源目录；当前 README 先保留文字占位，避免引用不存在图片。
 
 ## 为什么做这个项目
 
@@ -44,6 +71,12 @@ WolfLens 不是完整在线狼人杀平台，也不是只给开发者看的 YAML
 - 投票是否形成 P1/P4 对立票型？
 - 夜间死亡如何影响前一天的身份声明？
 - 如果第一轮出局另一个人，讨论可能如何变化？
+
+## 三个核心亮点
+
+1. **阶段可见信息约束**：按阶段展示 `visible_events`，避免用未来死亡、后续发言或最终身份评价过去判断。
+2. **玩家证据包 + 双 Agent 建议**：每个玩家先形成独立 Evidence Bundle，再由 ReasoningAgent / AlignmentAgent 生成证据约束且更自然的复盘建议。
+3. **ERPM 偏好反思记忆**：用户可直接改写建议，opt-in 后转成可检索、可撤回、带 evidence guard 的表达偏好。
 
 ## 核心功能
 
@@ -61,6 +94,10 @@ WolfLens 不是完整在线狼人杀平台，也不是只给开发者看的 YAML
 - ToM 策略评估：为玩家设置 Level 0-3 思考层级，比较候选策略的说服力、暴露风险和误解风险。
 - 好人阵营、狼人阵营和中立复盘视角建议。
 - 定性反事实推演，不伪造精确胜率。
+- ReviewAgent 双 Agent：ReasoningAgent 只做证据约束推理，AlignmentAgent 只做自然狼人杀复盘口吻改写。
+- 用户直接编辑建议：当前局立即显示修正版，opt-in 后写入本地反馈记忆。
+- ERPM：PreferenceDistiller / Retriever / EffectTracker 将建议改写转成可检索、可禁用、可删除的偏好反思卡。
+- 记忆库：历史对局、玩家游戏风格/策略画像、表达偏好 / ERPM。
 - 中英文界面和报告切换。
 - 无 API key 时使用本地 rule-based fallback。
 
@@ -77,14 +114,28 @@ streamlit run app.py
 pytest
 ```
 
-可选 LLM 配置：
+可选 LLM 配置（推荐 DeepSeek OpenAI-compatible endpoint）：
 
-```bash
-cp .env.example .env
-# 设置 OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL
+```powershell
+$env:DEEPSEEK_API_KEY="你的key"
+$env:WOLFLENS_LLM_MODEL="deepseek-v4-flash"
+# 可选：推理和改写分开配
+$env:WOLFLENS_REASONING_MODEL="deepseek-v4-flash"
+$env:WOLFLENS_ALIGNMENT_MODEL="deepseek-v4-flash"
+$env:WOLFLENS_ENABLE_REASONING_AGENT="0"  # 默认只启用 Alignment + StyleCritic
 ```
 
 没有 API key 也可以使用中文自然语言样例跑出报告。
+
+`DEEPSEEK_API_KEY` 未配置时，WolfLens 会继续使用本地规则与 `StyleRealizer` 输出，不会崩溃。仍保留 OpenAI-compatible 通用配置：`OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL`。
+
+DeepSeek live smoke：
+
+```powershell
+python scripts/smoke_deepseek_live.py
+```
+
+脚本会打印 provider、base_url、model、status、latency、response preview 和 usage tokens，不会打印 API key。若未配置 key，会明确显示 `status: no_api_key`。
 
 本地 verified30 LoRA 历史试跑（已暂停训练）：
 
@@ -185,6 +236,37 @@ WolfLens 是 local-first。默认不上传、不保存用户输入。没有 `OPE
 如果你配置了 OpenAI-compatible endpoint，相关 LLM parser / speech analysis 请求会发送到你配置的服务端点。请根据你的隐私要求决定是否启用。
 
 LLM 使用范围很克制：WolfLens 默认 local-first，无 API key 也可运行；LLM 主要用于自然语言解析和发言信号分析的可选增强。当前 ReportWriter、Strategist、MetaReviewer 仍是规则/模板实现。详细说明见 `docs/agent_llm_usage.md`。
+
+用户反馈和记忆同样默认本地：只有用户主动保存对局或勾选“记住这种改法”时，才会写入 `data/` 下的本地 JSON。Preference Memory 只影响表达风格，不改变证据、身份判断或玩家画像事实。
+
+## ERPM 亮点
+
+ERPM 全称为 **Evidence-grounded Reflective Preference Memory**。它不是 RLHF、DPO 或 fine-tuning，而是一种推理时的人类反馈记忆：
+
+```text
+用户改写建议
+  -> Feedback Log
+  -> Preference Reflection Card
+  -> 后续相似 focus_type 检索
+  -> AlignmentAgent style hints
+  -> StyleCritic / DiversityCritic 检查
+```
+
+ERPM 记录 `source_feedback_ids`、`focus_type`、`edit_delta`、`prefer/avoid` 和 `evidence_guard`。偏好只能影响表达、追问方式和断言强度，不能改变 `evidence_ids`、`risk_level`、身份判断或 `visible_events`。
+
+详细设计见：
+
+- `docs/MEMORY_ALIGNMENT_DESIGN.md`
+- `docs/HUMAN_FEEDBACK_ALIGNMENT.md`
+- `docs/EVALUATION_PLAN.md`
+
+## 当前项目材料
+
+- `docs/STAGE_SUMMARY.md`：阶段性成果和后续路线。
+- `docs/MODULE_HIGHLIGHTS.md`：逐模块亮点。
+- `docs/INNOVATION_AND_LIMITATIONS.md`：已有方法迁移、场景适配和论文边界。
+- `docs/RESUME_AND_INTERVIEW_MATERIALS.md`：简历与面试材料。
+- `docs/demo_cases/`：可展示 demo case。
 
 ## Roadmap
 
@@ -293,9 +375,36 @@ v0.4-beta 当前 seed benchmark：
 
 结果见 `docs/evaluation_results_v0_3_2.md`。
 
+ERPM 轻量评估指标见 `wolflens/evaluation_metrics.py`：
+
+- `template_score`
+- `diversity_score`
+- `evidence_preservation_rate`
+- `preference_hit_rate`
+- `overfit_warning_count`
+
 ## Agent / LLM Status
 
-WolfLens 默认 local-first。当前真正可能调用 LLM 的模块只有自然语言解析和发言信号分析；未配置 API key 时会自动使用本地规则 fallback。详细矩阵见 `docs/agent_llm_usage.md`。
+WolfLens 默认 local-first。当前 LLM 增强分成两类：
+
+- 解析/发言信号：GameParserAgent、SpeechSignalAgent 等可选调用 OpenAI-compatible endpoint，失败回退规则实现。
+- 输出复盘：ReviewAgent 使用轻量双 Agent。Reasoning Agent 只做证据约束推理，Alignment Agent 只做人类狼人杀话术改写和偏好对齐。
+
+默认推荐 `deepseek-v4-flash`：成本和延迟更适合互动复盘；如果需要更强推理，可把 `WOLFLENS_REASONING_MODEL` 切到高质量模型，同时让 Alignment 继续使用 flash。无 API key 时自动 fallback，不影响主流程。详细矩阵见 `docs/agent_llm_usage.md`。
+模型比选和官方参数摘要见 `docs/llm_selection.md`。
+
+### 为什么不是一个大模型直接写报告？
+
+WolfLens 把推理和表达分开：Reasoning Agent 必须引用 evidence_ids、保留不确定性、不得新增事实；Alignment Agent 只能改写表达，不能改变证据和结论强度。这样比“一次性让大模型写完整复盘”更容易校验，也更容易接入用户反馈。
+
+## 当前限制
+
+- WolfLens 不能自动保证“谁一定是狼”，也不应被当作裁判。
+- 自然语言 parser 仍以规则 fallback 为主，复杂局需要人工修正。
+- UI 层已有 visible_events 防线，但完整报告层若要生成严格“当时视角建议”，还需显式阶段化分析入口。
+- ERPM 当前是规则检索，不是向量检索，也不是模型训练。
+- 玩家画像只表示游戏内可观察风格，不能推断现实人格。
+- React 前端仍是原型，Streamlit 是当前真实 pipeline 入口。
 
 ## Textual Parameter Graph
 

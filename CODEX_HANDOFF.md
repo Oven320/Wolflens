@@ -1,5 +1,1115 @@
 # WolfLens 接力记录
 
+## 2026-06-08 C 线程：Demo 稳定化与提交前检查
+
+本轮只做 demo 稳定化、README 检查、隐私文件检查和提交前验证。未改 parser、visible_events、核心推理事实、pipeline、memory_store 主逻辑或 UI 结构。
+
+修改文件：
+
+- `.gitignore`
+- `README.md`
+- `docs/demo_cases/phase_visibility_demo_case.md`
+- `docs/demo_cases/evidence_bundle_demo_case.md`
+- `docs/demo_cases/erpm_demo_case.md`
+- `CODEX_HANDOFF.md`
+
+### Demo 稳定化
+
+补齐 3 个可复现 demo：
+
+1. `docs/demo_cases/phase_visibility_demo_case.md`
+   - 增加输入文本、操作步骤、预期输出和截图位置。
+   - 展示阶段复盘不偷看未来。
+
+2. `docs/demo_cases/evidence_bundle_demo_case.md`
+   - 增加 9 人局输入文本、操作步骤、不同玩家预期建议和截图位置。
+   - 展示个人建议来自玩家证据包，而不是换名模板。
+
+3. `docs/demo_cases/erpm_demo_case.md`
+   - 增加输入文本、输出页编辑步骤、ERPM 卡预期字段和截图位置。
+   - 展示用户改写建议 -> Preference Reflection Card -> 后续表达适配。
+
+### README 检查
+
+README 当前已包含：
+
+- 项目一句话介绍；
+- 核心流程图；
+- 快速运行；
+- DeepSeek API 配置；
+- 无 API key fallback；
+- 核心亮点；
+- 记忆库和 ERPM 说明；
+- 测试命令；
+- 隐私说明；
+- 当前限制；
+- 后续计划。
+
+### 隐私文件检查
+
+- `.claude/`：存在，已被 `.gitignore` 忽略，未被 Git 跟踪。
+- `data/feedback_store.json`：当前不存在，已被 `.gitignore` 忽略。
+- `data/memory_store.json`：当前存在且内容为空模板：
+
+```json
+{
+  "version": 1,
+  "games": [],
+  "players": {}
+}
+```
+
+本轮已把 `data/memory_store.json` 加入 `.gitignore`，但它当前仍是 Git 已跟踪文件。提交前建议执行：
+
+```powershell
+git rm --cached data/memory_store.json
+```
+
+这样能保留本地文件，同时避免后续真实记忆数据被提交。
+
+API key 检查：
+
+- 用 secret-like regex 搜索 `sk-...`、AWS key、Google key、明文 api_key：未发现真实密钥。
+- `.env.example` 只有空占位符和公开 base URL / 模型名。
+
+### 运行检查
+
+- Streamlit 临时启动：`python -m streamlit run app.py --server.headless=true --server.port=8503`，HTTP 200。
+- DeepSeek live smoke：`python scripts\smoke_deepseek_live.py` 输出 `status: no_api_key`，说明当前环境未配置 key；无 key fallback 仍可用。
+- `pytest -q`：`178 passed, 3 warnings`。
+
+### 下一步建议
+
+- 若准备提交 GitHub，先处理 `data/memory_store.json` 已跟踪问题。
+- 建议 commit message：
+
+```text
+Finalize WolfLens review agent demo and ERPM memory docs
+```
+
+- 后续进入截图和 demo 演示阶段，不建议继续新增复杂功能。
+
+## 2026-06-08 C 线程：阶段性收尾材料与 demo 文档
+
+本轮只做阶段性整理和项目材料化。未改 parser、visible_events、核心身份推理事实、event schema、pipeline 或 UI 交互逻辑。
+
+修改/新增文件：
+
+- `README.md`
+- `docs/STAGE_SUMMARY.md`
+- `docs/MODULE_HIGHLIGHTS.md`
+- `docs/INNOVATION_AND_LIMITATIONS.md`
+- `docs/RESUME_AND_INTERVIEW_MATERIALS.md`
+- `docs/demo_cases/README.md`
+- `docs/demo_cases/erpm_demo_case.md`
+- `docs/demo_cases/phase_visibility_demo_case.md`
+- `docs/demo_cases/evidence_bundle_demo_case.md`
+- `CODEX_HANDOFF.md`
+
+### 本轮定位
+
+将 WolfLens 收束为：
+
+> Human-in-the-loop Werewolf Review Agent
+
+它不是自动狼人杀玩家，也不是普通文本总结器，而是面向狼人杀复盘的证据约束、人类可修正、偏好可记忆的复盘 Agent 原型。
+
+主线写法：
+
+```text
+自然语言对局文本
+  -> 阶段化事件解析
+  -> visible_events 防偷看未来
+  -> 可视化人工修正
+  -> 玩家 Evidence Bundle
+  -> DeepSeek 双 Agent 复盘建议
+  -> 用户直接修改建议
+  -> ERPM 偏好反思记忆
+  -> 后续相似建议表达适配
+  -> 记忆库与玩家游戏风格画像
+```
+
+### 文档内容
+
+- `STAGE_SUMMARY.md`：总结当前完成度、三大成果、谨慎表述点和 P0/P1/P2 后续路线。
+- `MODULE_HIGHLIGHTS.md`：逐模块记录解决问题、当前实现、亮点、方法来源、WolfLens 适配和边界。
+- `INNOVATION_AND_LIMITATIONS.md`：区分 ReAct、Reflexion、MemGPT、Generative Agents、HITL、DPO/RLHF 等已有方法迁移与 WolfLens 场景适配。
+- `RESUME_AND_INTERVIEW_MATERIALS.md`：生成简历一行版、两行版、项目经历版、1 分钟 / 3 分钟介绍，以及尖锐问题回答。
+- `docs/demo_cases/`：整理 Phase Visibility、Player Evidence Bundle、ERPM 三个 demo case。
+- `README.md`：补充一句话定位、截图占位、ERPM 亮点、当前项目材料、评估指标和当前限制。
+
+### 论文边界
+
+文档中明确：当前 WolfLens 是项目级创新亮点 / 本科研究原型 / workshop demo 潜力，还不是成熟论文贡献。若要发论文，需要补标准复盘数据集、baseline、消融实验、用户实验、长期反馈日志和真实 LLM 调用对比。
+
+### 测试结果
+
+- 本轮主要为 Markdown 文档收尾。
+- `pytest -q`：`178 passed, 3 warnings`。
+
+### 下一步建议
+
+- 如果进入提交材料阶段，优先整理 3 张截图和 3 个 demo 输入。
+- 如果继续开发，优先 P0：DeepSeek live smoke、输出页 trace、HTML 不裸露、主流程不崩、README 运行步骤可复现。
+- 不建议继续堆新 agent；下一阶段更适合做减法、截图和 demo 稳定化。
+
+## 2026-06-08 C 线程：ERPM 证据约束偏好反思记忆
+
+本轮把原有 Preference Memory 升级为 ERPM：Evidence-grounded Reflective Preference Memory。未改 parser、身份推理事实、visible_events，也未允许用户偏好覆盖 `evidence_ids`、`risk_level` 或玩家画像事实。
+
+修改/新增文件：
+
+- `app.py`
+- `wolflens/feedback_store.py`
+- `wolflens/agent_harness.py`
+- `wolflens/agents/preference_distiller.py`
+- `wolflens/agents/preference_retriever.py`
+- `wolflens/agents/preference_effect_tracker.py`
+- `wolflens/evaluation_metrics.py`
+- `tests/test_erpm_memory.py`
+- `tests/test_feedback_store.py`
+- `docs/MEMORY_ALIGNMENT_DESIGN.md`
+- `docs/HUMAN_FEEDBACK_ALIGNMENT.md`
+- `docs/PROJECT_POSITIONING.md`
+- `docs/ARCHITECTURE_OVERVIEW.md`
+- `docs/EVALUATION_PLAN.md`
+- `CODEX_HANDOFF.md`
+
+### 方法定位
+
+ERPM 借鉴 Reflexion、MemGPT、Generative Agents、fine-grained feedback、DPO/RLHF 的思想，但不是直接照搬，也不训练模型参数。
+
+WolfLens 的场景适配是：
+
+- 从用户修改复盘建议中提炼偏好反思；
+- 将记忆分成 Game Memory / Player Profile Memory / Preference Memory / Feedback Log；
+- 推理时检索偏好卡作为 AlignmentAgent style hints；
+- evidence guard 保证偏好只影响表达，不改变事实。
+
+### 实现内容
+
+- `feedback_store` 中 `preferences` 从简单 rule 扩展为 Preference Reflection Card：
+  - `card_id`
+  - `source_feedback_ids`
+  - `context_signature`
+  - `edit_delta`
+  - `preference_rule`
+  - `retrieval_keys`
+  - `strength/use_count/success_count/failure_count`
+  - `disabled`
+- 新增 `PreferenceDistiller`：把 opt-in edit 提炼成 ERPM card。
+- 新增 `PreferenceRetriever`：按 `focus_type` 和 context 检索最多 3 张 card，跳过 disabled card。
+- 新增 `PreferenceEffectTracker`：记录 success/failure，并调整 `strength`。
+- `AgentHarness` 现在记录 `card_ids_used`，并把 ERPM card 转成 Alignment style hints。
+- 记忆库 UI 的“反馈偏好 / 表达记忆”改为“表达偏好 / ERPM”，展示 card_id、prefer/avoid、来源反馈、强度、use/success/failure、启用/禁用、删除。
+
+### 评估
+
+新增 `wolflens/evaluation_metrics.py`：
+
+- `template_score`
+- `diversity_score`
+- `evidence_preservation_rate`
+- `preference_hit_rate`
+- `overfit_warning_count`
+
+新增 `docs/EVALUATION_PLAN.md` 说明 ERPM 的最小评估闭环和后续论文/展示所需 baseline、用户实验、消融实验。
+
+### 测试结果
+
+- `pytest -q tests\test_erpm_memory.py tests\test_feedback_store.py tests\test_feedback_ui.py tests\test_feedback_style_hints.py tests\test_alignment_agent_no_new_facts.py`：`24 passed, 1 warning`。
+- `python -m py_compile wolflens\feedback_store.py wolflens\agent_harness.py wolflens\agents\preference_distiller.py wolflens\agents\preference_retriever.py wolflens\agents\preference_effect_tracker.py wolflens\evaluation_metrics.py app.py`：通过。
+- `pytest -q`：`178 passed, 3 warnings`。
+
+### 论文边界
+
+当前 ERPM 是项目级创新亮点 / 研究原型，不是成熟论文贡献。如果要发展成论文，需要补：
+
+- 标注评测集；
+- baseline：无记忆、固定 style guide、ERPM；
+- 用户实验；
+- 消融实验；
+- 更严格的 evidence preservation 与 overfit 分析。
+
+## 2026-06-08 C 线程：Inference-time Human Feedback Alignment
+
+本轮实现“人类直接修改建议 → Preference Memory → Alignment Agent 检索偏好”的最小闭环。未改 parser、事件解析、核心推理事实、visible_events、memory_store 主结构或玩家画像逻辑。
+
+修改/新增文件：
+
+- `app.py`
+- `wolflens/feedback_store.py`
+- `wolflens/agent_harness.py`
+- `tests/test_feedback_store.py`
+- `tests/test_feedback_ui.py`
+- `tests/test_feedback_style_hints.py`
+- `tests/test_alignment_agent_no_new_facts.py`
+- `docs/HUMAN_FEEDBACK_ALIGNMENT.md`
+- `docs/ARCHITECTURE_OVERVIEW.md`
+- `docs/PROJECT_POSITIONING.md`
+- `CODEX_HANDOFF.md`
+
+### 方法定位
+
+WolfLens 当前不做训练式 RLHF，也不做 fine-tuning。采用的是 inference-time feedback memory：
+
+```text
+Human Edit
+  -> Feedback Log
+  -> PreferenceDistiller
+  -> Preference Memory
+  -> Retrieval
+  -> AlignmentAgent style hints
+  -> StyleCritic / DiversityCritic
+```
+
+偏好只影响表达，不改变 `evidence_ids`、`risk_level`、玩家身份判断、玩家画像或阶段可见事件。
+
+### UI 改动
+
+- 个人建议主卡片下方新增“编辑建议”入口。
+- 点击后在原位置展开文本框，用户直接改建议文本。
+- 保存后当前页立即显示用户版本。
+- 使用范围：
+  - 仅本局使用；
+  - 记住这种改法；
+  - 作为同类建议风格参考。
+- 用户可选择原因：
+  - 太模板化；
+  - 太强硬；
+  - 证据不足；
+  - 不像我的复盘习惯；
+  - 其他。
+- 记忆库底部新增“反馈偏好 / 表达记忆”折叠区，可查看和删除 opt-in 生成的偏好规则。
+
+### Feedback / Preference schema
+
+`feedback_store.json` 现在包含两个列表：
+
+- `feedback`：单次用户修改日志。
+- `preferences`：由 opt-in 修改提炼出的弱偏好规则。
+
+Feedback Record 新增字段：
+
+- `player_id`
+- `focus_type`
+- `apply_scope: current_game / future_similar_cases / this_game_only / future_same_player / future_all_reports`
+- `warnings`
+
+Preference Rule 字段：
+
+- `preference_id`
+- `source_feedback_ids`
+- `scope`
+- `target_type`
+- `focus_type`
+- `avoid_patterns`
+- `prefer_patterns`
+- `example_revision`
+- `reason`
+- `strength`
+- `evidence_constraints`
+- `last_used`
+- `created_at`
+
+### Agent 接入
+
+- `feedback_store.retrieve_preference_rules()` 按 `target_type` 和 `focus_type` 检索偏好。
+- `AgentHarness._style_hints()` 每次最多注入 3 条 Preference Rule。
+- 注入内容作为 Alignment Agent 的 style hints，不进入 ReasoningAgent，也不覆盖证据。
+- `save_feedback_with_optional_preference()` 在 opt-in 时保存 Feedback Log，并调用 `distill_preference_rule()` 生成 Preference Rule。
+
+### OverfitGuard
+
+- 单次反馈默认只作用当前局。
+- 只有 opt-in 才进入 Preference Memory。
+- 每条偏好初始 `strength=1`，同类反馈重复才提升强度。
+- 每次最多注入 3 条偏好。
+- 用户可在记忆库删除偏好。
+- 用户修改若含“铁狼 / 必狼 / 定狼”等强断言且没有 evidence，会记录 warning：“该修改可能缺少证据支撑，只作为表达偏好保存。”
+- Alignment 仍过滤未知玩家和未知 evidence_id，不能改变 risk_level。
+
+### 测试结果
+
+- `pytest -q tests\test_feedback_store.py tests\test_feedback_ui.py tests\test_feedback_style_hints.py tests\test_alignment_agent_no_new_facts.py`：`18 passed, 1 warning`。
+- `python -m py_compile wolflens\feedback_store.py wolflens\agent_harness.py wolflens\agents\alignment_agent.py app.py`：通过。
+- `pytest -q`：`172 passed, 3 warnings`。
+
+### 已知限制
+
+- Preference retrieval 仍是规则匹配，不是向量检索。
+- 偏好冲突解决只做了强度合并，没有完整冲突管理 UI。
+- 主 UI 重点接入个人建议；团队建议和总结建议已有 schema/反馈控件，但“直接主卡编辑”后续可继续统一。
+- 这不是模型参数训练，不能包装成 RLHF 成果。
+
+## 2026-06-08 C 线程：个人建议去重与玩家证据包
+
+本轮只修“个人建议高度重复”的问题。未改 parser、事件解析、memory_store 主结构或页面主流程。
+
+修改文件：
+
+- `app.py`
+- `wolflens/agent_harness.py`
+- `wolflens/agents/alignment_agent.py`
+- `wolflens/agents/reasoning_agent.py`
+- `tests/test_agent_harness_fallback.py`
+- `tests/test_advice_diversity.py`
+- `CODEX_HANDOFF.md`
+
+### 根因
+
+- 旧 `AgentHarness._local_structured_claims()` 给不同玩家传入的是同一批全局 evidence，缺少该玩家自己的发言、落票、受票、冲突和公开结果上下文。
+- `StyleRealizer` 的本地 fallback 仍有通用句架，导致无 key 或 LLM 失败时会退回“存活玩家模板 / 死亡玩家模板”。
+- `claims` 识别过宽：玩家只是在评论“预言家对跳”，也可能被当成身份声明玩家，导致 P2/P5 这类评价者进入身份链模板。
+- `StyleCritic` 之前只查固定标题和新增事实，没有检查“去掉玩家名后的语义重复”。
+
+### 修复
+
+- `AgentHarness` 新增 `player_contexts` 构造：
+  - `alive_status`
+  - `key_speeches`
+  - `vote_actions`
+  - `received_votes`
+  - `claims`
+  - `pressure_events`
+  - `alignment_shifts`
+  - `conflicts`
+  - `public_results_related`
+  - `evidence_ids`
+  - `counter_evidence_ids`
+  - `focus_type`
+  - `unresolved_question`
+- 本地 fallback 也会先用 `player_context` 改写每个玩家建议；无 API key 时不再原样保留重复模板。
+- `focus_type` 目前覆盖：
+  - `identity_claim_conflict`
+  - `speech_vote_gap`
+  - `late_follow_vote`
+  - `counter_push`
+  - `pressure_response`
+  - `night_death_info`
+  - `public_result_exit`
+  - `low_information`
+  - `generic_review`
+- 身份声明识别改为只识别“自己跳身份 / 自己报查验 / 自己报查杀金水银水”，不会把评论别人对跳的普通发言当成身份声明。
+- 死亡玩家如果生前有身份声明或查验链，会优先按其生前证据复盘，不再统一套“倒牌模板”。
+- `AlignmentAgent` payload 增加 `player_contexts`，prompt 要求围绕该玩家具体动作和 `focus_type` 写，不允许换名模板。
+- `StyleCritic` 扩展为轻量 DiversityCritic：
+  - 去掉 P 编号和数字后计算文本相似度；
+  - 检查同一句式开头重复；
+  - 检查同一 `focus_type` 过度重复；
+  - 检查非低信息建议是否缺少玩家专属 evidence/action。
+- 输出页“结构化依据”展开区增加：
+  - 复查切入点 `focus_type`
+  - 关键发言
+  - 投票动作
+  - 收到的票
+  - 相关冲突
+  - 相关公开结果
+  - 待追问问题
+
+### 验证
+
+- `pytest -q tests\test_advice_diversity.py tests\test_agent_harness_fallback.py tests\test_output_advice_personalization.py tests\test_alignment_agent_no_new_facts.py`：`17 passed, 1 warning`。
+- `python -m py_compile wolflens\agent_harness.py wolflens\agents\alignment_agent.py wolflens\agents\reasoning_agent.py app.py`：通过。
+- `pytest -q`：`166 passed, 3 warnings`。
+
+### 已知限制
+
+- `focus_type` 仍是启发式规则，不是训练分类器；复杂话术可能仍需后续 eval cases 扩充。
+- 如果多个玩家确实只有相同类型的低信息跟票，系统会保留相同 `focus_type`，但文案会尽量引用不同动作。
+- ReasoningAgent 仍是可选 LLM 增强；无 key 时由本地 `player_context` 与 fallback 文案负责多样性。
+
+## 2026-06-08 C 线程：DeepSeek 调用可观测性与人类复盘话术再收敛
+
+本轮继续按用户要求，只处理两个问题：DeepSeek 是否真实调用，以及输出建议是否仍像模板报告。未改 parser、事件结构、memory_store 主结构、可视化修正流程或三步页面结构。
+
+修改文件：
+
+- `app.py`
+- `wolflens/agent_harness.py`
+- `wolflens/agents/alignment_agent.py`
+- `wolflens/agents/reasoning_agent.py`
+- `tests/test_agent_harness_fallback.py`
+- `tests/test_alignment_agent_no_new_facts.py`
+- `CODEX_HANDOFF.md`
+
+### 本轮诊断
+
+- 运行 `python scripts\smoke_deepseek_live.py` 后输出：
+
+```text
+provider: deepseek
+base_url: https://api.deepseek.com
+model: deepseek-v4-flash
+status: no_api_key
+```
+
+- 结论：当前 Codex / PowerShell 环境没有读到 `DEEPSEEK_API_KEY`。因此 DeepSeek 平台没有调用记录和消费是合理现象；如果用户已在其他终端或网页设置 key，当前 Streamlit/Codex 进程仍然读不到。
+
+### 本轮修复
+
+- `AgentHarness` trace 新增：
+  - `deepseek_called`：是否真的向远端发起过请求。区别于 `alignment_used/reasoning_used`，后两者表示“模型结果是否被成功采用”。
+  - `style_critic_used`：Alignment 输出后是否经过 StyleCritic 自审。
+  - `style_hints`：本轮注入的 opt-in 用户偏好提示，最多 5 条。
+- 输出页诊断区改为使用 `deepseek_called` 判断 “DeepSeek：已调用 / 未调用”，避免把“请求失败但发出过”误写成未调用。
+- 输出页主区域增加 fallback 提示：如果 `fallback_used=True`，会显示“当前为本地 fallback，建议可能更模板化”，并列出 `fallback_reason`。
+- `AlignmentAgent` 现在读取 `docs/style_examples/wolflens_human_style_examples.md`，作为弱风格参考注入 prompt payload。它仍只影响表达，不允许新增玩家、事实或 evidence_id。
+- `ReasoningAgent` prompt 增强为玩家级复盘任务：要求找出每个重要玩家“最值得复查的一条线”，包括发言和落票是否连得上、强推/跟票是否有第一理由、是否站边摇摆、夜晚结果是否改变回看重点等，减少泛泛而谈。
+
+### 测试结果
+
+- `python scripts\smoke_deepseek_live.py`：`status: no_api_key`，这是当前环境真实状态。
+- `pytest -q tests\test_agent_harness_fallback.py tests\test_alignment_agent_no_new_facts.py tests\test_output_natural_card_ui.py tests\test_llm_client_fallback.py tests\test_feedback_style_hints.py`：`14 passed, 3 warnings`。
+- `pytest -q`：`161 passed, 3 warnings`。
+
+### 已知限制
+
+- 本轮仍没有真实 API key，因此没有完成 DeepSeek 成功调用 smoke；只确认 no-key 路径会明确暴露。
+- ReasoningAgent 仍是可配置增强，默认不强制开启。若要让 DeepSeek 同时参与推理与改写，需要在启动 Streamlit 的同一个 shell 设置：
+
+```powershell
+$env:DEEPSEEK_API_KEY="..."
+$env:WOLFLENS_ENABLE_REASONING_AGENT="1"
+streamlit run app.py
+```
+
+- opt-in feedback 当前作为语言偏好弱提示，不训练模型，也不覆盖 evidence_ids 或身份判断。
+
+## 2026-06-08 C 线程：DeepSeek live-call 诊断与 Alignment 去模板化
+
+本轮只解决用户指定的两个问题：DeepSeek API 看起来未真实调用，以及输出建议仍太模板化。未改 parser、事件结构、memory_store 主逻辑或可视化修正流程。
+
+修改/新增文件：
+
+- `.env.example`
+- `README.md`
+- `app.py`
+- `wolflens/llm_client.py`
+- `wolflens/agent_harness.py`
+- `wolflens/agents/alignment_agent.py`
+- `scripts/smoke_deepseek_live.py`
+- `docs/agent_llm_usage.md`
+- `docs/llm_selection.md`
+- `docs/style_examples/wolflens_human_style_examples.md`
+- `tests/test_agent_harness_fallback.py`
+- `tests/test_alignment_agent_no_new_facts.py`
+- `tests/test_output_natural_card_ui.py`
+- `CODEX_HANDOFF.md`
+
+### DeepSeek 未真实调用的根因
+
+- 当前 Codex / PowerShell 环境没有配置 `DEEPSEEK_API_KEY`。
+- 运行 `python scripts\smoke_deepseek_live.py` 输出：
+
+```text
+provider: deepseek
+base_url: https://api.deepseek.com
+model: deepseek-v4-flash
+status: no_api_key
+```
+
+- 旧 `LLMClient` 会把 HTTP / JSON / timeout 错误吞成 `None`，页面只能看到 fallback 结果，用户无法知道到底是没 key、鉴权失败、模型名错误还是 JSON 解析失败。
+
+### 修复内容
+
+- `LLMClient` 增加 `last_call_info`，记录：
+  - provider
+  - base_url
+  - model
+  - called
+  - status
+  - error_type
+  - latency_ms
+  - token_usage
+  - http_status
+  - response_preview
+- 错误分类包括：
+  - `no_api_key`
+  - `auth_failed`
+  - `insufficient_balance`
+  - `model_not_found`
+  - `timeout`
+  - `json_error`
+  - `request_error`
+- 新增 `scripts/smoke_deepseek_live.py`，从环境变量读取 `DEEPSEEK_API_KEY`，默认 base_url 为 `https://api.deepseek.com`，默认模型为 `deepseek-v4-flash`。脚本不会打印 API key。
+- 输出页诊断区现在展示：
+  - DeepSeek：已调用 / 未调用
+  - fallback：是 / 否
+  - fallback_reason
+  - error_type
+  - provider
+  - latency_ms
+  - token_usage
+
+### Alignment 去模板化
+
+- 默认改为 **Alignment Agent + StyleCritic**。Reasoning Agent 通过 `WOLFLENS_ENABLE_REASONING_AGENT=1` 显式启用。
+- Alignment prompt 改为自然狼人杀复盘风格：
+  - 主卡不用“现象 / 分析 / 建议”标题；
+  - 每条建议 80-160 字；
+  - 允许自然短段，包含判断和下一步追问；
+  - 不每条都写收益/风险；
+  - 不重复固定开头；
+  - 不新增玩家、角色、死亡、票型或 evidence_id。
+- 新增 `StyleCritic` 规则自评，返回：
+  - `human_style_score`
+  - `template_score`
+  - `repetition_score`
+  - `evidence_grounded`
+  - `added_new_facts`
+  - `too_rigid`
+  - `issues`
+  - `rewrite_needed`
+- 触发重写条件：
+  - human_style_score < 4
+  - template_score > 2
+  - repetition_score > 2
+  - added_new_facts
+  - evidence_grounded 为 false
+- 最多重写 1 次，避免成本失控。
+- 输出页三张建议卡默认显示自然建议段落；结构化“现象 / 分析 / 建议”只放进“查看结构化依据”展开区。
+
+### 验证结果
+
+- `python scripts\smoke_deepseek_live.py`：`status: no_api_key`，确认当前环境没有真实 key，因此不会产生 DeepSeek 平台消费。
+- 本地样例 trace：`fallback_used=True`、`fallback_reason=no_api_key`、`alignment_used=False`。
+- `pytest -q tests\test_llm_client_fallback.py tests\test_agent_harness_fallback.py tests\test_alignment_agent_no_new_facts.py tests\test_output_natural_card_ui.py tests\test_output_advice_personalization.py tests\test_llm_client_model_mode.py`：`15 passed, 3 warnings`。
+- `python -m py_compile` 针对本轮新增/修改 Python 文件：通过。
+- `pytest -q`：`159 passed, 3 warnings`。
+
+### 已知边界
+
+- 本轮没有真实 API key，因此没有完成真实 DeepSeek 成功调用 smoke；只确认 no-key 路径明确可诊断。
+- 如果用户在启动 Streamlit 的 PowerShell 之外设置 key，Streamlit 进程仍读不到，需要在启动同一个 shell 里设置 `DEEPSEEK_API_KEY`。
+- Reasoning Agent 默认关闭是为了降低成本和减少模型参数不兼容导致的 fallback；复杂局可显式开启。
+
+## 2026-06-08 C 线程：DeepSeek 双 Agent 输出增强与 LLM 选型
+
+本轮按用户粘贴任务完成“调研 + 比选 + 最小实现”。目标是把输出页从纯本地模板话术升级为可选 LLM 增强的双 Agent 复盘输出，同时保持 local-first、schema 校验和 fallback。未改 parser、事件结构、可视化修正流程或核心状态追踪。
+
+修改/新增文件：
+
+- `.env.example`
+- `README.md`
+- `app.py`
+- `wolflens/llm_client.py`
+- `wolflens/schema.py`
+- `wolflens/pipeline.py`
+- `wolflens/agent_harness.py`
+- `wolflens/agents/__init__.py`
+- `wolflens/agents/reasoning_agent.py`
+- `wolflens/agents/alignment_agent.py`
+- `wolflens/agents/review_agent.py`
+- `tests/test_llm_client_fallback.py`
+- `tests/test_reasoning_agent_schema.py`
+- `tests/test_alignment_agent_no_new_facts.py`
+- `tests/test_agent_harness_fallback.py`
+- `tests/test_feedback_style_hints.py`
+- `docs/agent_llm_usage.md`
+- `docs/ARCHITECTURE_OVERVIEW.md`
+- `docs/PROJECT_POSITIONING.md`
+- `docs/ROADMAP_AND_REFACTOR_PLAN.md`
+- `docs/llm_selection.md`
+- `CODEX_HANDOFF.md`
+
+### 调研与模型比选结论
+
+- WolfLens 不适合把整份报告交给一个大模型直接写。那样证据边界难校验，容易新增事实，且成本高。
+- 更稳的结构是 **ReviewAgent 主控 + Reasoning Agent + Alignment Agent**：
+  - `ReasoningAgent`：只做证据约束推理，输入结构化事件、玩家状态和 `evidence_store`，输出 `player_claims` / `team_claims` / `summary_claim`，必须保留 evidence_ids、不确定性和反证。
+  - `AlignmentAgent`：只改写表达，输入 Reasoning 结构化结论、本地 `styled_outputs` 和用户 opt-in feedback style hints，输出更自然的狼人杀复盘话术；不能新增玩家、不能新增 evidence_id。
+- 默认推荐 DeepSeek OpenAI-compatible endpoint：
+  - `WOLFLENS_LLM_MODEL=deepseek-v4-flash`
+  - `WOLFLENS_REASONING_MODEL=deepseek-v4-flash`
+  - `WOLFLENS_ALIGNMENT_MODEL=deepseek-v4-flash`
+- 如果后续复杂局需要更强推理，只建议单独提高 `WOLFLENS_REASONING_MODEL`；Alignment 继续使用轻量模型以控制成本和延迟。
+
+### 代码实现
+
+- `LLMClient` 新增 DeepSeek 优先配置：
+  - `DEEPSEEK_API_KEY`
+  - `DEEPSEEK_BASE_URL`
+  - `WOLFLENS_LLM_MODEL`
+  - `WOLFLENS_REASONING_MODEL`
+  - `WOLFLENS_ALIGNMENT_MODEL`
+- 仍兼容原有 `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL`。
+- `AgentHarness` 负责：
+  1. 调用 Reasoning Agent；
+  2. 校验 JSON 和 evidence/player 边界；
+  3. 读取 opt-in feedback style hints；
+  4. 调用 Alignment Agent；
+  5. 任一步失败即保留本地 `StyleRealizer` 输出；
+  6. 记录 `review_agent_trace`。
+- `PipelineResult` 新增 `review_agent_trace` 字段，用于诊断区展示，不影响主流程。
+- `pipeline.py` 在本地 `StyleRealizer.build_outputs()` 之后调用 harness，因此无 key 或失败时输出与原本一致。
+- 输出页开发者诊断区增加 ReviewAgent Trace：模型、reasoning/alignment 是否启用、fallback、warnings、tool_steps。
+
+### 用户反馈如何进入 Alignment Agent
+
+- `feedback_store.summarize_feedback_preferences()` 的 opt-in 反馈会作为弱 style hints 进入 `AgentHarness`。
+- 单次反馈默认只作用当前局；只有用户勾选“记住这种改法”才进入长期偏好。
+- 长期偏好只影响表达方式、建议排序和断言强度，不覆盖 evidence_ids，不训练模型参数。
+- 每次最多注入 5 条 style hints，避免一次反馈让所有报告过拟合同一种说法。
+
+### 防线
+
+- 无 API key：`review_agent_trace.fallback_used=True`，保留本地输出。
+- Reasoning JSON 无效：fallback。
+- Alignment JSON 无效：fallback。
+- Alignment 新增未知玩家或未知 evidence_id：忽略对应改写或过滤 ID。
+- 仍不展示模型隐藏 chain-of-thought，只展示结构化 trace 和 warnings。
+
+### 验证结果
+
+- `pytest -q tests\test_llm_client_fallback.py tests\test_reasoning_agent_schema.py tests\test_alignment_agent_no_new_facts.py tests\test_agent_harness_fallback.py tests\test_feedback_style_hints.py tests\test_output_advice_personalization.py tests\test_llm_client_model_mode.py`：`15 passed, 1 warning`。
+- `python -m py_compile` 针对新增/修改 Python 文件：通过。
+- `pytest -q`：`155 passed, 3 warnings`。
+
+### 已知风险
+
+- 当前 `run_from_events` 仍默认接收整局修正事件。若未来要做“当时视角的阶段建议”，A 线程仍需把 `visible_events` 作为显式 pipeline 输入。
+- 本轮没有真实调用 DeepSeek API，只实现 OpenAI-compatible 调用路径和无 key fallback；真实 key 下仍需人工 smoke。
+- `deepseek-v4-flash/pro` 的模型名按本轮需求写入配置，具体可用性以后端服务实际 model list 为准。
+
+### 下一步建议
+
+1. 用真实 `DEEPSEEK_API_KEY` 跑 1-2 个短局 smoke，检查 JSON response_format、thinking 参数和模型名是否完全兼容。
+2. 如果服务端模型名不同，只改 `.env.example` 和 `docs/llm_selection.md`，不要改 pipeline。
+3. A 线程继续推进显式 `visible_events` pipeline 入口，避免阶段建议被全局事件污染。
+
+## 2026-06-08 C 线程：圆环节点复用发言流头像
+
+本轮只做最小 UI 修改，目标是修复可视化修正页圆环图玩家节点头像区域空白的问题。未改 pipeline、事件结构、session state 主逻辑、parser 或报告生成。
+
+修改文件：
+
+- `wolflens/ui_components.py`
+- `CODEX_HANDOFF.md`
+
+### 修改内容
+
+- 新增 `svg_to_data_uri(svg)`，用于把现有 SVG 头像转成可嵌入 SVG `<image>` 的 base64 data URI。
+- 圆环图 `generate_werewolf_circle_svg()` 中继续使用与发言流一致的 `get_avatar_by_player(player, size=avatar_size)`。
+- 将原先“剥掉外层 `<svg>` 再把 inner SVG 塞进 clipPath”的不稳定做法，改为：
+
+```text
+get_avatar_by_player(player)
+  -> svg_to_data_uri
+  -> <image href="data:image/svg+xml;base64,...">
+  -> clip-path 圆形裁剪
+```
+
+- 死亡玩家仍使用同一个头像，但保留 `style="filter:grayscale(1);opacity:.42;"`，并继续叠加红色斜杠和死亡标签。
+- 未改变圆环布局尺寸、玩家名、存活/出局标签、发言胶囊、投票圆点或死亡状态逻辑。
+
+### 验证结果
+
+- `pytest -q tests\test_correction_ui_helpers.py tests\test_player_state.py tests\test_ring_player_count_stable.py tests\test_visual_phase_roundtrip.py`：`18 passed, 3 warnings`。
+- `pytest -q`：`145 passed, 3 warnings`。
+- 手动 SVG 检查：12 人局 `generate_werewolf_circle_svg()` 输出包含 12 个 `<image href="data:image/svg+xml;base64,...">` 头像。
+
+### 已知边界
+
+- Streamlit SVG 节点本身仍不可直接点击，仍依赖图下方/右侧的稳定编辑入口。
+- 头像仍是本地 SVG/CSS 风格头像，不接外部头像 API。
+- `python -m py_compile` 首次遇到 pycache 文件占用，使用 `PYTHONDONTWRITEBYTECODE=1` 后通过；这不影响运行和测试。
+
+## 2026-06-07 C 线程：输出建议的人类反馈闭环
+
+本轮按用户“Human Feedback Learning”补充要求，做了一个最小可用的人类反馈层。没有改 parser、phase normalizer、事件解析、`run_from_events` 主推理逻辑或 memory_store 主流程。反馈层位于报告生成之后：用户可以修正输出页建议，当前局立即使用修正版；只有勾选“记住这种改法”时，才写入本地反馈记忆。
+
+修改/新增文件：
+
+- `.gitignore`
+- `app.py`
+- `wolflens/feedback_store.py`
+- `tests/test_feedback_store.py`
+- `tests/test_feedback_ui.py`
+- `docs/PROJECT_POSITIONING.md`
+- `docs/ARCHITECTURE_OVERVIEW.md`
+- `docs/ROADMAP_AND_REFACTOR_PLAN.md`
+- `CODEX_HANDOFF.md`
+
+### 功能实现
+
+- 输出页三类建议卡现在在详情展开区提供轻量反馈入口：
+  - `👍 有用`
+  - `👎 不准`
+  - `⚠️ 证据不足`
+  - `✏️ 修改`
+  - `📌 记住这种改法（写入本地反馈记忆）`
+- 点击“修改”后出现编辑框；保存后写入 `st.session_state.feedback_overrides`，当前报告立即显示用户修正版。
+- 当前局修正版会进入 `feedback_trace.user_modified_outputs`。
+- 保存对局时会通过 `_result_with_feedback_overrides()` 把用户修正版套进 `styled_outputs`，因此本地记忆保存使用的是用户修正后的输出。
+- 同一 `game_id` 再次生成报告时，会尝试从 `feedback_store` 加载 opt-in 修正版并覆盖展示。
+- 开发者诊断的结构化数据中增加 `feedback_trace`：
+  - `feedback_applied`
+  - `feedback_warnings`
+  - `user_modified_outputs`
+
+### 新增反馈存储
+
+`wolflens/feedback_store.py` 新增轻量本地 JSON store：
+
+```text
+data/feedback_store.json
+```
+
+`.gitignore` 已加入该文件，避免真实用户反馈被提交。
+
+反馈记录字段：
+
+- `feedback_id`
+- `created_at`
+- `game_id`
+- `target_type`: `claim` / `evidence` / `advice` / `player_profile` / `risk`
+- `target_id`
+- `original_text`
+- `user_action`: `accept` / `reject` / `edit` / `downscope` / `needs_evidence`
+- `user_revision`
+- `reason`
+- `related_event_ids`
+- `related_evidence_ids`
+- `apply_scope`
+- `opt_in_memory`
+
+公开函数：
+
+- `stable_game_id(...)`
+- `make_feedback_record(...)`
+- `save_feedback(...)`
+- `list_feedback(...)`
+- `latest_revisions_for_game(...)`
+- `summarize_feedback_preferences(...)`
+
+### 约束与边界
+
+- 默认不保存完整原始对局文本；`game_id` 使用事件摘要和 raw hash 生成。
+- 默认不写入长期反馈记忆，必须用户 opt-in。
+- 反馈不是模型训练，不改变模型参数。
+- 反馈只作为表达偏好和修正规则，不是事实真理。
+- 反馈不能绕过 evidence_ids；缺少证据的反馈只能降低语气或提醒补证据，不能变成强身份判断。
+- 记忆库仍不直接影响本局身份判断。
+
+### 文档更新
+
+- `docs/PROJECT_POSITIONING.md` 增加 Human Feedback Learning：用户修正建议，opt-in 后保存为本地反馈偏好，不做模型训练。
+- `docs/ARCHITECTURE_OVERVIEW.md` 增加“人类反馈层”，说明输入、输出、schema、关键函数和接入位置。
+- `docs/ROADMAP_AND_REFACTOR_PLAN.md` 增加反馈闭环边界、P0/P1/P2 与材料中推荐说法。
+
+### 验证结果
+
+- `python -m py_compile app.py wolflens\feedback_store.py`：通过。
+- `pytest -q tests\test_feedback_store.py tests\test_feedback_ui.py tests\test_faction_advice_ui.py tests\test_memory_ui.py`：`8 passed, 3 warnings`。
+- `pytest -q`：`145 passed, 3 warnings`。
+
+### 已知限制
+
+- 当前反馈入口主要接在三张建议卡：个人建议、阵营建议、复盘总结。
+- 玩家风险、关键证据和玩家画像的精细反馈入口还未完全展开，但 schema 已支持 `risk`、`evidence`、`player_profile`。
+- opt-in 反馈目前以“同局修正版”和“弱表达偏好”形式存在，尚未接入 report_writer 的 style hint。
+- `data/feedback_store.json` 是本地文件；真实用户反馈不应提交仓库。
+
+### 下一步建议
+
+1. P1：把玩家风险卡、关键证据卡和玩家画像页接入同一套反馈控件。
+2. P1：在报告生成前加载 opt-in 偏好作为 `style_hint`，但仍只影响表达，不影响身份判断。
+3. P1：在记忆库页面增加“反馈记忆”只读入口，显示用户主动保存过的偏好规则。
+4. P2：把多次 opt-in 反馈聚合成更稳定的偏好摘要，继续避免称为模型训练。
+
+## 2026-06-07 C 线程：项目定位、架构审计与减法重构计划
+
+本轮按用户要求只做项目包装与架构文档，不新增功能，不修改 pipeline、parser、UI、memory_store 或报告逻辑。目标是把 WolfLens 从“复杂 agent 展示”重新收敛为“狼人杀阶段化复盘工具 / LLM-assisted structured review pipeline”，并判断提交材料前是否需要减法。
+
+修改/新增文件：
+
+- `docs/PROJECT_POSITIONING.md`
+- `docs/ARCHITECTURE_OVERVIEW.md`
+- `docs/ROADMAP_AND_REFACTOR_PLAN.md`
+- `CODEX_HANDOFF.md`
+
+### 阅读范围
+
+本轮阅读并审计了：
+
+- `AGENTS.md`
+- `CODEX_HANDOFF.md`
+- `README.md`
+- `app.py`
+- `wolflens/pipeline.py`
+- `wolflens/schema.py`
+- `wolflens/parser.py`
+- `wolflens/phase_normalizer.py`
+- `wolflens/player_state.py`
+- `wolflens/report_writer.py`
+- `wolflens/ui_components.py`
+- `wolflens/memory_store.py`
+- `wolflens/player_memory_profile.py`
+- `tests/` 下测试清单与关键回归测试
+- `docs/` 现有文档清单
+
+### 架构审计结论
+
+当前真实主链路是：
+
+```text
+输入对局文本 / 文件 / 示例 / 板子
+  -> WolfLensPipeline.parse_only
+  -> InputNormalizer + GameParser + phase_normalizer
+  -> GameConfig + GameEvent + TimelineFrame
+  -> 可视化修正页按阶段使用 get_correction_phase_events
+  -> 玩家改名 / 事件编辑 / 公开结果修正
+  -> WolfLensPipeline.run_from_events(corrected_config, corrected_events)
+  -> evidence / missing_info / state / report_writer / style_realizer
+  -> 输出页三张建议卡 + 详情 + 可选本地记忆保存
+```
+
+项目已有阶段隔离、玩家改名、非法玩家引用、公开放逐、记忆库边界等测试防线。当前主要风险不是没有架构，而是 agent/analyzer 名称过多，材料中容易显得过度复杂。
+
+建议提交材料时统一描述为：
+
+```text
+阶段化事件 -> visible_events -> 可视化修正 -> 证据链报告 -> 可选本地记忆库
+```
+
+ToM、策略生成、反事实、SFT 实验和 React 原型应作为辅助或后续扩展，不应压过主流程。
+
+### 新文档内容摘要
+
+- `docs/PROJECT_POSITIONING.md`：从狼人杀复盘真实痛点出发，说明项目解决文本碎片化、事后诸葛、缺少证据链、长期风格难沉淀和手动整理成本高的问题；明确 WolfLens 是阶段化复盘与策略辅助工具，不是自动对战平台。
+- `docs/ARCHITECTURE_OVERVIEW.md`：按真实代码列出输入层、解析层、阶段状态层、可视化修正层、报告生成层、记忆层、UI 层；为每层写了作用、输入、输出、关键函数、是否影响主流程和已知风险。
+- `docs/ROADMAP_AND_REFACTOR_PLAN.md`：明确当前存在 agent 架构叙事过度复杂的问题；建议做文档和默认界面的减法，不建议立刻删除大量代码；给出 P0/P1/P2 修复路线和 800 字以内夏令营老师版项目介绍。
+
+### 测试结果
+
+- 本轮只新增/更新文档，未运行 `pytest`。
+- 未改 Python 代码、schema、pipeline、UI 或测试文件。
+- 建议下一轮如果继续提交前整理，运行：
+
+```powershell
+pytest -q
+```
+
+### 已知风险
+
+- `README.md` 仍偏 v0.3/v0.4 的 agent 展示风格，和本轮新文档的“减法叙事”还不完全一致。
+- `pipeline.py` 仍串联较多 agent/analyzer 模块，产品材料里应谨慎称呼为“辅助分析器”，避免包装成重型 autonomous agent。
+- `visible_events` 当前在 UI 层已有明确过滤，但全 pipeline 的“当时视角 vs 事后复盘”契约仍需要 A 线程进一步显式化。
+
+### 下一步建议
+
+1. P0：跑完整 `pytest -q`，确认近期 UI/解析回归没有破坏主流程。
+2. P0：检查 Streamlit 三步流程，确保无 HTML 源码裸露、输出页无“分析失败”。
+3. P1：按 `docs/ROADMAP_AND_REFACTOR_PLAN.md` 改写 README，让项目叙事从“多 agent 能力清单”收敛为“阶段化复盘工具”。
+4. P1：准备一个 6/9 人局最小演示样例和截图说明，展示输入、修正、输出、证据详情和手动保存。
+
+## 2026-06-06 C/A 线程：记忆库简洁可用版与画像误标修正
+
+本轮目标是把上一轮完整记忆库闭环降噪成“简洁可用版”，并修复玩家画像把全局事件套到个人身上的问题。未改主 pipeline，历史画像仍不参与本局身份判断。
+
+修改/新增文件：
+
+- `app.py`
+- `wolflens/memory_store.py`
+- `wolflens/player_memory_profile.py`
+- `tools/run_memory_smoke.py`
+- `tests/test_memory_profiles.py`
+- `tests/test_memory_ui.py`
+- `runs/memory_store_smoke/memory_ui_simplify_report.md`
+- `runs/memory_store_smoke/memory_ui_simplify_report.json`
+- `CODEX_HANDOFF.md`
+
+注意：工作区中 `data/examples_simulated_v1/example_cursor.json` 在本轮开始前已有未提交修改，本轮未触碰、未回退。
+
+### UI 简化
+
+- 记忆库顶部文案改为：这里只记录主动保存到本地的复盘；玩家画像只总结历史游戏风格，不代表现实人格，也不会直接影响本局身份判断。
+- 空状态改为：保存一次复盘后，这里会出现历史对局和玩家特点总结。
+- 历史对局默认只展示简洁卡片信息：
+  - 标题 / `game_id`
+  - 保存时间
+  - 板子
+  - 胜利规则
+  - 是否有警长
+  - 最终胜方
+  - 玩家列表
+  - 一句话主线摘要
+  - 查看详情 / 删除对局
+- 阶段摘要默认不展示，放进“展开阶段摘要”折叠区，并去重限量。
+- 证据来源默认不展示，放进“调试信息 / 证据来源”折叠区，并只展示少量自然语言条目。
+- 玩家画像默认不再展示行为概览 JSON、`observed_patterns` 长列表、`evidence_id` 长列表或重复来源对局。
+- 玩家画像默认只展示：
+  - 已记录对局数；
+  - 样本较少提示；
+  - 特点总结；
+  - 常见倾向标签；
+  - 可改进建议；
+  - “查看依据”折叠区中最多 3 条代表性自然语言依据；
+  - 来源对局列表。
+
+### 画像提取修正
+
+- `player_memory_profile.py` 不再把“事件内容里提到玩家名”默认视为该玩家证据。
+- 标签只来自：
+  - 该玩家作为 `actor` 的发言 / 投票 / 身份动作；
+  - 该玩家作为 `target` 的被投、死亡、出局或被明确评价事件；
+  - 明确评价该玩家行为的文本。
+- `跳预言家` 改为严格声明匹配：`P1 跳预言家`、`P1 上警跳预言家`、`P1 上警对跳预言家`、`P1 自称/说自己是/认预言家`、`P1 ... 真预言家` 等。讨论别人对跳不会给自己打该标签。
+- 移除了容易被讨论文本误触发的 `预言家对跳位`、`警长位`、`警徽流遗留位` 泛化标签。
+- 样本少于 3 局时总标签限流，避免同时出现互相矛盾标签。
+- 每个玩家保留少量代表性依据，按局去重限流，默认 UI 不展示底层 ID。
+
+### 主线摘要修正
+
+- 保存时的一句话主线摘要优先使用严格身份声明识别，不再直接沿用可能过度泛化的复盘 headline。
+- 9 人标准局 smoke 当前主线为：`P7 和 P2 对跳预言家，P9、P5、P8 成为后续焦点。`
+- 检查确认 P1/P9 没有被写进“身份对跳”。
+
+### 验证结果
+
+- `python -m py_compile wolflens\memory_store.py wolflens\player_memory_profile.py app.py tools\run_memory_smoke.py`：通过。
+- `pytest -q tests\test_memory_profiles.py tests\test_memory_ui.py`：`8 passed`。
+- `python tools\run_memory_smoke.py`：通过，使用 `data\eval_cases_human_style_v1\case_9p_standard\input.txt`。
+- `pytest -q`：`140 passed, 3 warnings`。
+- `git diff --check`：通过，仅提示若干文件下次 Git 触碰会 LF -> CRLF。
+
+Smoke 输出：
+
+- `runs/memory_store_smoke/memory_ui_simplify_report.md`
+- `runs/memory_store_smoke/memory_ui_simplify_report.json`
+
+Smoke 检查项全部为 true：
+
+- 默认展示无 `evidence_id`；
+- 默认展示无 JSON 行为概览；
+- P1 未被标记为 `跳预言家`；
+- 主线摘要未把 P1/P9 放进对跳；
+- 删除对局后历史对局和画像均重建为空。
+
+## 2026-06-06 C/A 线程：本地记忆库完整闭环
+
+本轮完成用户要求的本地记忆库闭环：输出页主动保存当前复盘，记忆库查看历史对局，删除对局后重建玩家游戏风格 / 策略画像，同名玩家按显示名精确合并。未接云端，未改主 pipeline，历史画像不参与本局身份判断。
+
+修改/新增文件：
+
+- `.gitignore`
+- `app.py`
+- `wolflens/memory_store.py`
+- `wolflens/player_memory_profile.py`
+- `tools/run_memory_smoke.py`
+- `tests/test_memory_profiles.py`
+- `tests/test_memory_ui.py`
+- `runs/memory_store_smoke/memory_smoke_report.md`
+- `runs/memory_store_smoke/memory_smoke_report.json`
+- `CODEX_HANDOFF.md`
+
+注意：工作区中 `data/examples_simulated_v1/example_cursor.json` 在本轮开始前已有未提交修改，本轮未触碰、未回退。
+
+### 功能实现
+
+- 输出页按钮区现在为 `[保存对局] [导出报告] [分享]`，保存按钮位于导出报告左侧。
+- 点击“保存对局”后调用 `save_current_game_memory()`，成功提示“已保存到本地记忆库”。
+- 重复保存同一 `game_id` 或相同 `content_hash` 时抛出 `DuplicateMemoryError`，UI 提示“这局已经保存过”，不会静默追加重复记录。
+- 保存失败会在 UI 显示明确错误。
+- 记忆库页面读取新本地目录式存储，显示历史对局与玩家画像。
+- 历史对局详情显示：标题 / `game_id`、保存时间、板子、玩家数、胜利规则、是否有警长、最终胜方、摘要、玩家、阶段摘要、证据来源。
+- 删除对局需要勾选确认框；删除后调用 `delete_game_memory()` 并立即重建玩家画像。
+- 玩家画像按同名玩家精确合并，展示参与局数、常见身份动作、发言风格、投票风格、常见风险、改进建议和来源对局。
+- 少于 3 局时显示“样本较少，画像只作参考。”。
+- UI 与保存记录均明确：“历史画像只用于复盘风格参考，不直接参与本局身份判断。”
+
+### 本地存储
+
+默认路径：
+
+```text
+data/memory/
+  games/{game_id}.json
+  player_profiles/{player_name}.json
+  memory_index.json
+```
+
+`.gitignore` 已加入：
+
+```text
+data/memory/
+```
+
+保存记录版本为 `wolflens_memory_v1`。每局记录至少包含：
+
+- `memory_version`
+- `game_id`
+- `saved_at`
+- `title`
+- `board_config`
+- `player_count`
+- `players`
+- `win_condition`
+- `has_sheriff`
+- `final_winner`
+- `raw_input_text`
+- `phase_summary`
+- `events`
+- `votes`
+- `deaths`
+- `sheriff_events`
+- `selected_player`
+- `final_report`
+- `selected_player_advice`
+- `good_faction_advice`
+- `wolf_faction_advice`
+- `review_summary`
+- `quality_flags`
+- `content_hash`
+- `memory_boundary_note`
+
+缺失字段不阻断保存，会进入 `quality_flags`。
+
+### 新增公开函数
+
+`wolflens/memory_store.py` 新增：
+
+- `save_current_game_memory(...)`
+- `delete_game_memory(game_id)`
+- `list_saved_games()`
+- `load_game_memory(game_id)`
+- `list_player_profiles()`
+- `load_player_profile(player_name)`
+- `rebuild_player_profiles()`
+
+旧函数 `save_game_record()`、`load_game_records()`、`update_player_memory()`、`get_player_memory()`、`list_player_memories()` 保持兼容，已有测试继续通过。
+
+`wolflens/player_memory_profile.py` 新增规则画像聚合器：
+
+- 只从已保存对局重建；
+- 按玩家显示名精确合并；
+- 使用可解释关键词和事件统计生成标签；
+- 不输出现实人格判断；
+- 不向 pipeline 返回任何身份分数。
+
+### 验证结果
+
+- `python -m py_compile wolflens\memory_store.py wolflens\player_memory_profile.py app.py tools\run_memory_smoke.py`：通过。
+- `pytest -q tests\test_memory_store.py tests\test_memory_profiles.py tests\test_memory_ui.py`：`11 passed`。
+- `python tools\run_memory_smoke.py`：通过。
+- `pytest -q`：`139 passed, 3 warnings`。
+- `git diff --check`：通过，仅提示 `app.py` 与 `wolflens/memory_store.py` 下次 Git 触碰会 LF -> CRLF。
+
+Smoke 输出：
+
+- `runs/memory_store_smoke/memory_smoke_report.md`
+- `runs/memory_store_smoke/memory_smoke_report.json`
+
+Smoke 内容确认：使用 `data\eval_cases_human_style_v1\case_6p_standard\input.txt`，保存后出现 1 局和 6 个玩家画像；删除后历史对局与画像均恢复为空。
+
+### 已知边界
+
+- 玩家画像为规则聚合与关键词统计，适合作为本地复盘参考，不是稳定身份推断器。
+- 最终胜方当前没有统一 pipeline 字段时保存为 `unknown`。
+- 同名合并只按显示名完全一致，不做昵称、账号或身份识别。
+- 默认 UI 使用 `data/memory/`；smoke 为避免污染用户本地记忆，使用 `runs/memory_store_smoke/local_memory`。
+
 ## 2026-06-05 B/C 线程：agent_v1 local_profile 产品路径与训练环境止损
 
 本轮用户明确要求“先别跑 1.5B，做其他的”。因此本轮没有运行 `python tools\train_wolflens_sft.py --config configs\sft_agent_v1_smoke.json --train`，没有加载/训练 1.5B，也没有 fallback 0.5B。工作重点转为训练环境诊断、页面文件修复说明、agent_v1 local_profile smoke 和 UI 实验模式提示。

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from .agent_harness import AgentHarness
 from .assumption_manager import AssumptionManager
 from .belief_tracker import BeliefTrackerAgent
 from .coaching_agents import (
@@ -55,6 +56,7 @@ class WolfLensPipeline:
         self.advice_writer = AdviceWriterAgent()
         self.consistency_critic = ConsistencyCriticAgent()
         self.style_realizer = StyleRealizer()
+        self.review_agent_harness = AgentHarness()
         self.simulator = CounterfactualSimulator()
         self.report_writer = ReportWriterAgent()
         self.reviewer = MetaReviewerAgent()
@@ -136,6 +138,15 @@ class WolfLensPipeline:
             evidence_store=evidence_store,
             conflict_frame=conflict_frame,
         )
+        review_agent_output = self.review_agent_harness.run(
+            config=config,
+            events=events,
+            state=state,
+            evidence_store=evidence_store,
+            styled_outputs=styled_outputs,
+            language=language,
+        )
+        styled_outputs = review_agent_output.styled_outputs
         report = self.reviewer.review(
             config=config,
             rule_check=rule_check,
@@ -187,6 +198,8 @@ class WolfLensPipeline:
             "ToMEvaluatorAgent": False,
             "AdviceWriterAgent": self.advice_writer.used_llm,
             "ConsistencyCriticAgent": self.consistency_critic.used_llm,
+            "ReasoningAgent": bool(review_agent_output.trace.get("reasoning_used")),
+            "AlignmentAgent": bool(review_agent_output.trace.get("alignment_used")),
         }
         return PipelineResult(
             normalized_input=None,
@@ -219,6 +232,7 @@ class WolfLensPipeline:
             critic_notes=critic_notes,
             llm_agent_usage=llm_agent_usage,
             styled_outputs=styled_outputs,
+            review_agent_trace=review_agent_output.trace,
         )
 
     def run(
@@ -275,6 +289,15 @@ class WolfLensPipeline:
             evidence_store=evidence_store,
             conflict_frame=conflict_frame,
         )
+        review_agent_output = self.review_agent_harness.run(
+            config=config,
+            events=events,
+            state=state,
+            evidence_store=evidence_store,
+            styled_outputs=styled_outputs,
+            language=language,
+        )
+        styled_outputs = review_agent_output.styled_outputs
         report = self.reviewer.review(
             config=config,
             rule_check=rule_check,
@@ -326,6 +349,8 @@ class WolfLensPipeline:
             "ToMEvaluatorAgent": False,
             "AdviceWriterAgent": self.advice_writer.used_llm,
             "ConsistencyCriticAgent": self.consistency_critic.used_llm,
+            "ReasoningAgent": bool(review_agent_output.trace.get("reasoning_used")),
+            "AlignmentAgent": bool(review_agent_output.trace.get("alignment_used")),
         }
         return PipelineResult(
             normalized_input=normalized,
@@ -358,6 +383,7 @@ class WolfLensPipeline:
             critic_notes=critic_notes,
             llm_agent_usage=llm_agent_usage,
             styled_outputs=styled_outputs,
+            review_agent_trace=review_agent_output.trace,
         )
 
     def _style_context(self, conflict_frame, routing_decision, config: GameConfig) -> dict:
